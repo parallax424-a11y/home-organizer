@@ -1747,7 +1747,8 @@
     { id: 'tofu', label: '두부', src: 'icons/tofu.png' },
     { id: 'egg', label: '계란', src: 'icons/egg.png' },
     { id: 'rice-bowl', label: '밥', src: 'icons/rice-bowl.png' },
-    { id: 'sauce-jar', label: '소스', src: 'icons/sauce-jar.png' },
+    { id: 'sauce-jar', label: '노란소스', src: 'icons/sauce-jar.png' },
+    { id: 'red-sauce', label: '빨간소스', src: 'icons/red-sauce.png' },
     { id: 'jam-jar', label: '잼', src: 'icons/jam-jar.png' },
     { id: 'jang-tub', label: '장류', src: 'icons/jang-tub.png' },
     { id: 'pickled-radish', label: '치킨무', src: 'icons/pickled-radish.png' },
@@ -1838,7 +1839,8 @@
     if (/김치|깍두기|겉절이|열무김치|배추김치/.test(n)) return 'icons/kimchi.png';
     if (/조미김|김자반|구운김|도시락김|김밥김|김가루|생김|곱창김|^김$|김\s/.test(n)) return 'icons/seaweed.png';
     if (/와인|샴페인|맥주|소주|사케|막걸리|위스키|하이볼/.test(n)) return 'icons/wine-bottle.png';
-    if (/소스|머스타드|홀그레인|디핑|드레싱|마요네즈|케첩|토마토|나폴리|로제/.test(n)) return 'icons/sauce-jar.png';
+    if (/케첩|케챱|토마토|나폴리|로제|칠리|스리라차|핫소스|불닭|매운|빨간|떡볶이소스|초장|양념치킨/.test(n)) return 'icons/red-sauce.png';
+    if (/소스|머스타드|홀그레인|디핑|드레싱|마요네즈/.test(n)) return 'icons/sauce-jar.png';
     if (/잼|청|꿀|시럽|마멀레이드/.test(n)) return 'icons/jam-jar.png';
     if (/고추장|된장|본된장|쌈장|청국장|춘장/.test(n)) return 'icons/jang-tub.png';
     if (/치킨\s*무|치킨무|단무지|무말랭이|피클|장아찌/.test(n)) return 'icons/pickled-radish.png';
