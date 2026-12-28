@@ -208,6 +208,34 @@
     gap: 5px;
   }
 
+  .alert-head-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .alert-view-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    border: 1px solid rgba(220, 38, 38, 0.22);
+    background: rgba(255, 255, 255, 0.85);
+    color: var(--red);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+    transition: background .15s, border-color .15s, transform .1s;
+  }
+
+  .alert-view-btn:active { transform: scale(0.92); }
+  .alert-view-btn[aria-pressed="true"] {
+    background: var(--red);
+    border-color: var(--red);
+    color: #FFFFFF;
+  }
+
   .alert-chips {
     display: flex;
     gap: 6px;
@@ -215,6 +243,12 @@
     min-width: 0;
     scrollbar-width: none;
     padding-bottom: 1px;
+  }
+
+  .alert-chips.vertical {
+    flex-direction: column;
+    overflow-x: visible;
+    padding-bottom: 0;
   }
 
   .alert-chips::-webkit-scrollbar { display: none; }
@@ -232,6 +266,53 @@
     align-items: center;
     gap: 5px;
     box-shadow: 0 1px 4px rgb(0 0 0 / .06);
+  }
+
+  .alert-chips.vertical .alert-chip {
+    width: 100%;
+    min-height: 40px;
+    padding: 6px 10px 6px 8px;
+    border-radius: 12px;
+    justify-content: flex-start;
+    gap: 8px;
+    text-align: left;
+  }
+
+  .alert-chip-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+    gap: 1px;
+  }
+
+  .alert-chip-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .alert-chip-meta {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--quiet);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .alert-chips.vertical .alert-chip img {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+
+  .alert-chips.vertical .dday-pill {
+    flex-shrink: 0;
+    margin-left: auto;
   }
 
   .alert-chip img {
@@ -1498,7 +1579,14 @@
           <svg class="glyph" style="width:16px;height:16px;" aria-hidden="true"><use href="#glyph-alarm-clock"></use></svg>
           <span id="alertTitle">유통기한 임박 (먼저 써 주세요!)</span>
         </span>
-        <span id="alertCount">0개</span>
+        <span class="alert-head-right">
+          <span id="alertCount">0개</span>
+          <button type="button" class="alert-view-btn" id="alertViewToggle" aria-pressed="false" aria-label="세로 목록으로 보기" title="세로 목록으로 보기">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </span>
       </div>
       <div class="alert-chips" id="alertChips"></div>
     </div>
@@ -2833,14 +2921,36 @@
     ac.classList.toggle('hidden', urgentItems.length === 0);
     if (urgentItems.length > 0) {
       $('alertCount').textContent = `${urgentItems.length}개`;
+      const isAlertList = sessionStorage.getItem('ui:alertList') === '1';
+      const toggleBtn = $('alertViewToggle');
+      if (toggleBtn) {
+        toggleBtn.setAttribute('aria-pressed', isAlertList ? 'true' : 'false');
+        toggleBtn.title = isAlertList ? '가로 칩으로 보기' : '세로 목록으로 보기';
+        toggleBtn.setAttribute('aria-label', toggleBtn.title);
+        toggleBtn.onclick = () => {
+          sessionStorage.setItem('ui:alertList', isAlertList ? '0' : '1');
+          render();
+        };
+      }
       const chips = $('alertChips');
+      chips.classList.toggle('vertical', isAlertList);
       chips.innerHTML = '';
       urgentItems.forEach(item => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'alert-chip';
-        const st = getStatus(item.expiry, currentTab, item.dateType);
-        btn.innerHTML = `<img src="${pickItemPic(item)}" alt=""><span>${item.name}</span><span class="dday-pill ${st.cls}">${st.short}</span>`;
+        const locInfo = LOC_MAP[item.location];
+        const st = getStatus(item.expiry, locInfo ? locInfo.tab : currentTab, item.dateType);
+        if (isAlertList) {
+          const metaParts = [];
+          if (item.location) metaParts.push(item.location);
+          if (item.shelf) metaParts.push(item.shelf);
+          if (item.qty != null && item.qty !== '') metaParts.push(`${item.qty}${item.unit || ''}`);
+          const ddayText = st.short || (item.expiry ? item.expiry : '날짜 없음');
+          btn.innerHTML = `<img src="${pickItemPic(item)}" alt=""><span class="alert-chip-main"><span class="alert-chip-name">${item.name}</span><span class="alert-chip-meta">${metaParts.join(' · ')}</span></span><span class="dday-pill ${st.cls}">${ddayText}</span>`;
+        } else {
+          btn.innerHTML = `<img src="${pickItemPic(item)}" alt=""><span>${item.name}</span><span class="dday-pill ${st.cls}">${st.short}</span>`;
+        }
         btn.onclick = () => openSheet(item, item.location, item.shelf);
         chips.appendChild(btn);
       });
