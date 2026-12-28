@@ -1,5 +1,5 @@
-const CACHE = 'home-organizer-v4';
-const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./fridge.png", "./pantry.png", "./vanity.png", "./livingbox.png", "./icons/canned.png", "./icons/cream-jar.png", "./icons/drip-coffee.png", "./icons/kimchi.png", "./icons/meat.png", "./icons/noodles.png", "./icons/pot-soup.png", "./icons/pump-bottle.png", "./icons/ramen-pack.png", "./icons/rice-bowl.png", "./icons/soba.png", "./icons/stick-coffee.png", "./icons/stick.png", "./icons/tofu.png", "./icons/tube.png"];
+const CACHE = 'home-organizer-v5';
+const ASSETS = ["./", "./index.html", "./manifest.json?v=5", "./icon-192.png", "./icon-512.png", "./fridge.png", "./pantry.png", "./vanity.png", "./livingbox.png", "./icons/canned.png", "./icons/cream-jar.png", "./icons/drip-coffee.png", "./icons/kimchi.png", "./icons/meat.png", "./icons/noodles.png", "./icons/pot-soup.png", "./icons/pump-bottle.png", "./icons/ramen-pack.png", "./icons/rice-bowl.png", "./icons/soba.png", "./icons/stick-coffee.png", "./icons/stick.png", "./icons/tofu.png", "./icons/tube.png"];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -10,5 +10,16 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
+  const url = e.request.url || '';
+  if (url.includes('manifest.json') || e.request.mode === 'navigate' || url.endsWith('.html')) {
+    e.respondWith(
+      fetch(e.request).then(res => {
+        const clone = res.clone();
+        caches.open(CACHE).then(c => c.put(e.request, clone)).catch(() => {});
+        return res;
+      }).catch(() => caches.match(e.request))
+    );
+    return;
+  }
   e.respondWith(caches.match(e.request).then(res => res || fetch(e.request)));
 });
