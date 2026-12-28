@@ -1556,32 +1556,7 @@
         <div class="field" id="iconPickerField">
           <span class="field-label" id="iconPickerLabel">아이콘 / 용기 모양</span>
           <div class="icon-picker-row" id="iconPickerRow"></div>
-          <input type="file" id="iconPhotoInput" accept="image/*" class="hidden">
-          <button type="button" class="icon-make-trigger" id="iconMakeTrigger">📷 사진 스티커 만들기 (원본 오리기)</button>
-          <p style="margin:4px 0 0;font-size:11px;color:#6E7781;line-height:1.35;">※ 오프라인 앱에서는 사진→일러스트 AI 변환이 안 돼요. 같은 파스텔 그림체로 바꾸고 싶으면 자비스 채팅에 사진 보내 주세요!</p>
-          <div class="icon-maker-box hidden" id="iconMakerBox">
-            <div class="icon-maker-top">
-              <div class="icon-maker-preview">
-                <canvas id="iconMakerCanvas" width="128" height="128"></canvas>
-              </div>
-              <div class="icon-maker-controls">
-                <div class="icon-mode-row">
-                  <button type="button" class="icon-mode-btn" data-mode="cutout" aria-pressed="true">배경 지우기</button>
-                  <button type="button" class="icon-mode-btn" data-mode="circle" aria-pressed="false">동그란 스티커</button>
-                  <button type="button" class="icon-mode-btn" data-mode="round" aria-pressed="false">라운드 스티커</button>
-                </div>
-                <div class="icon-tol-row" id="iconTolRow">
-                  <span>강도</span>
-                  <input type="range" id="iconTolSlider" min="15" max="110" value="48">
-                </div>
-              </div>
-            </div>
-            <div class="icon-maker-bottom">
-              <input class="input" id="iconMakerName" type="text" placeholder="아이콘 이름 (예: 만두)" maxlength="12">
-              <button type="button" class="icon-maker-cancel" id="iconMakerCancel">취소</button>
-              <button type="button" class="icon-maker-save" id="iconMakerSave">적용</button>
-            </div>
-          </div>
+          <p style="margin:6px 0 0;font-size:11px;color:#6E7781;line-height:1.35;">※ 새 아이콘이 필요하면 피클(자비스) 채팅에 사진이나 이름을 보내 주세요!</p>
         </div>
 
         <div class="field">
@@ -2521,11 +2496,6 @@
     $('deleteBtn').classList.toggle('hidden', !item);
     $('deleteConfirmRow').classList.add('hidden');
 
-    // Reset icon maker panel when opening modal
-    makerSourceImg = null;
-    $('iconMakerBox').classList.add('hidden');
-    $('iconPhotoInput').value = '';
-
     renderLocationSeg();
     renderShelfSeg();
     renderUnitRow();
@@ -2746,64 +2716,6 @@
       ctx.drawImage(tmp, 0, 0);
     }
   }
-
-  $('iconMakeTrigger').onclick = () => {
-    $('iconPhotoInput').click();
-  };
-
-  $('iconPhotoInput').onchange = (e) => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        makerSourceImg = img;
-        makerMode = 'cutout';
-        document.querySelectorAll('.icon-mode-btn').forEach(b => {
-          b.setAttribute('aria-pressed', b.dataset.mode === makerMode ? 'true' : 'false');
-        });
-        $('iconTolRow').classList.remove('hidden');
-        $('iconMakerName').value = ($('fName').value || '').trim().slice(0, 8);
-        $('iconMakerBox').classList.remove('hidden');
-        drawStickerIconCanvas();
-      };
-      img.src = reader.result;
-    };
-    reader.readAsDataURL(file);
-  };
-
-  document.querySelectorAll('.icon-mode-btn').forEach(btn => {
-    btn.onclick = () => {
-      makerMode = btn.dataset.mode;
-      document.querySelectorAll('.icon-mode-btn').forEach(b => {
-        b.setAttribute('aria-pressed', b.dataset.mode === makerMode ? 'true' : 'false');
-      });
-      $('iconTolRow').classList.toggle('hidden', makerMode !== 'cutout');
-      drawStickerIconCanvas();
-    };
-  });
-
-  $('iconTolSlider').oninput = () => drawStickerIconCanvas();
-
-  $('iconMakerCancel').onclick = () => {
-    makerSourceImg = null;
-    $('iconMakerBox').classList.add('hidden');
-    $('iconPhotoInput').value = '';
-  };
-
-  $('iconMakerSave').onclick = () => {
-    if (!makerSourceImg) return;
-    const dataUrl = $('iconMakerCanvas').toDataURL('image/png');
-    const label = ($('iconMakerName').value || $('fName').value || '내 아이콘').trim();
-    const created = saveCustomIcon(label, dataUrl);
-    formIcon = created.id;
-    makerSourceImg = null;
-    $('iconMakerBox').classList.add('hidden');
-    $('iconPhotoInput').value = '';
-    renderIconPicker();
-    showToast(`'${created.label}' 아이콘을 추가했어요`);
-  };
 
   $('clearDateBtn').onclick = () => { $('fExpiry').value = ''; };
 
