@@ -1502,7 +1502,7 @@
             <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
           </button>
         </div>
-        <div class="chip-row" id="statusFilterRow">
+        <div class="chip-row hidden" id="statusFilterRow">
           <button class="chip" data-sort="asc" aria-pressed="true">날짜 오름차순 ↑</button>
           <button class="chip" data-sort="desc" aria-pressed="false">날짜 내림차순 ↓</button>
         </div>
@@ -2190,12 +2190,25 @@
       cnt.textContent = `${listItems.length}`;
       h.appendChild(cnt);
 
-      const addBtn = document.createElement('button');
-      addBtn.className = 'section-add';
-      addBtn.innerHTML = '<svg class="glyph" style="width:14px;height:14px;" aria-hidden="true"><use href="#glyph-plus"></use></svg> 추가';
-      addBtn.onclick = () => openSheet(null, sec.id, 1);
+      const sortWrap = document.createElement('div');
+      sortWrap.style.cssText = 'display:inline-flex;align-items:center;gap:4px;flex-shrink:0;';
+      [['asc', '날짜 ↑'], ['desc', '날짜 ↓']].forEach(([val, label]) => {
+        const sb = document.createElement('button');
+        sb.type = 'button';
+        sb.className = 'chip';
+        sb.dataset.sort = val;
+        sb.textContent = label;
+        sb.setAttribute('aria-pressed', sortOrder === val ? 'true' : 'false');
+        sb.style.cssText = 'padding:5px 9px;font-size:12px;min-height:28px;border-radius:999px;';
+        sb.onclick = () => {
+          sortOrder = val;
+          sessionStorage.setItem('ui:sort', sortOrder);
+          render();
+        };
+        sortWrap.appendChild(sb);
+      });
 
-      head.append(h, addBtn);
+      head.append(h, sortWrap);
       card.appendChild(head);
 
       const list = document.createElement('div');
