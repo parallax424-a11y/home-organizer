@@ -2126,7 +2126,8 @@
     bHead.className = 'board-head';
     const bTitle = document.createElement('span');
     bTitle.className = 'board-title';
-    bTitle.textContent = `${TAB_META[currentTab].label} 보관함 · ${tabItems.length}개`;
+    const tabLabel = ({ fridge: '냉장고', pantry: '상온', vanity: '화장대', living: '리빙박스' })[currentTab] || '보관함';
+    bTitle.textContent = `${tabLabel} 보관함 · ${tabItems.length}개`;
     const bSub = document.createElement('button');
     bSub.type = 'button';
     bSub.className = 'board-sub';
