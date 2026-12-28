@@ -1568,18 +1568,18 @@
 
         <div class="field">
           <label for="fQty">수량 / 양</label>
-          <div class="qty-grid">
-            <input class="input" id="fQty" type="number" inputmode="decimal" min="0" step="any" value="1" required>
-            <div class="stepper" style="height:46px;">
-              <button type="button" class="step-btn" id="modalQtyMinus" aria-label="줄이기">
-                <svg class="glyph" aria-hidden="true"><use href="#glyph-minus"></use></svg>
+          <div style="display:flex;align-items:center;gap:5px;width:100%;">
+            <input class="input" id="fQty" type="number" inputmode="decimal" min="0" step="any" value="1" required style="width:48px;height:36px;padding:0 4px;text-align:center;flex-shrink:0;font-size:13.5px;">
+            <div class="stepper" style="height:36px;flex-shrink:0;width:auto;">
+              <button type="button" class="step-btn" id="modalQtyMinus" aria-label="줄이기" style="width:28px;height:36px;padding:0;">
+                <svg class="glyph" aria-hidden="true" style="width:14px;height:14px;"><use href="#glyph-minus"></use></svg>
               </button>
-              <button type="button" class="step-btn" id="modalQtyPlus" aria-label="늘리기">
-                <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
+              <button type="button" class="step-btn" id="modalQtyPlus" aria-label="늘리기" style="width:28px;height:36px;padding:0;">
+                <svg class="glyph" aria-hidden="true" style="width:14px;height:14px;"><use href="#glyph-plus"></use></svg>
               </button>
             </div>
+            <div class="unit-row" id="unitRow" style="flex:1;min-width:0;flex-wrap:nowrap;gap:3px;"></div>
           </div>
-          <div class="unit-row" id="unitRow"></div>
         </div>
 
         <div class="field hidden" id="iconPickerField">
@@ -2596,6 +2596,7 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'unit-chip';
+      btn.style.cssText = 'flex:1;min-width:0;min-height:36px;height:36px;padding:0 2px;font-size:11px;white-space:nowrap;';
       btn.textContent = u;
       btn.setAttribute('aria-pressed', formUnit === u ? 'true' : 'false');
       btn.onclick = () => { formUnit = u; renderUnitRow(); };
