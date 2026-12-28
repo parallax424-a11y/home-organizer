@@ -1444,6 +1444,14 @@
         <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
         <span id="topAddLabel">재료 담기</span>
       </button>
+      <div class="mode-toggle" role="tablist" aria-label="보기 방식" style="padding:3px;flex-shrink:0;">
+        <button class="mode-btn" role="tab" data-mode="visual" aria-selected="true" aria-label="한눈에 보기" title="한눈에 보기" style="padding:6px 10px;display:inline-flex;align-items:center;justify-content:center;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        </button>
+        <button class="mode-btn" role="tab" data-mode="list" aria-selected="false" aria-label="상세 목록" title="상세 목록" style="padding:6px 10px;display:inline-flex;align-items:center;justify-content:center;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        </button>
+      </div>
     </header>
 
     <div class="space-tabs">
@@ -1474,17 +1482,7 @@
       <div class="alert-chips" id="alertChips"></div>
     </div>
 
-    <div class="mode-row" style="justify-content:flex-end;">
-      <span class="mode-hint" id="modeHint" style="margin-right:auto;"></span>
-      <div class="mode-toggle" role="tablist" aria-label="보기 방식" style="padding:3px;">
-        <button class="mode-btn" role="tab" data-mode="visual" aria-selected="true" aria-label="한눈에 보기" title="한눈에 보기" style="padding:6px 10px;display:inline-flex;align-items:center;justify-content:center;">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-        </button>
-        <button class="mode-btn" role="tab" data-mode="list" aria-selected="false" aria-label="상세 목록" title="상세 목록" style="padding:6px 10px;display:inline-flex;align-items:center;justify-content:center;">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
-        </button>
-      </div>
-    </div>
+    <span class="mode-hint hidden" id="modeHint" aria-hidden="true"></span>
 
     <div class="sample-banner hidden" id="sampleBanner">
       <span>예시 항목이 들어 있어요. 탭해서 고치거나 바로 비우세요.</span>
