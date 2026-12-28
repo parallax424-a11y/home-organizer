@@ -1495,6 +1495,9 @@
               <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
             </button>
           </div>
+          <button type="button" id="listRecipeBtn" aria-label="냉털 메뉴 추천" title="냉털 메뉴 추천" style="width:44px;height:44px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;background:var(--card);border:1px solid rgba(15,23,42,0.08);box-shadow:0 2px 6px rgba(15,23,42,0.05);color:#EA580C;cursor:pointer;padding:0;">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18"/><path d="M5 11v6a4 4 0 0 0 4 4h6a4 4 0 0 0 4-4v-6"/><path d="M8 7c0-1.1.9-2 2-2h4a2 2 0 0 1 2 2v4H8V7z"/><path d="M2 11h2M20 11h2"/></svg>
+          </button>
           <button type="button" class="mode-btn" data-mode="visual" aria-label="이미지 보기로 돌아가기" title="이미지 보기" style="width:44px;height:44px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;background:var(--card);border:1px solid rgba(15,23,42,0.08);box-shadow:0 2px 6px rgba(15,23,42,0.05);color:var(--text);">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
           </button>
@@ -1589,6 +1592,23 @@
           </div>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- 냉털 메뉴 추천 시트 -->
+  <div class="sheet-backdrop" id="recipeBackdrop" role="dialog" aria-modal="true" aria-labelledby="recipeTitle">
+    <div class="sheet" style="max-height:86vh;display:flex;flex-direction:column;">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div>
+          <h2 id="recipeTitle" style="margin:0;font-size:18px;">냉털 메뉴 추천</h2>
+          <p id="recipeSub" style="margin:2px 0 0;font-size:12px;color:var(--quiet);">냉장고·부엌선반 재료를 최대한 많이 쓰는 메뉴 순</p>
+        </div>
+        <button type="button" class="sheet-close" id="recipeClose" aria-label="닫기">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+        </button>
+      </div>
+      <div id="recipeBody" style="overflow-y:auto;padding:4px 0 18px;display:flex;flex-direction:column;gap:10px;"></div>
     </div>
   </div>
 
@@ -1961,6 +1981,20 @@
     card.className = 'scene-card';
     card.style.touchAction = 'pan-y';
     card.style.position = 'relative';
+
+    if (currentTab === 'fridge' || currentTab === 'pantry') {
+      const recipeBtn = document.createElement('button');
+      recipeBtn.type = 'button';
+      recipeBtn.setAttribute('aria-label', '냉털 메뉴 추천');
+      recipeBtn.title = '냉털 메뉴 추천';
+      recipeBtn.style.cssText = 'position:absolute;top:6px;right:46px;z-index:25;width:34px;height:34px;border-radius:10px;border:1px solid rgba(234,88,12,0.22);background:rgba(255,247,237,0.95);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(234,88,12,0.12);color:#EA580C;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;';
+      recipeBtn.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18"/><path d="M5 11v6a4 4 0 0 0 4 4h6a4 4 0 0 0 4-4v-6"/><path d="M8 7c0-1.1.9-2 2-2h4a2 2 0 0 1 2 2v4H8V7z"/><path d="M2 11h2M20 11h2"/></svg>';
+      recipeBtn.onclick = (e) => {
+        e.stopPropagation();
+        openRecipeSheet();
+      };
+      card.appendChild(recipeBtn);
+    }
 
     const listToggleBtn = document.createElement('button');
     listToggleBtn.type = 'button';
@@ -2362,6 +2396,10 @@
     document.querySelectorAll('#statusFilterRow .chip').forEach(btn => {
       btn.setAttribute('aria-pressed', btn.dataset.sort === sortOrder ? 'true' : 'false');
     });
+    const lrb = $('listRecipeBtn');
+    if (lrb) {
+      lrb.style.display = (currentTab === 'fridge' || currentTab === 'pantry') ? 'inline-flex' : 'none';
+    }
 
     // Expiring alert card
     const ac = $('alertCard');
@@ -2819,6 +2857,210 @@
     }
     render();
   });
+
+  // ── 냉털 메뉴 추천 엔진 (100% 로컬, 오프라인 동작) ──
+  const ING_RULES = {
+    '김치': /김치|묵은지|배추김치|열무김치|깍두기/,
+    '돼지고기': /돼지|삼겹살|목살|앞다리|뒷다리|대패|제육|고기|항정살/,
+    '소고기': /소고기|한우|불고기|차돌|국거리|양지|사태/,
+    '닭고기': /닭|닭가슴살|닭다리|닭볶음|치킨/,
+    '참치캔': /참치|통조림|캔/,
+    '햄/스팸': /스팸|햄|소시지|비엔나|베이컨|리챔/,
+    '두부': /두부|순두부|연두부/,
+    '달걀': /달걀|계란|유정란|반숙란|구운계란|구운달걀|메추리알/,
+    '밥': /밥|햇반|쌀|즉석밥|잡곡|현미/,
+    '라면': /라면|신라면|진라면|너구리|짜파게티|불닭|컵라면|비빔면/,
+    '국수': /국수|소면|중면|칼국수/,
+    '메밀면': /메밀|소바|모밀/,
+    '우동': /우동/,
+    '파스타면': /파스타|스파게티|펜네|링귀니/,
+    '떡': /떡|떡볶이떡|떡국떡|가래떡/,
+    '만두': /만두|교자|군만두|물만두/,
+    '어묵': /어묵|오뎅/,
+    '대파': /대파|파|쪽파|실파/,
+    '양파': /양파/,
+    '마늘': /마늘|다진마늘/,
+    '감자': /감자/,
+    '당근': /당근/,
+    '애호박': /애호박|호박/,
+    '버섯': /버섯|느타리|팽이|표고|새송이|양송이/,
+    '콩나물': /콩나물|숙주/,
+    '배추/양배추': /배추|양배추|알배추|청경채/,
+    '시금치': /시금치|부추|깻잎|상추/,
+    '고추': /고추|청양|파프리카|피망/,
+    '미역': /미역|다시마/,
+    '김': /김|조미김|김자반|김가루/,
+    '빵': /빵|식빵|모닝빵|베이글|토스트/,
+    '치즈': /치즈|모짜렐라|체다|슬라이스치즈/,
+    '우유': /우유|두유|생크림/,
+    '버터': /버터|마가린/,
+    '마요/케첩': /마요네즈|케첩|케찹/,
+    '카레': /카레/,
+    '짜장': /짜장|춘장/,
+    '해물/생선': /새우|오징어|해물|고등어|연어|명태|동태|바지락|홍합/,
+    '된장': /된장|쌈장|청국장/,
+    '고추장': /고추장/,
+    '간장': /간장|진간장|국간장/,
+    '국/찌개': /국|찌개|탕|육수|곰탕|사골/,
+  };
+
+  const RECIPES = [
+    { name: '참치 김치볶음밥', core: ['김치', '참치캔', '밥'], opt: ['달걀', '대파', '김', '버터', '치즈'], tip: '기름 뺀 참치와 신김치를 달달 볶다가 밥·계란후라이·김가루를 얹으세요.' },
+    { name: '돼지고기 김치찌개', core: ['김치', '돼지고기'], opt: ['두부', '대파', '양파', '고추', '버섯'], tip: '돼지고기와 김치를 먼저 볶아 감칠맛을 낸 뒤 물·두부·대파 넣고 푹 끓이세요.' },
+    { name: '스팸 김치볶음밥', core: ['김치', '햄/스팸', '밥'], opt: ['달걀', '대파', '김', '치즈'], tip: '노릇하게 구운 스팸과 잘게 썬 김치를 볶은 뒤 밥과 반숙 달걀을 올려요.' },
+    { name: '두부 김치', core: ['김치', '두부'], opt: ['돼지고기', '대파', '양파', '햄/스팸'], tip: '따뜻하게 데친 두부 옆에 달달 볶은 김치와 고기를 곁들이면 훌륭한 한 접시!' },
+    { name: '계란 볶음밥', core: ['달걀', '밥'], opt: ['대파', '양파', '햄/스팸', '간장', '당근', '버터'], tip: '파기름에 달걀을 스크램블하고 밥을 센 불에 볶다가 간장 살짝으로 불맛!' },
+    { name: '참치마요 덮밥', core: ['참치캔', '밥'], opt: ['달걀', '김', '양파', '간장', '마요/케첩', '대파'], tip: '볶은 양파·스크램블 달걀·참치 위에 간장과 마요네즈, 김가루만 뿌리면 끝!' },
+    { name: '된장찌개', core: ['된장', '두부'], opt: ['애호박', '감자', '양파', '버섯', '대파', '고추', '소고기', '해물/생선'], tip: '감자·애호박·양파·두부를 된장 푼 물에 끓이고 마지막에 대파와 고추 톡!' },
+    { name: '순두부찌개', core: ['두부', '달걀'], opt: ['돼지고기', '김치', '대파', '양파', '버섯', '애호박', '해물/생선'], tip: '고추기름이나 김치·고기를 볶아 끓인 뒤 순두부와 달걀을 마지막에 넣어요.' },
+    { name: '두부조림', core: ['두부', '간장'], opt: ['대파', '양파', '마늘', '고추', '고추장'], tip: '노릇하게 구운 두부에 간장·다진마늘·대파 양념장을 끼얹어 자작하게 졸여요.' },
+    { name: '계란말이', core: ['달걀'], opt: ['대파', '당근', '햄/스팸', '치즈', '김', '우유'], tip: '우유 한 스푼이나 치즈를 넣고 약불에서 천천히 말면 폭신폭신해요.' },
+    { name: '계란국', core: ['달걀'], opt: ['대파', '두부', '버섯', '양파', '국/찌개', '콩나물'], tip: '육수에 대파·버섯 넣고 끓이다 푼 달걀을 천천히 돌려 부으면 5분 완성!' },
+    { name: '업그레이드 라면', core: ['라면'], opt: ['달걀', '대파', '김치', '만두', '떡', '치즈', '콩나물', '햄/스팸'], tip: '있는 재료 2~3가지만 넣어도 해장·야식 퀄리티가 확 올라가요.' },
+    { name: '김치전', core: ['김치'], opt: ['햄/스팸', '대파', '양파', '해물/생선', '고추', '달걀'], tip: '잘게 썬 김치와 반죽을 얇게 펼쳐 바삭하게 부쳐 내세요.' },
+    { name: '잔치국수', core: ['국수'], opt: ['달걀', '애호박', '김치', '김', '대파', '당근', '국/찌개'], tip: '삶은 소면 위에 따뜻한 국물 붓고 달걀지단·김치·김가루 올리면 깔끔!' },
+    { name: '비빔국수', core: ['국수'], opt: ['김치', '달걀', '고추장', '김', '시금치', '대파'], tip: '찬물에 헹군 소면에 김치·고추장 양념·삶은 달걀을 비벼 상큼하게!' },
+    { name: '냉메밀/온소바', core: ['메밀면'], opt: ['대파', '김', '달걀', '버섯', '어묵', '간장'], tip: '간장 쯔유 육수에 대파·김가루 듬뿍 올려 담백하게 즐겨 보세요.' },
+    { name: '떡볶이', core: ['떡'], opt: ['어묵', '달걀', '대파', '라면', '만두', '양배추', '고추장', '치즈'], tip: '떡·어묵·대파를 고추장 양념에 끓이고 라면사리나 삶은 달걀 추가하면 최고!' },
+    { name: '어묵탕/어묵볶음', core: ['어묵'], opt: ['대파', '양파', '당근', '고추', '간장', '떡', '국/찌개'], tip: '따뜻한 국물 어묵탕이나 간장·양파 넣고 달달 볶은 밥반찬 어묵볶음 둘 다 좋아요.' },
+    { name: '만두국/떡만두국', core: ['만두'], opt: ['떡', '달걀', '대파', '김', '국/찌개', '소고기'], tip: '끓는 육수에 떡과 만두를 넣고 달걀 풀어 대파·김가루 올리면 든든한 한 그릇!' },
+    { name: '부대찌개', core: ['햄/스팸', '김치'], opt: ['라면', '떡', '두부', '만두', '대파', '치즈', '버섯'], tip: '햄·소시지·김치·두부를 냄비에 둘러 담고 라면사리와 치즈 한 장 얹어 끓여요.' },
+    { name: '제육볶음', core: ['돼지고기', '고추장'], opt: ['양파', '대파', '당근', '버섯', '배추/양배추', '마늘', '고추'], tip: '고추장 양념에 재운 고기와 양파·대파를 센 불에 볶아 밥 위에 얹어 드세요.' },
+    { name: '소고기 불고기 덮밥', core: ['소고기'], opt: ['양파', '대파', '버섯', '간장', '당근', '밥', '달걀'], tip: '달콤짭짤 간장 양념에 양파·버섯·소고기를 볶아 따뜻한 밥 위에 얹어요.' },
+    { name: '소고기 미역국', core: ['미역'], opt: ['소고기', '참치캔', '마늘', '간장', '밥'], tip: '불린 미역과 소고기(또는 참치)를 볶아 국간장 넣고 푹 끓여요.' },
+    { name: '우동', core: ['우동'], opt: ['어묵', '대파', '버섯', '달걀', '김', '유부', '국/찌개'], tip: '어묵·버섯 우린 국물에 우동면과 대파, 달걀 하나 톡 넣어 따끈하게!' },
+    { name: '카레라이스', core: ['카레', '밥'], opt: ['감자', '양파', '당근', '돼지고기', '닭고기', '소고기', '버섯', '햄/스팸'], tip: '남은 채소와 고기를 한입 크기로 썰어 볶다가 카레 풀면 냉털 끝판왕!' },
+    { name: '짜장밥/짜장면', core: ['짜장'], opt: ['밥', '감자', '양파', '돼지고기', '애호박', '달걀', '당근', '국수'], tip: '돼지고기와 감자·양파를 볶아 짜장 소스 넣고 밥이나 면에 부어 주세요.' },
+    { name: '토스트/샌드위치', core: ['빵'], opt: ['달걀', '햄/스팸', '치즈', '배추/양배추', '버터', '마요/케첩'], tip: '버터 두른 팬에 빵을 굽고 달걀·햄·치즈·양배추를 넣어 든든한 브런치!' },
+    { name: '크림/오일 파스타', core: ['파스타면'], opt: ['마늘', '양파', '버섯', '햄/스팸', '우유', '치즈', '버터', '해물/생선'], tip: '마늘·버섯·베이컨을 볶다가 우유+치즈를 넣으면 크림, 면수만 넣으면 오일 파스타!' },
+    { name: '콩나물국', core: ['콩나물'], opt: ['대파', '마늘', '김치', '고추', '달걀'], tip: '뚜껑 열고 맑게 끓이거나 신김치 조금 넣어 칼칼한 김치콩나물국으로!' },
+    { name: '간장 버터 밥', core: ['밥'], opt: ['달걀', '간장', '버터', '김', '대파', '참치캔'], tip: '따뜻한 밥에 버터·반숙 달걀·간장·김가루만 비벼도 최고의 3분 집밥!' },
+    { name: '김밥/주먹밥', core: ['밥', '김'], opt: ['참치캔', '햄/스팸', '달걀', '김치', '치즈', '단무지'], tip: '참치·햄·잘게 썬 김치를 밥에 섞어 조미김으로 돌돌 말거나 동글게 뭉쳐요.' },
+    { name: '닭볶음탕/닭구이', core: ['닭고기'], opt: ['감자', '양파', '당근', '대파', '버섯', '고추장', '간장', '마늘'], tip: '양파·감자와 함께 매콤하게 졸이거나 마늘·소금에 노릇하게 구워 내세요.' },
+    { name: '감자조림/감자채볶음', core: ['감자'], opt: ['양파', '당근', '햄/스팸', '간장', '대파', '고추'], tip: '감자채와 양파·햄을 소금에 볶거나 깍둑 썰어 간장 양념에 졸이면 밑반찬 완성!' },
+    { name: '채소 버섯볶음밥', core: ['밥', '버섯'], opt: ['양파', '당근', '애호박', '대파', '달걀', '간장', '햄/스팸'], tip: '자투리 채소를 모두 다져 볶다가 밥과 달걀을 합쳐 깔끔하게 털어 버려요.' },
+  ];
+
+  function openRecipeSheet() {
+    const items = loadAllItems().filter(i => {
+      const loc = LOC_MAP[i.location];
+      return loc && (loc.tab === 'fridge' || loc.tab === 'pantry') && (Number(i.qty) || 0) > 0;
+    });
+
+    // Map each matching ingredient tag -> list of user items (track soon/expired!)
+    const inv = {};
+    items.forEach(item => {
+      const text = (item.name || '') + ' ' + (item.memo || '');
+      const st = getStatus(item.expiry, LOC_MAP[item.location].tab);
+      const urgent = (st.kind === 'expired' || st.kind === 'soon');
+      Object.entries(ING_RULES).forEach(([tag, re]) => {
+        if (re.test(text)) {
+          if (!inv[tag]) inv[tag] = { names: [], urgent: false };
+          if (!inv[tag].names.includes(item.name)) inv[tag].names.push(item.name);
+          if (urgent) inv[tag].urgent = true;
+        }
+      });
+    });
+
+    const ranked = RECIPES.map(r => {
+      const allTags = [...r.core, ...r.opt];
+      const matched = [];
+      const missing = [];
+      let urgentCount = 0;
+      let coreHit = 0;
+      allTags.forEach(t => {
+        if (inv[t]) {
+          matched.push({ tag: t, items: inv[t].names, urgent: inv[t].urgent, isCore: r.core.includes(t) });
+          if (inv[t].urgent) urgentCount++;
+          if (r.core.includes(t)) coreHit++;
+        } else {
+          missing.push({ tag: t, isCore: r.core.includes(t) });
+        }
+      });
+      const score = matched.length * 10 + coreHit * 8 + urgentCount * 12 + (matched.length / allTags.length) * 5;
+      return { recipe: r, matched, missing, urgentCount, coreHit, score };
+    }).filter(x => x.matched.length > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 12);
+
+    const body = $('recipeBody');
+    body.innerHTML = '';
+
+    const sub = $('recipeSub');
+    if (items.length === 0) {
+      sub.textContent = '냉장고·부엌선반에 재료를 담으면 자동 추천돼요';
+      const empty = document.createElement('div');
+      empty.style.cssText = 'padding:28px 16px;text-align:center;color:var(--quiet);font-size:14px;line-height:1.55;';
+      empty.textContent = '아직 냉장고와 부엌선반에 담긴 재료가 없어요.\n재료를 추가한 뒤 다시 눌러 주세요!';
+      body.appendChild(empty);
+    } else if (ranked.length === 0) {
+      sub.textContent = `현재 재료 ${items.length}종 확인 · 직접 매칭되는 메뉴를 찾는 중`;
+      const empty = document.createElement('div');
+      empty.style.cssText = 'padding:20px 14px;text-align:center;color:var(--quiet);font-size:13.5px;line-height:1.55;';
+      empty.textContent = '등록된 재료 이름으로 맞는 메뉴가 아직 없어요.\n(예: 김치, 두부, 달걀, 참치, 라면, 고기, 감자 등)\n대신 간편하게 만들기 좋은 추천 메뉴예요!';
+      body.appendChild(empty);
+      RECIPES.slice(0, 4).forEach(r => {
+        const card = document.createElement('div');
+        card.style.cssText = 'background:var(--card);border:1px solid rgba(15,23,42,0.08);border-radius:14px;padding:12px 14px;';
+        card.innerHTML = `<div style="font-weight:700;font-size:15px;color:var(--text);">${r.name}</div><div style="font-size:12.5px;color:var(--quiet);margin-top:4px;line-height:1.45;">${r.tip}</div>`;
+        body.appendChild(card);
+      });
+    } else {
+      sub.textContent = `냉장고·부엌선반 ${items.length}종 기준 · 많이 쓰는 순서로 추천`;
+      ranked.forEach((x, idx) => {
+        const card = document.createElement('div');
+        card.style.cssText = 'background:var(--card);border:1px solid rgba(15,23,42,0.08);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 1px 4px rgba(15,23,42,0.04);';
+
+        const top = document.createElement('div');
+        top.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;';
+        const title = document.createElement('div');
+        title.style.cssText = 'font-weight:700;font-size:15.5px;color:var(--text);';
+        title.textContent = `${idx + 1}. ${x.recipe.name}`;
+        const badge = document.createElement('span');
+        badge.style.cssText = x.urgentCount > 0
+          ? 'font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:#FFF7ED;color:#EA580C;border:1px solid rgba(234,88,12,0.25);white-space:nowrap;'
+          : 'font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:#ECFDF5;color:#059669;border:1px solid rgba(5,150,105,0.22);white-space:nowrap;';
+        badge.textContent = x.urgentCount > 0
+          ? `보유 ${x.matched.length} · 임박 ${x.urgentCount}`
+          : `보유 재료 ${x.matched.length}개`;
+        top.append(title, badge);
+
+        const chips = document.createElement('div');
+        chips.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px;';
+        x.matched.forEach(m => {
+          const c = document.createElement('span');
+          c.style.cssText = m.urgent
+            ? 'font-size:11.5px;padding:3px 7px;border-radius:8px;background:#FFEDD5;color:#C2410C;font-weight:600;'
+            : 'font-size:11.5px;padding:3px 7px;border-radius:8px;background:#DCFCE7;color:#15803D;font-weight:600;';
+          c.textContent = m.urgent ? `🔥 ${m.items[0]}` : `✓ ${m.items[0]}`;
+          chips.appendChild(c);
+        });
+        x.missing.slice(0, 4).forEach(m => {
+          const c = document.createElement('span');
+          c.style.cssText = 'font-size:11.5px;padding:3px 7px;border-radius:8px;background:#F1F5F9;color:#64748B;';
+          c.textContent = m.isCore ? `${m.tag} 필요` : `+ ${m.tag}`;
+          chips.appendChild(c);
+        });
+
+        const tip = document.createElement('div');
+        tip.style.cssText = 'font-size:12.5px;color:#475569;line-height:1.45;';
+        tip.textContent = x.recipe.tip;
+
+        card.append(top, chips, tip);
+        body.appendChild(card);
+      });
+    }
+
+    $('recipeBackdrop').classList.add('open');
+  }
+
+  function closeRecipeSheet() {
+    $('recipeBackdrop').classList.remove('open');
+  }
+
+  if ($('listRecipeBtn')) $('listRecipeBtn').onclick = openRecipeSheet;
+  if ($('recipeClose')) $('recipeClose').onclick = closeRecipeSheet;
+  if ($('recipeBackdrop')) $('recipeBackdrop').onclick = e => { if (e.target === $('recipeBackdrop')) closeRecipeSheet(); };
 
   render();
 })();
