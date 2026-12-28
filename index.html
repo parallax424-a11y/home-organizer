@@ -720,7 +720,7 @@
     color: #14171A;
     border-radius: 5px;
     padding: 0.5px 3.5px;
-    margin-top: -5px;
+    margin-top: -2px;
     font-size: 8.5px;
     font-weight: 700;
     line-height: 1.05;
@@ -1553,10 +1553,9 @@
           <div class="unit-row" id="unitRow"></div>
         </div>
 
-        <div class="field" id="iconPickerField">
+        <div class="field hidden" id="iconPickerField">
           <span class="field-label" id="iconPickerLabel">아이콘 / 용기 모양</span>
           <div class="icon-picker-row" id="iconPickerRow"></div>
-          <p style="margin:6px 0 0;font-size:11px;color:#6E7781;line-height:1.35;">※ 새 아이콘이 필요하면 피클(자비스) 채팅에 사진이나 이름을 보내 주세요!</p>
         </div>
 
         <div class="field">
@@ -1695,6 +1694,7 @@
     if (/국|찌개|탕|전골|미역국|된장국|수프/.test(n)) return 'icons/pot-soup.png';
     if (/김치|깍두기|겉절이|열무김치|배추김치/.test(n)) return 'icons/kimchi.png';
     if (/두부|순두부|연두부/.test(n)) return 'icons/tofu.png';
+    if (/달걀|계란|유정란|반숙란|구운계란|구운달걀|메추리알/.test(n)) return 'icons/egg.png';
     if (/밥|햇반|즉석밥|잡곡밥|쌀밥|공기밥/.test(n)) return 'icons/rice-bowl.png';
     // User-requested vanity/livingbox container shapes
     if (/스틱|립밤|선스틱|멀티밤|립스틱/.test(n)) return 'icons/stick.png';
@@ -1703,7 +1703,7 @@
     if (/수분크림|영양크림|아이크림|크림|밤/.test(n)) return 'icons/cream-jar.png';
     // Fallback general items
     if (/우유|두유|음료|주스|요거트|물|생수/.test(n)) return 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%A5%9B%3C/text%3E%3C/svg%3E';
-    if (/계란|달걀|샐러드|채소|야채|파|상추|브로콜리/.test(n)) return 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%A5%AC%3C/text%3E%3C/svg%3E';
+    if (/샐러드|채소|야채|파|상추|브로콜리/.test(n)) return 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%A5%AC%3C/text%3E%3C/svg%3E';
     if (/블루베리|딸기|사과|과일|귤|포도/.test(n)) return 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%AB%90%3C/text%3E%3C/svg%3E';
     if (/빵|식빵|베이글|과자|쿠키/.test(n)) return 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%A5%90%3C/text%3E%3C/svg%3E';
     if (/커피|차|티|원두/.test(n)) return 'icons/drip-coffee.png';
@@ -1990,9 +1990,9 @@
       stage.appendChild(pFreeze);
 
       const coolSlots = [
-        { shelf: 1, style: 'left:25%;width:35.5%;top:15.5%;height:11.0%;' },
-        { shelf: 2, style: 'left:25%;width:35.5%;top:27.5%;height:11.5%;' },
-        { shelf: 3, style: 'left:25%;width:35.5%;top:39.5%;height:11.5%;' },
+        { shelf: 1, style: 'left:25%;width:35.5%;top:17.5%;height:11.0%;' },
+        { shelf: 2, style: 'left:25%;width:35.5%;top:29.5%;height:11.0%;' },
+        { shelf: 3, style: 'left:25%;width:35.5%;top:41.0%;height:11.5%;' },
       ];
       coolSlots.forEach(sl => {
         const div = document.createElement('div');
