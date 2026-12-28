@@ -1568,8 +1568,12 @@
 
         <div class="field">
           <label for="fQty">수량 / 양</label>
-          <div style="display:flex;align-items:center;gap:6px;width:100%;">
-            <input class="input" id="fQty" type="number" inputmode="decimal" min="0" step="any" value="1" required style="width:78px;height:38px;padding:0 8px;text-align:center;flex-shrink:0;font-size:14.5px;font-weight:600;">
+          <div style="display:flex;align-items:center;gap:4px;width:100%;">
+            <div style="display:inline-flex;align-items:center;gap:2px;flex-shrink:0;">
+              <button type="button" class="step-btn" id="modalQtyMinus" aria-label="수량 1 줄이기" style="width:28px;min-width:28px;height:36px;min-height:36px;padding:0;border-radius:9px;font-size:16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;">−</button>
+              <input class="input" id="fQty" type="number" inputmode="decimal" min="0" step="any" value="1" required style="width:44px;height:36px;padding:0 2px;text-align:center;flex-shrink:0;font-size:14px;font-weight:600;">
+              <button type="button" class="step-btn" id="modalQtyPlus" aria-label="수량 1 늘리기" style="width:28px;min-width:28px;height:36px;min-height:36px;padding:0;border-radius:9px;font-size:16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;">+</button>
+            </div>
             <div class="unit-row" id="unitRow" style="flex:1;min-width:0;flex-wrap:nowrap;gap:3px;"></div>
           </div>
         </div>
@@ -1678,9 +1682,9 @@
   };
 
   const LOCATIONS = [
-    { id: 'fridge-cool', tab: 'fridge', label: '냉장실', units: ['개', '팩', '통', '병', '봉'], shelves: [{ id: 1, label: '1칸' }, { id: 2, label: '2칸' }, { id: 3, label: '3칸' }, { id: 4, label: '싱싱고' }, { id: 5, label: '아래 서랍' }] },
-    { id: 'fridge-freeze', tab: 'fridge', label: '냉동실', units: ['봉', '팩', '개', '통', '상자'], shelves: [{ id: 1, label: '1칸 (좌)' }, { id: 2, label: '1칸 (우)' }, { id: 3, label: '2칸 (가운데)' }, { id: 4, label: '3칸 (아래)' }] },
-    { id: 'pantry', tab: 'pantry', label: '부엌선반', units: ['봉', '개', '통', '병', '캔', '팩', '상자'], shelves: [{ id: 1, label: '맨 위 선반' }, { id: 2, label: '전자레인지 칸' }, { id: 3, label: '중간 선반' }, { id: 4, label: '아래 선반' }] },
+    { id: 'fridge-cool', tab: 'fridge', label: '냉장실', units: ['개', '팩', '통', '병', '캔'], shelves: [{ id: 1, label: '1칸' }, { id: 2, label: '2칸' }, { id: 3, label: '3칸' }, { id: 4, label: '싱싱고' }, { id: 5, label: '아래 서랍' }] },
+    { id: 'fridge-freeze', tab: 'fridge', label: '냉동실', units: ['캔', '팩', '개', '통', '상자'], shelves: [{ id: 1, label: '1칸 (좌)' }, { id: 2, label: '1칸 (우)' }, { id: 3, label: '2칸 (가운데)' }, { id: 4, label: '3칸 (아래)' }] },
+    { id: 'pantry', tab: 'pantry', label: '부엌선반', units: ['개', '통', '병', '캔', '팩', '상자'], shelves: [{ id: 1, label: '맨 위 선반' }, { id: 2, label: '전자레인지 칸' }, { id: 3, label: '중간 선반' }, { id: 4, label: '아래 선반' }] },
     { id: 'vanity', tab: 'vanity', label: '화장대', units: ['개', '통', '병', '리필', '세트'], shelves: [{ id: 1, label: '거울장 1칸' }, { id: 2, label: '거울장 2칸' }, { id: 3, label: '거울장 3칸' }, { id: 4, label: '거울장 4칸' }, { id: 5, label: '오픈 선반' }, { id: 6, label: '아래 서랍' }] },
     { id: 'supplies', tab: 'living', label: '리빙박스', units: ['개', '팩', '통', '매', '롤', '박스'], shelves: [{ id: 1, label: '리빙박스 안' }] },
   ];
