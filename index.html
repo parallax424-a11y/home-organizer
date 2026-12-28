@@ -1463,7 +1463,7 @@
           냉장고 <span class="space-tab-sub" id="cntTabFridge">0개</span>
         </button>
         <button class="space-tab" role="tab" data-tab="pantry" aria-selected="false">
-          상온 <span class="space-tab-sub" id="cntTabPantry">0개</span>
+          부엌선반 <span class="space-tab-sub" id="cntTabPantry">0개</span>
         </button>
         <button class="space-tab" role="tab" data-tab="vanity" aria-selected="false">
           화장대 <span class="space-tab-sub" id="cntTabVanity">0개</span>
@@ -1603,15 +1603,15 @@
 
   const TAB_META = {
     fridge: { title: '우리 집 냉장고', icon: 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%A7%8A%3C/text%3E%3C/svg%3E', addLabel: '재료 담기', soonDays: 7, hint: '냉장실·냉동실 칸을 눌러 보세요' },
-    pantry: { title: '상온 식재료', icon: 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%8D%B2%3C/text%3E%3C/svg%3E', addLabel: '식재료 담기', soonDays: 14, hint: '전자레인지대 칸별로 정리해요' },
-    vanity: { title: '우리 집 화장대', icon: 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%AB%99%3C/text%3E%3C/svg%3E', addLabel: '화장품 담기', soonDays: 30, hint: '거울장·선반·서랍별로 정리해요' },
-    living: { title: '리빙박스', icon: 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%A7%BD%3C/text%3E%3C/svg%3E', addLabel: '소모품 담기', soonDays: 30, hint: '리빙박스 1개 안에 모여 있어요' },
+    pantry: { title: '부엌선반', icon: 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%8D%B2%3C/text%3E%3C/svg%3E', addLabel: '식재료 담기', soonDays: 14, hint: '' },
+    vanity: { title: '우리 집 화장대', icon: 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%AB%99%3C/text%3E%3C/svg%3E', addLabel: '화장품 담기', soonDays: 30, hint: '' },
+    living: { title: '리빙박스', icon: 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%A7%BD%3C/text%3E%3C/svg%3E', addLabel: '소모품 담기', soonDays: 30, hint: '' },
   };
 
   const LOCATIONS = [
     { id: 'fridge-cool', tab: 'fridge', label: '냉장실', units: ['개', '팩', '병', '봉', 'g', 'ml'], shelves: [{ id: 1, label: '1칸' }, { id: 2, label: '2칸' }, { id: 3, label: '3칸' }, { id: 4, label: '4칸 (싱싱고)' }, { id: 5, label: '5칸 (서랍)' }] },
     { id: 'fridge-freeze', tab: 'fridge', label: '냉동실', units: ['봉', '팩', '개', '통', 'g', '상자'], shelves: [{ id: 1, label: '1칸 (좌)' }, { id: 2, label: '1칸 (우)' }, { id: 3, label: '2칸 (가운데)' }, { id: 4, label: '3칸 (아래)' }] },
-    { id: 'pantry', tab: 'pantry', label: '상온 (전자레인지대)', units: ['봉', '개', '병', '캔', '팩', '상자'], shelves: [{ id: 1, label: '맨 위 선반' }, { id: 2, label: '전자레인지 칸' }, { id: 3, label: '중간 선반' }, { id: 4, label: '아래 선반' }] },
+    { id: 'pantry', tab: 'pantry', label: '부엌선반', units: ['봉', '개', '병', '캔', '팩', '상자'], shelves: [{ id: 1, label: '맨 위 선반' }, { id: 2, label: '전자레인지 칸' }, { id: 3, label: '중간 선반' }, { id: 4, label: '아래 선반' }] },
     { id: 'vanity', tab: 'vanity', label: '화장대', units: ['개', '병', '통', '리필', '세트', 'ml'], shelves: [{ id: 1, label: '거울장 1칸' }, { id: 2, label: '거울장 2칸' }, { id: 3, label: '거울장 3칸' }, { id: 4, label: '거울장 4칸' }, { id: 5, label: '오픈 선반' }, { id: 6, label: '아래 서랍' }] },
     { id: 'supplies', tab: 'living', label: '리빙박스', units: ['개', '팩', '통', '매', '롤', '박스'], shelves: [{ id: 1, label: '리빙박스 안' }] },
   ];
@@ -1960,6 +1960,30 @@
 
     const card = document.createElement('div');
     card.className = 'scene-card';
+    card.style.touchAction = 'pan-y';
+
+    // Swipe left/right on illustration card to switch tabs
+    let swX = 0, swY = 0;
+    card.addEventListener('touchstart', (e) => {
+      if (!e.touches || !e.touches[0]) return;
+      swX = e.touches[0].clientX;
+      swY = e.touches[0].clientY;
+    }, { passive: true });
+    card.addEventListener('touchend', (e) => {
+      if (!e.changedTouches || !e.changedTouches[0]) return;
+      const dx = e.changedTouches[0].clientX - swX;
+      const dy = e.changedTouches[0].clientY - swY;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        const order = ['fridge', 'pantry', 'vanity', 'living'];
+        const idx = order.indexOf(currentTab);
+        const nextIdx = dx < 0 ? idx + 1 : idx - 1;
+        if (nextIdx >= 0 && nextIdx < order.length) {
+          currentTab = order[nextIdx];
+          sessionStorage.setItem('ui:tab', currentTab);
+          render();
+        }
+      }
+    }, { passive: true });
 
     const outerStage = document.createElement('div');
     outerStage.className = 'scene-stage ' + (currentTab === 'living' ? 'ratio-4-3' : 'ratio-3-4');
@@ -1978,22 +2002,6 @@
 
       const coolItems = allItems.filter(i => i.location === 'fridge-cool');
       const freezeItems = allItems.filter(i => i.location === 'fridge-freeze');
-
-      const pCool = document.createElement('button');
-      pCool.type = 'button';
-      pCool.className = 'zone-pill blue';
-      pCool.style.cssText = 'left:27%;top:11.0%;';
-      pCool.textContent = `냉장실 ${coolItems.length}`;
-      pCool.onclick = () => { viewMode = 'list'; sessionStorage.setItem('ui:view', viewMode); render(); };
-      stage.appendChild(pCool);
-
-      const pFreeze = document.createElement('button');
-      pFreeze.type = 'button';
-      pFreeze.className = 'zone-pill purple';
-      pFreeze.style.cssText = 'left:27%;top:57.5%;font-size:10px;padding:2px 8px;';
-      pFreeze.textContent = `냉동실 ${freezeItems.length}`;
-      pFreeze.onclick = () => { viewMode = 'list'; sessionStorage.setItem('ui:view', viewMode); render(); };
-      stage.appendChild(pFreeze);
 
       const coolSlots = [
         { shelf: 1, style: 'left:27%;width:32.5%;top:18.6%;height:6.2%;' },
@@ -2027,15 +2035,10 @@
       });
     } else if (currentTab === 'pantry') {
       bg.src = 'pantry.png';
-      bg.alt = '전자레인지대 모양 상온 식재료 선반';
+      bg.alt = '전자레인지대 모양 부엌선반';
       stage.appendChild(bg);
 
       const pantryItems = allItems.filter(i => i.location === 'pantry');
-      const pill = document.createElement('span');
-      pill.className = 'zone-pill warm';
-      pill.style.cssText = 'left:22%;top:7.5%;';
-      pill.textContent = `상온 전자레인지대 ${pantryItems.length}`;
-      stage.appendChild(pill);
 
       const slots = [
         { shelf: 1, label: '위 선반', style: 'left:23%;width:54%;top:10.5%;height:9.0%;' },
@@ -2057,11 +2060,6 @@
       stage.appendChild(bg);
 
       const vItems = allItems.filter(i => i.location === 'vanity');
-      const pill = document.createElement('span');
-      pill.className = 'zone-pill neutral';
-      pill.style.cssText = 'left:36%;top:6%;';
-      pill.textContent = `화장대 ${vItems.length}`;
-      stage.appendChild(pill);
 
       const slots = [
         { shelf: 1, loc: 'vanity', style: 'left:38%;width:22%;top:14.0%;height:10.0%;' },
@@ -2085,13 +2083,6 @@
       stage.appendChild(bg);
 
       const boxItems = allItems.filter(i => i.location === 'supplies');
-      const pill = document.createElement('button');
-      pill.type = 'button';
-      pill.className = 'zone-pill warm';
-      pill.style.cssText = 'left:18%;top:12%;';
-      pill.textContent = `리빙박스 1개 · ${boxItems.length}종`;
-      pill.onclick = () => { viewMode = 'list'; sessionStorage.setItem('ui:view', viewMode); render(); };
-      stage.appendChild(pill);
 
       const div = document.createElement('div');
       div.className = 'shelf-slot wrap-grid';
@@ -2111,7 +2102,7 @@
     bHead.className = 'board-head';
     const bTitle = document.createElement('span');
     bTitle.className = 'board-title';
-    const tabLabel = ({ fridge: '냉장고', pantry: '상온', vanity: '화장대', living: '리빙박스' })[currentTab] || '보관함';
+    const tabLabel = ({ fridge: '냉장고', pantry: '부엌선반', vanity: '화장대', living: '리빙박스' })[currentTab] || '보관함';
     bTitle.textContent = `${tabLabel} 보관함 · ${tabItems.length}개`;
     const bSub = document.createElement('button');
     bSub.type = 'button';
