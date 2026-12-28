@@ -1501,9 +1501,8 @@
           </button>
         </div>
         <div class="chip-row" id="statusFilterRow">
-          <button class="chip" data-status="all" aria-pressed="true">전체</button>
-          <button class="chip" data-status="soon" aria-pressed="false">임박</button>
-          <button class="chip" data-status="expired" aria-pressed="false">기한 지남</button>
+          <button class="chip" data-sort="asc" aria-pressed="true">날짜 오름차순 ↑</button>
+          <button class="chip" data-sort="desc" aria-pressed="false">날짜 내림차순 ↓</button>
         </div>
       </div>
       <section class="sections" id="sectionsContainer"></section>
@@ -1762,7 +1761,7 @@
   let currentTab = sessionStorage.getItem('ui:tab') || 'fridge';
   if (!TAB_META[currentTab]) currentTab = 'fridge';
   let viewMode = sessionStorage.getItem('ui:mode') || 'visual';
-  let statusFilter = sessionStorage.getItem('ui:status') || 'all';
+  let sortOrder = sessionStorage.getItem('ui:sort') || 'asc';
   let searchQuery = '';
 
   let editingItem = null;
@@ -2167,16 +2166,13 @@
     for (const sec of sections) {
       const listItems = allItems
         .filter(i => i.location === sec.id)
-        .filter(i => {
-          if (statusFilter === 'all') return true;
-          const d = daysLeft(i.expiry);
-          if (statusFilter === 'expired') return d !== null && d <= 0;
-          return d !== null && d <= 30;
-        })
         .filter(i => !q || (i.name||'').toLowerCase().includes(q) || (i.memo||'').toLowerCase().includes(q))
         .sort((a, b) => {
           const da = daysLeft(a.expiry); const db = daysLeft(b.expiry);
-          return (da === null ? Infinity : da) - (db === null ? Infinity : db);
+          if (da === null && db === null) return 0;
+          if (da === null) return 1;
+          if (db === null) return -1;
+          return sortOrder === 'desc' ? (db - da) : (da - db);
         });
 
       const card = document.createElement('div');
@@ -2337,7 +2333,7 @@
       btn.setAttribute('aria-selected', btn.dataset.mode === viewMode ? 'true' : 'false');
     });
     document.querySelectorAll('#statusFilterRow .chip').forEach(btn => {
-      btn.setAttribute('aria-pressed', btn.dataset.status === statusFilter ? 'true' : 'false');
+      btn.setAttribute('aria-pressed', btn.dataset.sort === sortOrder ? 'true' : 'false');
     });
 
     // Expiring alert card
@@ -2549,8 +2545,8 @@
 
   document.querySelectorAll('#statusFilterRow .chip').forEach(btn => {
     btn.onclick = () => {
-      statusFilter = btn.dataset.status;
-      sessionStorage.setItem('ui:status', statusFilter);
+      sortOrder = btn.dataset.sort;
+      sessionStorage.setItem('ui:sort', sortOrder);
       render();
     };
   });
