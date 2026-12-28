@@ -1926,8 +1926,11 @@
 
   function getStatus(dateStr, tab, dateType) {
     if (dateType === 'mfg') {
-      if (!dateStr) return { cls: 'none', short: '-', text: '제조일 없음', diff: Infinity };
-      return { cls: 'none', short: '제조', text: `제조 ${dateStr}`, diff: Infinity };
+      const d = daysLeft(dateStr);
+      if (d === null) return { cls: 'none', short: '-', text: '제조일 없음', diff: Infinity };
+      if (d < 0) return { cls: 'none', short: `제조+${Math.abs(d)}`, text: `제조+${Math.abs(d)}일`, diff: d };
+      if (d === 0) return { cls: 'none', short: '제조+0', text: '오늘 제조', diff: 0 };
+      return { cls: 'none', short: `제조-${d}`, text: `제조 D-${d}`, diff: d };
     }
     const d = daysLeft(dateStr);
     if (d === null) return { cls: 'none', short: '-', text: '기한 없음', diff: Infinity };
