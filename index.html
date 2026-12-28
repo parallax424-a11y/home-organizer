@@ -2085,7 +2085,6 @@
         saveItem({ ...item, alertUrgent: next });
         try { if (navigator.vibrate) navigator.vibrate(15); } catch (err) {}
         render();
-        showToast(next ? `🚨 ${item.name} 긴급 표시했어요` : `${item.name} 긴급 해제했어요`);
       }
     });
     el.addEventListener('pointercancel', clear);
