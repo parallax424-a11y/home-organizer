@@ -1,4 +1,4 @@
-const CACHE = 'home-organizer-v55';
+const CACHE = 'home-organizer-v56';
 const ASSETS = ["./", "./index.html", "./manifest.json?v=23", "./icon-192.png?v=23", "./icon-512.png?v=23", "./fridge.png?v=20", "./pantry.png?v=20", "./vanity.png?v=20", "./livingbox.png", "./icons/anchovy-broth.png", "./icons/canned.png", "./icons/cream-jar.png", "./icons/drip-coffee.png", "./icons/egg.png", "./icons/garlic.png", "./icons/grains.png", "./icons/granola.png", "./icons/green-onion.png", "./icons/jam-jar.png", "./icons/jang-tub.png", "./icons/kimchi.png", "./icons/meat.png", "./icons/milk-carton.png", "./icons/mini-fridge.png", "./icons/mushroom.png", "./icons/noodles.png", "./icons/nuts.png", "./icons/pickled-radish.png", "./icons/pot-soup.png", "./icons/pump-bottle.png", "./icons/ramen-pack.png", "./icons/rice-bowl.png", "./icons/sauce-jar.png", "./icons/soba.png", "./icons/stick-coffee.png", "./icons/stick.png", "./icons/sweet-potato.png", "./icons/soda-can.png", "./icons/tofu.png", "./icons/tube.png", "./icons/vitamin-bottle.png", "./icons/wine-bottle.png"];
 
 self.addEventListener('install', e => {

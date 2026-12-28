@@ -2292,13 +2292,23 @@
 
     const buildTile = item => {
       const st = getStatus(item.expiry, currentTab, item.dateType);
+      const isUrgent = item.alertUrgent === true;
       const tile = document.createElement('button');
       tile.type = 'button';
       tile.className = 'board-tile';
+      if (isUrgent) {
+        tile.style.background = '#FEF2F2';
+        tile.style.borderColor = '#FCA5A5';
+        tile.style.boxShadow = '0 0 0 1px rgba(239,68,68,0.18)';
+      }
       tile.onclick = () => openSheet(item, item.location, item.shelf);
 
       const pic = document.createElement('div');
       pic.className = 'board-tile-pic';
+      if (isUrgent) {
+        pic.style.background = '#FEE2E2';
+        pic.style.borderRadius = '10px';
+      }
       const img = document.createElement('img');
       img.src = pickItemPic(item);
       img.alt = '';
@@ -2781,15 +2791,17 @@
       grid.appendChild(btn);
     }
     const bd = $('iconModalBackdrop');
+    if (!bd.classList.contains('open')) pushModalHistory('icon');
     bd.classList.add('open');
     bd.setAttribute('aria-hidden', 'false');
   }
 
-  function closeIconModal() {
+  function closeIconModal(skipHistory) {
     const bd = $('iconModalBackdrop');
-    if (!bd) return;
+    if (!bd || !bd.classList.contains('open')) return;
     bd.classList.remove('open');
     bd.setAttribute('aria-hidden', 'true');
+    if (skipHistory !== true) popModalHistory();
   }
 
   function shortShelfLabel(label) {
@@ -2850,6 +2862,46 @@
     return 'supplies';
   }
 
+  let modalHistoryDepth = 0;
+  let closingByPopstate = false;
+
+  function pushModalHistory(tag) {
+    try {
+      history.pushState({ modal: tag, ts: Date.now() }, '');
+      modalHistoryDepth += 1;
+    } catch (e) {}
+  }
+
+  function popModalHistory() {
+    if (closingByPopstate || modalHistoryDepth <= 0) return;
+    modalHistoryDepth -= 1;
+    try { history.back(); } catch (e) {}
+  }
+
+  window.addEventListener('popstate', () => {
+    const iconBd = $('iconModalBackdrop');
+    const sheetBd = $('sheetBackdrop');
+    const recipeBd = $('recipeBackdrop');
+    const mealBd = $('mealPlanBackdrop');
+    closingByPopstate = true;
+    if (iconBd && iconBd.classList.contains('open')) {
+      modalHistoryDepth = Math.max(0, modalHistoryDepth - 1);
+      closeIconModal(true);
+    } else if (sheetBd && sheetBd.classList.contains('open')) {
+      modalHistoryDepth = Math.max(0, modalHistoryDepth - 1);
+      closeSheet(true);
+    } else if (recipeBd && recipeBd.classList.contains('open')) {
+      modalHistoryDepth = Math.max(0, modalHistoryDepth - 1);
+      closeRecipeSheet(true);
+    } else if (mealBd && mealBd.classList.contains('open')) {
+      modalHistoryDepth = Math.max(0, modalHistoryDepth - 1);
+      closeMealPlanSheet(true);
+    } else {
+      modalHistoryDepth = 0;
+    }
+    closingByPopstate = false;
+  });
+
   function openSheet(item, defaultLoc, defaultShelf) {
     editingItem = item;
     formLocation = item ? item.location : (defaultLoc || defaultLocForTab());
@@ -2879,17 +2931,20 @@
     renderIconPicker();
 
     const bd = $('sheetBackdrop');
+    if (!bd.classList.contains('open')) pushModalHistory('sheet');
     bd.classList.add('open');
     bd.setAttribute('aria-hidden', 'false');
     if (!item) setTimeout(() => $('fName').focus(), 180);
   }
 
-  function closeSheet() {
-    closeIconModal();
+  function closeSheet(skipHistory) {
+    closeIconModal(true);
     const bd = $('sheetBackdrop');
+    if (!bd.classList.contains('open')) return;
     bd.classList.remove('open');
     bd.setAttribute('aria-hidden', 'true');
     editingItem = null;
+    if (skipHistory !== true) popModalHistory();
   }
 
   document.querySelectorAll('.space-tab').forEach(btn => {
@@ -3441,14 +3496,17 @@
     }
 
     const rbd = $('recipeBackdrop');
+    if (!rbd.classList.contains('open')) pushModalHistory('recipe');
     rbd.classList.add('open');
     rbd.setAttribute('aria-hidden', 'false');
   }
 
-  function closeRecipeSheet() {
+  function closeRecipeSheet(skipHistory) {
     const rbd = $('recipeBackdrop');
+    if (!rbd.classList.contains('open')) return;
     rbd.classList.remove('open');
     rbd.setAttribute('aria-hidden', 'true');
+    if (skipHistory !== true) popModalHistory();
   }
 
   if ($('listRecipeBtn')) $('listRecipeBtn').onclick = openRecipeSheet;
@@ -3565,13 +3623,16 @@
   function openMealPlanSheet() {
     renderMealPlan();
     const bd = $('mealPlanBackdrop');
+    if (!bd.classList.contains('open')) pushModalHistory('meal');
     bd.classList.add('open');
     bd.setAttribute('aria-hidden', 'false');
   }
-  function closeMealPlanSheet() {
+  function closeMealPlanSheet(skipHistory) {
     const bd = $('mealPlanBackdrop');
+    if (!bd.classList.contains('open')) return;
     bd.classList.remove('open');
     bd.setAttribute('aria-hidden', 'true');
+    if (skipHistory !== true) popModalHistory();
   }
 
   if ($('listMealPlanBtn')) $('listMealPlanBtn').onclick = openMealPlanSheet;
