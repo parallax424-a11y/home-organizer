@@ -1597,14 +1597,14 @@
           </div>
         </div>
 
-        <div class="field hidden" id="memoField">
+        <div class="field" id="memoField" style="gap:4px;">
           <label for="fMemo">메모 (선택)</label>
-          <input class="input" id="fMemo" type="text" placeholder="예: 개봉 26.12, 미개봉 여분" maxlength="60">
+          <input class="input" id="fMemo" type="text" placeholder="예: 개봉 26.12, 미개봉 여분" maxlength="60" style="height:36px;padding:0 10px;font-size:13px;">
         </div>
 
         <div class="sheet-actions" style="flex-direction:row;flex-wrap:wrap;gap:7px;margin-top:2px;">
           <button type="submit" class="btn-primary" id="saveBtn" style="flex:1;min-width:0;min-height:42px;height:42px;">저장하기</button>
-          <button type="button" class="btn-danger hidden" id="deleteBtn" style="flex:0.7;min-width:0;min-height:42px;height:42px;padding:0 10px;">삭제</button>
+          <button type="button" class="btn-danger hidden" id="deleteBtn" style="flex:0 0 68px;min-width:0;min-height:42px;height:42px;padding:0 8px;">삭제</button>
           <div class="confirm-row hidden" id="deleteConfirmRow" style="width:100%;">
             <button type="button" class="btn-secondary" id="cancelDeleteBtn" style="min-height:40px;height:40px;">취소</button>
             <button type="button" class="btn-danger" id="confirmDeleteBtn" style="min-height:40px;height:40px;">삭제 확인</button>
