@@ -1895,6 +1895,7 @@
       unit: item.unit || '개',
       expiry: item.expiry || '',
       dateType: item.dateType === 'mfg' ? 'mfg' : 'expiry',
+      alertUrgent: !!item.alertUrgent,
       memo: item.memo || '',
       sample: false,
       updatedAt: Date.now()
