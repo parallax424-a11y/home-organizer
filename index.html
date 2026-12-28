@@ -1,0 +1,2591 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>우리집 정리</title>
+<style>
+  :root {
+    --ground: #F5F7FA;
+    --card: #FFFFFF;
+    --fill: #EFF2F6;
+    --text: #14171A;
+    --quiet: #5F6773;
+    --faint: #959CA8;
+    --key: #1B74D4;
+    --key-soft: #E9F3FF;
+    --on-key: #FFFFFF;
+    --dark-cta: #181B20;
+
+    --red: #C92A2A;
+    --red-bg: #FFEAEA;
+    --red-border: #FBCFCF;
+    --amber: #B45309;
+    --amber-bg: #FFF5E2;
+    --blue-badge: #1E6EC4;
+    --blue-badge-bg: #E8F2FF;
+    --purple-badge: #6D4CC2;
+    --purple-badge-bg: #EFEAFF;
+    --green: #166534;
+    --green-bg: #E8F8EE;
+    --neutral-bg: #EFF2F6;
+
+    --radius-card: 20px;
+    --radius-inner: 12px;
+    --radius-pill: 999px;
+    --sheet-shadow: 0 -8px 32px rgb(0 0 0 / .16);
+    --chip-shadow: 0 2px 8px rgb(16 24 40 / .10);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101216;
+      --card: #1A1D24;
+      --fill: rgb(255 255 255 / .08);
+      --text: #F4F6F9;
+      --quiet: #AEB5C2;
+      --faint: #7A8291;
+      --key: #4A9BFF;
+      --key-soft: rgb(74 155 255 / .16);
+      --on-key: #0D1117;
+      --dark-cta: #F4F6F9;
+
+      --red: #FF8787;
+      --red-bg: rgb(255 107 107 / .18);
+      --red-border: rgb(255 107 107 / .28);
+      --amber: #FBBF24;
+      --amber-bg: rgb(251 191 36 / .16);
+      --blue-badge: #74B9FF;
+      --blue-badge-bg: rgb(74 155 255 / .20);
+      --purple-badge: #B197FC;
+      --purple-badge-bg: rgb(177 151 252 / .20);
+      --green: #69DB7C;
+      --green-bg: rgb(105 219 124 / .15);
+      --neutral-bg: rgb(255 255 255 / .10);
+      --sheet-shadow: 0 -10px 36px rgb(0 0 0 / .48);
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    min-height: 100dvh;
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+
+  button, input, select {
+    font: inherit;
+    color: inherit;
+    border: 0;
+    background: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  button {
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 120ms ease-out, opacity 120ms ease-out, background-color 140ms ease-out;
+  }
+
+  button:active { transform: scale(.97); }
+
+  input, select {
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  input:focus-visible, select:focus-visible, button:focus-visible {
+    outline: 2px solid var(--key);
+    outline-offset: 1px;
+  }
+
+  .glyph {
+    width: 18px;
+    height: 18px;
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 14px 14px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Header */
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 4px 2px 0;
+  }
+
+  .title-block { min-width: 0; }
+
+  .title-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .title-icon {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  .title-block h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+  }
+
+  .summary-line {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--quiet);
+  }
+
+  .top-add-btn {
+    flex-shrink: 0;
+    min-height: 40px;
+    padding: 0 15px;
+    border-radius: var(--radius-pill);
+    background: var(--key);
+    color: var(--on-key);
+    font-size: 14px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  /* Expiring Alert Banner (like photo 2!) */
+  .alert-card {
+    background: var(--red-bg);
+    border-radius: 16px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .alert-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--red);
+  }
+
+  .alert-head-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .alert-chips {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    min-width: 0;
+    scrollbar-width: none;
+    padding-bottom: 1px;
+  }
+
+  .alert-chips::-webkit-scrollbar { display: none; }
+
+  .alert-chip {
+    flex-shrink: 0;
+    min-height: 34px;
+    padding: 4px 10px 4px 6px;
+    border-radius: var(--radius-pill);
+    background: var(--card);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 1px 4px rgb(0 0 0 / .06);
+  }
+
+  .alert-chip img {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+  }
+
+  .dday-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: var(--radius-pill);
+    line-height: 1.2;
+  }
+
+  .dday-pill.expired { background: var(--red-bg); color: var(--red); }
+  .dday-pill.soon { background: var(--amber-bg); color: var(--amber); }
+  .dday-pill.ok { background: var(--green-bg); color: var(--green); }
+  .dday-pill.none { background: var(--neutral-bg); color: var(--quiet); }
+
+  /* 4 Space Tabs */
+  .space-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--ground);
+    padding: 4px 0;
+  }
+
+  .space-tab-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    padding: 4px;
+    border-radius: 14px;
+    background: var(--fill);
+  }
+
+  .space-tab {
+    min-height: 44px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--quiet);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    white-space: nowrap;
+  }
+
+  .space-tab[aria-selected="true"] {
+    background: var(--card);
+    color: var(--text);
+    box-shadow: 0 1px 4px rgb(0 0 0 / .06);
+  }
+
+  .space-tab-sub {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--faint);
+  }
+
+  .space-tab[aria-selected="true"] .space-tab-sub {
+    color: var(--key);
+  }
+
+  /* View Mode Toggle (한눈에 보기 / 상세 목록) */
+  .mode-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .mode-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 3px;
+    border-radius: 12px;
+    background: var(--fill);
+    flex: 1;
+    max-width: 280px;
+  }
+
+  .mode-btn {
+    min-height: 38px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--quiet);
+  }
+
+  .mode-btn[aria-selected="true"] {
+    background: var(--card);
+    color: var(--text);
+    box-shadow: 0 1px 3px rgb(0 0 0 / .07);
+  }
+
+  .mode-hint {
+    font-size: 12px;
+    color: var(--quiet);
+    white-space: nowrap;
+  }
+
+  /* Sample Banner */
+  .sample-banner {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 9px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--quiet);
+  }
+
+  .sample-clear-btn {
+    flex-shrink: 0;
+    min-height: 32px;
+    padding: 0 11px;
+    border-radius: var(--radius-pill);
+    background: var(--fill);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* Visual Scene Stage (한눈에 보기) */
+  .scene-card {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    padding: 10px;
+    overflow: hidden;
+  }
+
+  .scene-stage {
+    position: relative;
+    width: 100%;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #FAF9F6;
+  }
+
+  .scene-stage.ratio-3-4 {
+    aspect-ratio: 3 / 4;
+  }
+
+  .scene-stage.ratio-4-3 {
+    aspect-ratio: 4 / 3;
+  }
+
+  .scene-stage > img.scene-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .zone-pill {
+    position: absolute;
+    z-index: 5;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    box-shadow: 0 2px 6px rgb(0 0 0 / .14);
+    pointer-events: auto;
+  }
+
+  .zone-pill.blue { background: #1B74D4; color: #FFFFFF; }
+  .zone-pill.purple { background: #6D4CC2; color: #FFFFFF; }
+  .zone-pill.warm { background: #8B633A; color: #FFFFFF; }
+  .zone-pill.neutral { background: #3D444E; color: #FFFFFF; }
+
+  /* Interactive shelf slots positioned over the illustration */
+  .shelf-slot {
+    position: absolute;
+    z-index: 4;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 5px;
+    padding: 2px 4px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    border-radius: 8px;
+  }
+
+  .shelf-slot::-webkit-scrollbar { display: none; }
+
+  .shelf-slot.wrap-grid {
+    flex-wrap: wrap;
+    align-content: center;
+    align-items: center;
+    gap: 8px;
+    overflow-y: auto;
+  }
+
+  .shelf-slot.empty-tap {
+    cursor: pointer;
+  }
+
+  .slot-plus-hint {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / .78);
+    color: #3D444E;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 700;
+    border: 1px dashed rgb(95 103 115 / .5);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    align-self: center;
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgb(0 0 0 / .08);
+  }
+
+  .slot-plus-hint.compact {
+    width: 24px;
+    height: 24px;
+    font-size: 14px;
+  }
+
+  .shelf-slot.has-items {
+    justify-content: safe center;
+  }
+
+  /* Item sticker sitting on the shelf! */
+  .sticker {
+    flex-shrink: 0;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    background: transparent;
+    max-width: 96px;
+  }
+
+  .sticker-pic-wrap {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 3px 5px rgb(16 24 40 / .16));
+  }
+
+  .sticker-pic-wrap.sm {
+    width: 28px;
+    height: 28px;
+  }
+
+  .sticker-pic-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .sticker-qty {
+    position: absolute;
+    right: -5px;
+    top: -3px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: var(--radius-pill);
+    background: #14171A;
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sticker-label {
+    background: rgb(255 255 255 / .94);
+    color: #14171A;
+    border-radius: var(--radius-pill);
+    padding: 2px 6px;
+    font-size: 10.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    box-shadow: var(--chip-shadow);
+    white-space: nowrap;
+    max-width: 92px;
+    overflow: hidden;
+  }
+
+  .sticker-label .sname {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sticker-d {
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 1px 4px;
+    border-radius: var(--radius-pill);
+    flex-shrink: 0;
+  }
+
+  .sticker-d.expired { background: #FFE3E3; color: #C92A2A; }
+  .sticker-d.soon { background: #FFF0CC; color: #B45309; }
+  .sticker-d.ok { background: #E6F7ED; color: #166534; }
+  .sticker-d.none { background: #EFF2F6; color: #5F6773; }
+
+  .scene-footer-note {
+    margin: 8px 4px 2px;
+    font-size: 12px;
+    color: var(--quiet);
+    text-align: center;
+  }
+
+  /* List View (상세 목록) */
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .search-wrap {
+    display: flex;
+    align-items: center;
+    background: var(--card);
+    border-radius: 12px;
+    padding: 0 12px;
+    min-height: 44px;
+    gap: 8px;
+  }
+
+  .search-wrap .glyph { color: var(--quiet); }
+
+  .search-input {
+    flex: 1;
+    min-width: 0;
+    min-height: 42px;
+    font-size: 14px;
+    background: transparent;
+  }
+
+  .search-input::placeholder { color: var(--faint); }
+
+  .search-clear {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--quiet);
+  }
+
+  .chip-row {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    min-width: 0;
+    scrollbar-width: none;
+  }
+
+  .chip-row::-webkit-scrollbar { display: none; }
+
+  .chip {
+    flex-shrink: 0;
+    min-height: 36px;
+    padding: 0 13px;
+    border-radius: var(--radius-pill);
+    background: var(--card);
+    color: var(--quiet);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .chip[aria-pressed="true"] {
+    background: var(--text);
+    color: var(--card);
+  }
+
+  .sections {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .section-card {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .section-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .section-count {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--quiet);
+  }
+
+  .section-add {
+    min-height: 36px;
+    padding: 0 11px;
+    border-radius: var(--radius-pill);
+    background: var(--fill);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .item-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .item-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 2px;
+    min-height: 58px;
+  }
+
+  .row-pic {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  .item-main {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  .item-name-line {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .item-name {
+    font-size: 15px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mini-tag {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--quiet);
+    background: var(--fill);
+    padding: 1px 6px;
+    border-radius: var(--radius-pill);
+    flex-shrink: 0;
+  }
+
+  .item-meta {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--quiet);
+  }
+
+  .stepper {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    background: var(--fill);
+    border-radius: var(--radius-pill);
+    height: 42px;
+    padding: 0 2px;
+  }
+
+  .step-btn {
+    width: 34px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text);
+    border-radius: var(--radius-pill);
+  }
+
+  .step-btn .glyph { width: 15px; height: 15px; }
+
+  .step-val {
+    min-width: 40px;
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  .empty-section {
+    padding: 14px 4px 8px;
+    font-size: 13px;
+    color: var(--quiet);
+    text-align: center;
+  }
+
+  /* Bottom Bar CTA */
+  .fab-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 10px 14px calc(14px + env(safe-area-inset-bottom));
+    pointer-events: none;
+    display: flex;
+    justify-content: center;
+    background: linear-gradient(to top, var(--ground) 65%, transparent);
+    z-index: 30;
+  }
+
+  .fab {
+    pointer-events: auto;
+    width: 100%;
+    max-width: 652px;
+    min-height: 52px;
+    border-radius: var(--radius-pill);
+    background: var(--dark-cta);
+    color: var(--ground);
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: 0 6px 20px rgb(0 0 0 / .16);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .fab { color: #101216; }
+  }
+
+  /* Bottom Sheet Modal */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgb(0 0 0 / .42);
+    z-index: 50;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 160ms ease-out;
+  }
+
+  .backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .sheet {
+    width: 100%;
+    max-width: 540px;
+    max-height: 90dvh;
+    overflow-y: auto;
+    background: var(--card);
+    border-radius: 24px 24px 0 0;
+    padding: 18px 18px calc(20px + env(safe-area-inset-bottom));
+    box-shadow: var(--sheet-shadow);
+    transform: translateY(28px);
+    transition: transform 180ms ease-out;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .backdrop.open .sheet { transform: translateY(0); }
+
+  @media (min-width: 640px) {
+    .backdrop { align-items: center; padding: 20px; }
+    .sheet { border-radius: 24px; padding: 20px 22px 22px; }
+  }
+
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .sheet-head h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .close-btn {
+    width: 42px;
+    height: 42px;
+    margin-right: -8px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--quiet);
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field label, .field-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--quiet);
+  }
+
+  .input {
+    width: 100%;
+    min-height: 46px;
+    padding: 0 13px;
+    border-radius: 12px;
+    background: var(--fill);
+    font-size: 15px;
+  }
+
+  .seg-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .seg-btn {
+    min-height: 38px;
+    padding: 0 12px;
+    border-radius: 10px;
+    background: var(--fill);
+    color: var(--quiet);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .seg-btn[aria-pressed="true"] {
+    background: var(--key);
+    color: var(--on-key);
+  }
+
+  .qty-grid {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .unit-row, .preset-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .unit-chip, .preset-btn {
+    min-height: 34px;
+    padding: 0 11px;
+    border-radius: var(--radius-pill);
+    background: var(--fill);
+    color: var(--quiet);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .preset-btn { color: var(--text); }
+
+  .unit-chip[aria-pressed="true"] {
+    background: var(--key);
+    color: var(--on-key);
+  }
+
+  .sheet-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 2px;
+  }
+
+  .btn-primary {
+    min-height: 50px;
+    border-radius: 12px;
+    background: var(--key);
+    color: var(--on-key);
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .btn-danger {
+    min-height: 44px;
+    border-radius: 12px;
+    background: var(--red-bg);
+    color: var(--red);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .btn-secondary {
+    min-height: 44px;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .confirm-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .icon-picker-row {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    min-width: 0;
+    padding: 2px 0 4px;
+    scrollbar-width: none;
+  }
+
+  .icon-picker-row::-webkit-scrollbar { display: none; }
+
+  .icon-pick-btn {
+    position: relative;
+    flex-shrink: 0;
+    min-width: 58px;
+    min-height: 58px;
+    padding: 6px 8px;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--quiet);
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .icon-del-btn {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    background: #1C1C1E;
+    color: #fff;
+    font-size: 11px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1.5px solid #fff;
+  }
+
+  .icon-make-trigger {
+    margin-top: 6px;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1.5px dashed rgba(27, 116, 212, 0.35);
+    background: rgba(27, 116, 212, 0.05);
+    color: var(--key);
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .icon-maker-box {
+    margin-top: 8px;
+    padding: 12px;
+    border-radius: 14px;
+    background: var(--fill);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .icon-maker-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .icon-maker-preview {
+    width: 72px;
+    height: 72px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    background-image:
+      linear-gradient(45deg, #e5e7eb 25%, transparent 25%),
+      linear-gradient(-45deg, #e5e7eb 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #e5e7eb 75%),
+      linear-gradient(-45deg, transparent 75%, #e5e7eb 75%);
+    background-size: 14px 14px;
+    background-position: 0 0, 0 7px, 7px -7px, -7px 0;
+    background-color: #fff;
+    border: 1px solid rgba(0,0,0,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .icon-maker-preview canvas {
+    width: 64px;
+    height: 64px;
+    display: block;
+  }
+
+  .icon-maker-controls {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .icon-mode-row {
+    display: flex;
+    gap: 4px;
+  }
+
+  .icon-mode-btn {
+    flex: 1;
+    padding: 6px 4px;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--quiet);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .icon-mode-btn[aria-pressed="true"] {
+    background: var(--key);
+    color: #fff;
+  }
+
+  .icon-tol-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--quiet);
+  }
+
+  .icon-tol-row input[type="range"] {
+    flex: 1;
+    accent-color: var(--key);
+  }
+
+  .icon-maker-bottom {
+    display: flex;
+    gap: 6px;
+  }
+
+  .icon-maker-bottom .input {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+
+  .icon-maker-save {
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: var(--key);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .icon-maker-cancel {
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #fff;
+    color: var(--quiet);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .icon-pick-btn img {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+  }
+
+  .icon-pick-btn[aria-pressed="true"] {
+    background: var(--key-soft);
+    color: var(--key);
+    outline: 2px solid var(--key);
+    outline-offset: -2px;
+  }
+
+  .hidden { display: none !important; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(78px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(10px);
+    background: var(--dark-cta);
+    color: var(--ground);
+    padding: 9px 15px;
+    border-radius: var(--radius-pill);
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms ease-out, transform 150ms ease-out;
+    z-index: 60;
+    white-space: nowrap;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .toast { color: #101216; }
+  }
+
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1B74D4">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="glyph-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="glyph-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></symbol>
+  <symbol id="glyph-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+  <symbol id="glyph-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+  <symbol id="glyph-alarm-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M5 3L2 6M22 6l-3-3"/></symbol>
+</svg>
+
+  <main class="wrap">
+    <header class="top">
+      <div class="title-block">
+        <div class="title-row">
+          <img class="title-icon" id="topIcon" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%A7%8A%3C/text%3E%3C/svg%3E" alt="">
+          <h1 id="topTitle">우리 집 냉장고</h1>
+        </div>
+        <p class="summary-line" id="summaryLine"></p>
+      </div>
+      <button type="button" class="top-add-btn" id="topAddBtn">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
+        <span id="topAddLabel">재료 담기</span>
+      </button>
+    </header>
+
+    <div class="alert-card hidden" id="alertCard">
+      <div class="alert-head">
+        <span class="alert-head-left">
+          <svg class="glyph" style="width:16px;height:16px;" aria-hidden="true"><use href="#glyph-alarm-clock"></use></svg>
+          <span id="alertTitle">유통기한 임박 (먼저 써 주세요!)</span>
+        </span>
+        <span id="alertCount">0개</span>
+      </div>
+      <div class="alert-chips" id="alertChips"></div>
+    </div>
+
+    <div class="space-tabs">
+      <div class="space-tab-bar" role="tablist" aria-label="보관 공간">
+        <button class="space-tab" role="tab" data-tab="fridge" aria-selected="true">
+          냉장고 <span class="space-tab-sub" id="cntTabFridge">0개</span>
+        </button>
+        <button class="space-tab" role="tab" data-tab="pantry" aria-selected="false">
+          상온 <span class="space-tab-sub" id="cntTabPantry">0개</span>
+        </button>
+        <button class="space-tab" role="tab" data-tab="vanity" aria-selected="false">
+          화장대 <span class="space-tab-sub" id="cntTabVanity">0개</span>
+        </button>
+        <button class="space-tab" role="tab" data-tab="living" aria-selected="false">
+          리빙박스 <span class="space-tab-sub" id="cntTabLiving">0개</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="mode-row">
+      <div class="mode-toggle" role="tablist" aria-label="보기 방식">
+        <button class="mode-btn" role="tab" data-mode="visual" aria-selected="true">한눈에 보기</button>
+        <button class="mode-btn" role="tab" data-mode="list" aria-selected="false">상세 목록</button>
+      </div>
+      <span class="mode-hint" id="modeHint">품목을 탭해 수정</span>
+    </div>
+
+    <div class="sample-banner hidden" id="sampleBanner">
+      <span>예시 항목이 들어 있어요. 탭해서 고치거나 바로 비우세요.</span>
+      <button type="button" class="sample-clear-btn" id="clearSamplesBtn">예시 지우기</button>
+    </div>
+
+    <!-- Visual Scene Container -->
+    <div id="visualWrap"></div>
+
+    <!-- Detailed List Container -->
+    <div id="listWrap" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="controls">
+        <div class="search-wrap">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg>
+          <input class="search-input" id="searchInput" type="search" placeholder="품목 이름이나 메모 검색" autocomplete="off">
+          <button class="search-clear hidden" id="searchClear" aria-label="검색어 지우기">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+          </button>
+        </div>
+        <div class="chip-row" id="statusFilterRow">
+          <button class="chip" data-status="all" aria-pressed="true">전체</button>
+          <button class="chip" data-status="soon" aria-pressed="false">임박</button>
+          <button class="chip" data-status="expired" aria-pressed="false">기한 지남</button>
+        </div>
+      </div>
+      <section class="sections" id="sectionsContainer"></section>
+    </div>
+  </main>
+
+  <div class="fab-bar">
+    <button type="button" class="fab" id="bottomFab">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
+      <span id="bottomFabLabel">이 공간에 품목 담기</span>
+    </button>
+  </div>
+
+  <!-- Add / Edit Sheet -->
+  <div class="backdrop" id="sheetBackdrop" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="sheet-head">
+        <h2 id="sheetTitle">품목 담기</h2>
+        <button class="close-btn" id="sheetClose" aria-label="닫기">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+        </button>
+      </div>
+
+      <form id="itemForm" novalidate style="display:flex;flex-direction:column;gap:13px;">
+        <div class="field">
+          <span class="field-label">보관 위치</span>
+          <div class="seg-row" id="locationSeg"></div>
+        </div>
+
+        <div class="field" id="shelfField">
+          <span class="field-label">선반 / 칸 위치</span>
+          <div class="seg-row" id="shelfSeg"></div>
+        </div>
+
+        <div class="field">
+          <label for="fName">품목 이름</label>
+          <input class="input" id="fName" type="text" placeholder="예: 계란, 김치, 라면, 선크림, 물티슈" required maxlength="40">
+        </div>
+
+        <div class="field">
+          <label for="fQty">수량 / 양</label>
+          <div class="qty-grid">
+            <input class="input" id="fQty" type="number" inputmode="decimal" min="0" step="any" value="1" required>
+            <div class="stepper" style="height:46px;">
+              <button type="button" class="step-btn" id="modalQtyMinus" aria-label="줄이기">
+                <svg class="glyph" aria-hidden="true"><use href="#glyph-minus"></use></svg>
+              </button>
+              <button type="button" class="step-btn" id="modalQtyPlus" aria-label="늘리기">
+                <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
+              </button>
+            </div>
+          </div>
+          <div class="unit-row" id="unitRow"></div>
+        </div>
+
+        <div class="field" id="iconPickerField">
+          <span class="field-label" id="iconPickerLabel">아이콘 / 용기 모양</span>
+          <div class="icon-picker-row" id="iconPickerRow"></div>
+          <input type="file" id="iconPhotoInput" accept="image/*" class="hidden">
+          <button type="button" class="icon-make-trigger" id="iconMakeTrigger">📷 사진으로 아이콘 만들기</button>
+          <div class="icon-maker-box hidden" id="iconMakerBox">
+            <div class="icon-maker-top">
+              <div class="icon-maker-preview">
+                <canvas id="iconMakerCanvas" width="128" height="128"></canvas>
+              </div>
+              <div class="icon-maker-controls">
+                <div class="icon-mode-row">
+                  <button type="button" class="icon-mode-btn" data-mode="cutout" aria-pressed="true">배경 지우기</button>
+                  <button type="button" class="icon-mode-btn" data-mode="circle" aria-pressed="false">동그란 스티커</button>
+                  <button type="button" class="icon-mode-btn" data-mode="round" aria-pressed="false">라운드 스티커</button>
+                </div>
+                <div class="icon-tol-row" id="iconTolRow">
+                  <span>강도</span>
+                  <input type="range" id="iconTolSlider" min="15" max="110" value="48">
+                </div>
+              </div>
+            </div>
+            <div class="icon-maker-bottom">
+              <input class="input" id="iconMakerName" type="text" placeholder="아이콘 이름 (예: 만두)" maxlength="12">
+              <button type="button" class="icon-maker-cancel" id="iconMakerCancel">취소</button>
+              <button type="button" class="icon-maker-save" id="iconMakerSave">적용</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="fExpiry">유통기한 (소비기한)</label>
+          <input class="input" id="fExpiry" type="date">
+          <div class="preset-row">
+            <button type="button" class="preset-btn" data-days="3">+3일</button>
+            <button type="button" class="preset-btn" data-days="7">+1주</button>
+            <button type="button" class="preset-btn" data-months="1">+1달</button>
+            <button type="button" class="preset-btn" data-months="6">+6달</button>
+            <button type="button" class="preset-btn" data-years="1">+1년</button>
+            <button type="button" class="preset-btn" id="clearDateBtn">날짜 지우기</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="fMemo">메모 (선택)</label>
+          <input class="input" id="fMemo" type="text" placeholder="예: 개봉 26.12, 미개봉 여분" maxlength="60">
+        </div>
+
+        <div class="sheet-actions">
+          <button type="submit" class="btn-primary" id="saveBtn">저장하기</button>
+          <button type="button" class="btn-danger hidden" id="deleteBtn">이 품목 삭제</button>
+          <div class="confirm-row hidden" id="deleteConfirmRow">
+            <button type="button" class="btn-secondary" id="cancelDeleteBtn">취소</button>
+            <button type="button" class="btn-danger" id="confirmDeleteBtn">삭제 확인</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const ITEM_PREFIX = 'item:';
+  const HIDE_PREFIX = 'hidden:';
+
+  const TAB_META = {
+    fridge: { title: '우리 집 냉장고', icon: 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%A7%8A%3C/text%3E%3C/svg%3E', addLabel: '재료 담기', soonDays: 7, hint: '냉장실·냉동실 칸을 눌러 보세요' },
+    pantry: { title: '상온 식재료', icon: 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%8D%B2%3C/text%3E%3C/svg%3E', addLabel: '식재료 담기', soonDays: 14, hint: '전자레인지대 칸별로 정리해요' },
+    vanity: { title: '우리 집 화장대', icon: 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%AB%99%3C/text%3E%3C/svg%3E', addLabel: '화장품 담기', soonDays: 30, hint: '거울장·선반·서랍별로 정리해요' },
+    living: { title: '리빙박스', icon: 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%A7%BD%3C/text%3E%3C/svg%3E', addLabel: '소모품 담기', soonDays: 30, hint: '리빙박스 1개 안에 모여 있어요' },
+  };
+
+  const LOCATIONS = [
+    { id: 'fridge-cool', tab: 'fridge', label: '냉장실', units: ['개', '팩', '병', '봉', 'g', 'ml'], shelves: [{ id: 1, label: '위 칸' }, { id: 2, label: '가운데 칸' }, { id: 3, label: '아래 칸' }] },
+    { id: 'fridge-freeze', tab: 'fridge', label: '냉동실', units: ['봉', '팩', '개', '통', 'g', '상자'], shelves: [{ id: 1, label: '위 서랍' }, { id: 2, label: '아래 서랍' }] },
+    { id: 'pantry', tab: 'pantry', label: '상온 (전자레인지대)', units: ['봉', '개', '병', '캔', '팩', '상자'], shelves: [{ id: 1, label: '맨 위 선반' }, { id: 2, label: '전자레인지 칸' }, { id: 3, label: '중간 선반' }, { id: 4, label: '아래 선반' }] },
+    { id: 'cosmetics', tab: 'vanity', label: '화장품', units: ['개', '병', '통', '세트', 'ml'], shelves: [{ id: 1, label: '거울장 1칸' }, { id: 2, label: '거울장 2칸' }, { id: 3, label: '거울장 3칸' }, { id: 4, label: '거울장 4칸' }, { id: 5, label: '오픈 선반' }, { id: 6, label: '아래 서랍' }] },
+    { id: 'cleanser', tab: 'vanity', label: '클렌저', units: ['개', '병', '통', '리필', 'ml'], shelves: [{ id: 1, label: '거울장 1칸' }, { id: 2, label: '거울장 2칸' }, { id: 3, label: '거울장 3칸' }, { id: 4, label: '거울장 4칸' }, { id: 5, label: '오픈 선반' }, { id: 6, label: '아래 서랍' }] },
+    { id: 'supplies', tab: 'living', label: '리빙박스', units: ['개', '팩', '통', '매', '롤', '박스'], shelves: [{ id: 1, label: '리빙박스 안' }] },
+  ];
+
+  const LOC_MAP = Object.fromEntries(LOCATIONS.map(l => [l.id, l]));
+
+  const FOOD_ICONS = [
+    { id: '', label: '자동', src: '' },
+    { id: 'meat', label: '고기', src: 'icons/meat.png' },
+    { id: 'canned', label: '참치캔', src: 'icons/canned.png' },
+    { id: 'ramen-pack', label: '라면', src: 'icons/ramen-pack.png' },
+    { id: 'noodles', label: '국수', src: 'icons/noodles.png' },
+    { id: 'soba', label: '메밀면', src: 'icons/soba.png' },
+    { id: 'drip-coffee', label: '드립백', src: 'icons/drip-coffee.png' },
+    { id: 'stick-coffee', label: '스틱커피', src: 'icons/stick-coffee.png' },
+    { id: 'pot-soup', label: '국/냄비', src: 'icons/pot-soup.png' },
+    { id: 'kimchi', label: '김치', src: 'icons/kimchi.png' },
+    { id: 'tofu', label: '두부', src: 'icons/tofu.png' },
+    { id: 'rice-bowl', label: '밥', src: 'icons/rice-bowl.png' },
+  ];
+
+  const CONTAINER_ICONS = [
+    { id: '', label: '자동', src: '' },
+    { id: 'stick', label: '스틱형', src: 'icons/stick.png' },
+    { id: 'tube', label: '튜브형', src: 'icons/tube.png' },
+    { id: 'pump-bottle', label: '로션통형', src: 'icons/pump-bottle.png' },
+    { id: 'cream-jar', label: '크림통형', src: 'icons/cream-jar.png' },
+  ];
+
+  const CUSTOM_ICON_PREFIX = 'custom_icon:';
+
+  function loadCustomIcons() {
+    const out = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith(CUSTOM_ICON_PREFIX)) continue;
+      try {
+        const obj = JSON.parse(localStorage.getItem(k));
+        if (obj && obj.id && obj.src) out.push(obj);
+      } catch (e) {}
+    }
+    return out.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  }
+
+  function saveCustomIcon(name, dataUrl) {
+    const id = 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
+    const obj = { id, label: (name || '내 아이콘').slice(0, 8), src: dataUrl, createdAt: Date.now() };
+    localStorage.setItem(CUSTOM_ICON_PREFIX + id, JSON.stringify(obj));
+    return obj;
+  }
+
+  function deleteCustomIcon(id) {
+    localStorage.removeItem(CUSTOM_ICON_PREFIX + id);
+    if (formIcon === id) formIcon = '';
+  }
+
+  function getCustomIconSrc(id) {
+    if (!id || !id.startsWith('c_')) return '';
+    try {
+      const obj = JSON.parse(localStorage.getItem(CUSTOM_ICON_PREFIX + id));
+      return obj && obj.src ? obj.src : '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  const ICON_SRC_MAP = Object.fromEntries(
+    [...FOOD_ICONS, ...CONTAINER_ICONS].filter(x => x.id).map(x => [x.id, x.src])
+  );
+
+  function pickItemPic(item) {
+    if (item.icon) {
+      if (ICON_SRC_MAP[item.icon]) return ICON_SRC_MAP[item.icon];
+      const customSrc = getCustomIconSrc(item.icon);
+      if (customSrc) return customSrc;
+    }
+    const n = (item.name || '').toLowerCase();
+    // User-requested custom food icons
+    if (/고기|삼겹|소고기|돼지|닭|한우|불고기|스테이크|제육|갈비|베이컨|햄|소시지/.test(n)) return 'icons/meat.png';
+    if (/참치|통조림|캔|스팸|리챔|골뱅이|옥수수캔/.test(n)) return 'icons/canned.png';
+    if (/라면|진라면|신라면|불닭|짜파게티|컵라면|봉지라면/.test(n)) return 'icons/ramen-pack.png';
+    if (/메밀|소바|모밀|막국수/.test(n)) return 'icons/soba.png';
+    if (/국수|소면|칼국수|우동|파스타|당면|중면|면/.test(n)) return 'icons/noodles.png';
+    if (/드립백|드립커피|드립/.test(n)) return 'icons/drip-coffee.png';
+    if (/스틱커피|커피믹스|믹스커피|카누|맥심/.test(n)) return 'icons/stick-coffee.png';
+    if (/국|찌개|탕|전골|미역국|된장국|수프/.test(n)) return 'icons/pot-soup.png';
+    if (/김치|깍두기|겉절이|열무김치|배추김치/.test(n)) return 'icons/kimchi.png';
+    if (/두부|순두부|연두부/.test(n)) return 'icons/tofu.png';
+    if (/밥|햇반|즉석밥|잡곡밥|쌀밥|공기밥/.test(n)) return 'icons/rice-bowl.png';
+    // User-requested vanity/livingbox container shapes
+    if (/스틱|립밤|선스틱|멀티밤|립스틱/.test(n)) return 'icons/stick.png';
+    if (/튜브|핸드크림|클렌징폼|폼클|선크림|치약|연고/.test(n)) return 'icons/tube.png';
+    if (/로션|펌프|토너|오일|워터|샴푸|린스|바디워시|클렌/.test(n)) return 'icons/pump-bottle.png';
+    if (/수분크림|영양크림|아이크림|크림|밤/.test(n)) return 'icons/cream-jar.png';
+    // Fallback general items
+    if (/우유|두유|음료|주스|요거트|물|생수/.test(n)) return 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%A5%9B%3C/text%3E%3C/svg%3E';
+    if (/계란|달걀|샐러드|채소|야채|파|상추|브로콜리/.test(n)) return 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%A5%AC%3C/text%3E%3C/svg%3E';
+    if (/블루베리|딸기|사과|과일|귤|포도/.test(n)) return 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%AB%90%3C/text%3E%3C/svg%3E';
+    if (/빵|식빵|베이글|과자|쿠키/.test(n)) return 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%A5%90%3C/text%3E%3C/svg%3E';
+    if (/커피|차|티|원두/.test(n)) return 'icons/drip-coffee.png';
+    if (/초콜릿|디저트|아이스크림/.test(n)) return 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%8D%AB%3C/text%3E%3C/svg%3E';
+    if (/틴트|글로스/.test(n)) return 'icons/stick.png';
+    if (/쿠션|팩트|파우더|블러셔|섀도/.test(n)) return 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%AA%9E%3C/text%3E%3C/svg%3E';
+    if (/향수|미스트/.test(n)) return 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%AB%A7%3C/text%3E%3C/svg%3E';
+    if (/물티슈|화장솜|휴지|티슈|키친타올|수건|타올/.test(n)) return 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%A7%BB%3C/text%3E%3C/svg%3E';
+    if (/세제|청소|스프레이|수세미|락스|소모/.test(n)) return 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%A7%BD%3C/text%3E%3C/svg%3E';
+    if (/칫솔/.test(n)) return 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%AA%A5%3C/text%3E%3C/svg%3E';
+    if (/마스크|팩/.test(n)) return 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%8E%AD%3C/text%3E%3C/svg%3E';
+
+    // Default by location
+    if (item.location === 'fridge-cool') return 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%A5%AC%3C/text%3E%3C/svg%3E';
+    if (item.location === 'fridge-freeze') return 'icons/meat.png';
+    if (item.location === 'pantry') return 'icons/ramen-pack.png';
+    if (item.location === 'cosmetics') return 'icons/cream-jar.png';
+    if (item.location === 'cleanser') return 'icons/tube.png';
+    return 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%93%A6%3C/text%3E%3C/svg%3E';
+  }
+
+  function addDaysStr(days) {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() + days);
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  const SAMPLES = [
+    { id: 'smp-eggs', location: 'fridge-cool', shelf: 1, name: '달걀', qty: 10, unit: '개', expiry: addDaysStr(2), memo: '', sample: true },
+    { id: 'smp-milk', location: 'fridge-cool', shelf: 1, name: '우유', qty: 1, unit: '팩', expiry: addDaysStr(5), memo: '문칸', sample: true },
+    { id: 'smp-tofu', location: 'fridge-cool', shelf: 2, name: '두부', qty: 1, unit: '팩', expiry: addDaysStr(6), memo: '', sample: true },
+    { id: 'smp-kimchi', location: 'fridge-cool', shelf: 3, name: '김치', qty: 1, unit: '통', expiry: '', memo: '', sample: true },
+    { id: 'smp-dumpling', location: 'fridge-freeze', shelf: 1, name: '냉동 만두', qty: 2, unit: '봉', expiry: addDaysStr(95), memo: '', sample: true },
+    { id: 'smp-berries', location: 'fridge-freeze', shelf: 2, name: '블루베리', qty: 1, unit: '봉', expiry: addDaysStr(160), memo: '', sample: true },
+
+    { id: 'smp-ramen', location: 'pantry', shelf: 3, name: '라면', qty: 4, unit: '봉', expiry: addDaysStr(120), memo: '', sample: true },
+    { id: 'smp-tuna', location: 'pantry', shelf: 4, name: '참치캔', qty: 3, unit: '캔', expiry: addDaysStr(360), memo: '', sample: true },
+    { id: 'smp-coffee', location: 'pantry', shelf: 1, name: '드립커피', qty: 1, unit: '상자', expiry: addDaysStr(80), memo: '', sample: true },
+
+    { id: 'smp-cream', location: 'cosmetics', shelf: 2, name: '수분크림', qty: 1, unit: '통', expiry: addDaysStr(20), memo: '개봉 후 사용', sample: true },
+    { id: 'smp-sun', location: 'cosmetics', shelf: 3, name: '선크림', qty: 1, unit: '개', expiry: addDaysStr(180), memo: '', sample: true },
+    { id: 'smp-perfume', location: 'cosmetics', shelf: 5, name: '향수', qty: 1, unit: '병', expiry: '', memo: '오픈 선반', sample: true },
+    { id: 'smp-foam', location: 'cleanser', shelf: 6, name: '클렌징폼', qty: 2, unit: '개', expiry: addDaysStr(240), memo: '아래 서랍', sample: true },
+
+    { id: 'smp-wipes', location: 'supplies', shelf: 1, name: '물티슈', qty: 4, unit: '팩', expiry: addDaysStr(300), memo: '', sample: true },
+    { id: 'smp-cotton', location: 'supplies', shelf: 1, name: '화장솜', qty: 2, unit: '박스', expiry: '', memo: '', sample: true },
+    { id: 'smp-spray', location: 'supplies', shelf: 1, name: '세정스프레이', qty: 1, unit: '개', expiry: addDaysStr(210), memo: '', sample: true },
+  ];
+
+  let currentTab = sessionStorage.getItem('ui:tab') || 'fridge';
+  if (!TAB_META[currentTab]) currentTab = 'fridge';
+  let viewMode = sessionStorage.getItem('ui:mode') || 'visual';
+  let statusFilter = sessionStorage.getItem('ui:status') || 'all';
+  let searchQuery = '';
+
+  let editingItem = null;
+  let formLocation = 'fridge-cool';
+  let formShelf = 1;
+  let formUnit = '개';
+  let formIcon = '';
+  let toastTimer = null;
+
+  const $ = id => document.getElementById(id);
+
+  function showToast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+  }
+
+  function loadAllItems() {
+    const storedMap = new Map();
+    const hiddenSet = new Set();
+
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k) continue;
+      if (k.startsWith(HIDE_PREFIX)) {
+        hiddenSet.add(k.slice(HIDE_PREFIX.length));
+      } else if (k.startsWith(ITEM_PREFIX)) {
+        try {
+          const obj = JSON.parse(localStorage.getItem(k));
+          if (obj && obj.id && LOC_MAP[obj.location]) {
+            storedMap.set(obj.id, obj);
+          }
+        } catch (_) {}
+      }
+    }
+
+    const items = [];
+    for (const s of SAMPLES) {
+      if (storedMap.has(s.id)) {
+        items.push(storedMap.get(s.id));
+        storedMap.delete(s.id);
+      } else if (!hiddenSet.has(s.id)) {
+        items.push({ ...s });
+      }
+    }
+    for (const obj of storedMap.values()) items.push(obj);
+    return items;
+  }
+
+  function saveItem(item) {
+    const clean = {
+      id: item.id,
+      location: item.location,
+      shelf: Number(item.shelf) || 1,
+      icon: item.icon || '',
+      name: item.name,
+      qty: Number(item.qty) || 0,
+      unit: item.unit || '개',
+      expiry: item.expiry || '',
+      memo: item.memo || '',
+      sample: false,
+      updatedAt: Date.now()
+    };
+    localStorage.setItem(ITEM_PREFIX + clean.id, JSON.stringify(clean));
+  }
+
+  function deleteItem(item) {
+    if (item.sample) {
+      localStorage.setItem(HIDE_PREFIX + item.id, '1');
+    } else {
+      localStorage.removeItem(ITEM_PREFIX + item.id);
+      if (SAMPLES.some(s => s.id === item.id)) {
+        localStorage.setItem(HIDE_PREFIX + item.id, '1');
+      }
+    }
+  }
+
+  function daysLeft(dateStr) {
+    if (!dateStr) return null;
+    const p = dateStr.split('-').map(Number);
+    if (p.length !== 3 || p.some(isNaN)) return null;
+    const target = new Date(p[0], p[1] - 1, p[2]);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return Math.round((target - today) / 86400000);
+  }
+
+  function getStatus(dateStr, tab) {
+    const d = daysLeft(dateStr);
+    if (d === null) return { cls: 'none', short: '-', text: '기한 없음', diff: Infinity };
+    if (d < 0) return { cls: 'expired', short: `D+${Math.abs(d)}`, text: `${Math.abs(d)}일 지남`, diff: d };
+    if (d === 0) return { cls: 'expired', short: 'D-day', text: '오늘까지', diff: 0 };
+    const limit = TAB_META[tab]?.soonDays || 7;
+    if (d <= limit) return { cls: 'expired', short: `D-${d}`, text: `D-${d}`, diff: d };
+    if (d <= 30) return { cls: 'soon', short: `D-${d}`, text: `D-${d}`, diff: d };
+    return { cls: 'ok', short: `D-${d}`, text: `D-${d}`, diff: d };
+  }
+
+  function formatDateShort(dateStr) {
+    if (!dateStr) return '';
+    const [y, m, d] = dateStr.split('-');
+    return `${y}.${m}.${d}`;
+  }
+
+  function formatQty(val) {
+    const n = Number(val);
+    if (isNaN(n)) return '0';
+    return Number.isInteger(n) ? String(n) : String(Number(n.toFixed(1)));
+  }
+
+  function makeSticker(item, tab, small) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sticker';
+    btn.onclick = e => {
+      e.stopPropagation();
+      openSheet(item, item.location, item.shelf);
+    };
+
+    const st = getStatus(item.expiry, tab);
+    const picWrap = document.createElement('div');
+    picWrap.className = 'sticker-pic-wrap' + (small ? ' sm' : '');
+    const img = document.createElement('img');
+    img.src = pickItemPic(item);
+    img.alt = '';
+    picWrap.appendChild(img);
+
+    if (Number(item.qty) > 1) {
+      const q = document.createElement('span');
+      q.className = 'sticker-qty';
+      q.textContent = formatQty(item.qty);
+      picWrap.appendChild(q);
+    }
+
+    const label = document.createElement('span');
+    label.className = 'sticker-label';
+    const nm = document.createElement('span');
+    nm.className = 'sname';
+    nm.textContent = item.name;
+    const dd = document.createElement('span');
+    dd.className = `sticker-d ${st.cls}`;
+    dd.textContent = st.short;
+    label.append(nm, dd);
+
+    btn.append(picWrap, label);
+    return btn;
+  }
+
+  function populateShelfSlot(div, items, tab, locId, shelfId, small) {
+    if (items.length === 0) {
+      div.classList.add('empty-tap');
+      div.onclick = () => openSheet(null, locId, shelfId);
+      const plus = document.createElement('button');
+      plus.type = 'button';
+      plus.className = 'slot-plus-hint';
+      plus.setAttribute('aria-label', '이 칸에 품목 추가');
+      plus.textContent = '+';
+      plus.onclick = e => { e.stopPropagation(); openSheet(null, locId, shelfId); };
+      div.appendChild(plus);
+    } else {
+      div.classList.add('has-items');
+      items.forEach(item => div.appendChild(makeSticker(item, tab, small)));
+      const plus = document.createElement('button');
+      plus.type = 'button';
+      plus.className = 'slot-plus-hint compact';
+      plus.setAttribute('aria-label', '이 칸에 품목 더 추가');
+      plus.textContent = '+';
+      plus.onclick = e => { e.stopPropagation(); openSheet(null, locId, shelfId); };
+      div.appendChild(plus);
+    }
+  }
+
+  function renderVisualScene(allItems) {
+    const wrap = $('visualWrap');
+    wrap.innerHTML = '';
+
+    const card = document.createElement('div');
+    card.className = 'scene-card';
+
+    const stage = document.createElement('div');
+    stage.className = 'scene-stage ' + (currentTab === 'living' ? 'ratio-4-3' : 'ratio-3-4');
+
+    const bg = document.createElement('img');
+    bg.className = 'scene-bg';
+
+    if (currentTab === 'fridge') {
+      bg.src = 'fridge.png';
+      bg.alt = '위쪽 냉장실이 더 큰 냉장고 내부';
+      stage.appendChild(bg);
+
+      const coolItems = allItems.filter(i => i.location === 'fridge-cool');
+      const freezeItems = allItems.filter(i => i.location === 'fridge-freeze');
+
+      const pCool = document.createElement('span');
+      pCool.className = 'zone-pill blue';
+      pCool.style.cssText = 'left:25.5%;top:12.5%;';
+      pCool.textContent = `냉장실 ${coolItems.length}`;
+      stage.appendChild(pCool);
+
+      const pFreeze = document.createElement('span');
+      pFreeze.className = 'zone-pill purple';
+      pFreeze.style.cssText = 'left:27%;top:59.5%;';
+      pFreeze.textContent = `냉동실 ${freezeItems.length}`;
+      stage.appendChild(pFreeze);
+
+      const coolSlots = [
+        { shelf: 1, style: 'left:26%;width:33%;top:15.5%;height:11%;' },
+        { shelf: 2, style: 'left:26%;width:33%;top:27%;height:10.5%;' },
+        { shelf: 3, style: 'left:26%;width:33%;top:38.5%;height:11%;' },
+      ];
+      coolSlots.forEach(sl => {
+        const div = document.createElement('div');
+        div.className = 'shelf-slot';
+        div.style.cssText = sl.style;
+        const here = coolItems.filter(i => (Number(i.shelf) || 1) === sl.shelf || (sl.shelf === 3 && (Number(i.shelf) || 1) > 3));
+        populateShelfSlot(div, here, 'fridge', 'fridge-cool', sl.shelf, true);
+        stage.appendChild(div);
+      });
+
+      const freezeSlots = [
+        { shelf: 1, style: 'left:27.5%;width:31%;top:63.5%;height:10%;' },
+        { shelf: 2, style: 'left:27.5%;width:31%;top:74%;height:10%;' },
+      ];
+      freezeSlots.forEach(sl => {
+        const div = document.createElement('div');
+        div.className = 'shelf-slot';
+        div.style.cssText = sl.style;
+        const here = freezeItems.filter(i => (Number(i.shelf) || 1) === sl.shelf || (sl.shelf === 2 && (Number(i.shelf) || 1) > 2));
+        populateShelfSlot(div, here, 'fridge', 'fridge-freeze', sl.shelf, true);
+        stage.appendChild(div);
+      });
+    } else if (currentTab === 'pantry') {
+      bg.src = 'pantry.png';
+      bg.alt = '전자레인지대 모양 상온 식재료 선반';
+      stage.appendChild(bg);
+
+      const pantryItems = allItems.filter(i => i.location === 'pantry');
+      const pill = document.createElement('span');
+      pill.className = 'zone-pill warm';
+      pill.style.cssText = 'left:24%;top:3%;';
+      pill.textContent = `상온 전자레인지대 ${pantryItems.length}`;
+      stage.appendChild(pill);
+
+      const slots = [
+        { shelf: 1, label: '위 선반', style: 'left:23%;width:54%;top:8%;height:12%;' },
+        { shelf: 2, label: '전자레인지 칸', style: 'left:25%;width:50%;top:27%;height:17%;' },
+        { shelf: 3, label: '중간 선반', style: 'left:25%;width:50%;top:47%;height:14%;' },
+        { shelf: 4, label: '아래 선반', style: 'left:25%;width:50%;top:65%;height:15%;' },
+      ];
+      slots.forEach(sl => {
+        const div = document.createElement('div');
+        div.className = 'shelf-slot';
+        div.style.cssText = sl.style;
+        const here = pantryItems.filter(i => (Number(i.shelf) || 3) === sl.shelf);
+        populateShelfSlot(div, here, 'pantry', 'pantry', sl.shelf, false);
+        stage.appendChild(div);
+      });
+    } else if (currentTab === 'vanity') {
+      bg.src = 'vanity.png';
+      bg.alt = '다리 뺀 기다란 화이트 수납형 거울 화장대';
+      stage.appendChild(bg);
+
+      const vItems = allItems.filter(i => i.location === 'cosmetics' || i.location === 'cleanser');
+      const pill = document.createElement('span');
+      pill.className = 'zone-pill neutral';
+      pill.style.cssText = 'left:36%;top:6%;';
+      pill.textContent = `화장대 ${vItems.length}`;
+      stage.appendChild(pill);
+
+      const slots = [
+        { shelf: 1, loc: 'cosmetics', style: 'left:38%;width:22%;top:13.5%;height:10%;' },
+        { shelf: 2, loc: 'cosmetics', style: 'left:38%;width:22%;top:24.5%;height:10%;' },
+        { shelf: 3, loc: 'cosmetics', style: 'left:38%;width:22%;top:35.5%;height:10%;' },
+        { shelf: 4, loc: 'cosmetics', style: 'left:38%;width:22%;top:46.5%;height:10.5%;' },
+        { shelf: 5, loc: 'cosmetics', style: 'left:36%;width:26%;top:60%;height:11%;' },
+        { shelf: 6, loc: 'cleanser', style: 'left:36%;width:26%;top:74%;height:15%;' },
+      ];
+      slots.forEach(sl => {
+        const div = document.createElement('div');
+        div.className = 'shelf-slot';
+        div.style.cssText = sl.style;
+        const here = vItems.filter(i => (Number(i.shelf) || 1) === sl.shelf);
+        populateShelfSlot(div, here, 'vanity', sl.loc, sl.shelf, true);
+        stage.appendChild(div);
+      });
+    } else {
+      bg.src = 'livingbox.png';
+      bg.alt = '리빙박스 1개';
+      stage.appendChild(bg);
+
+      const boxItems = allItems.filter(i => i.location === 'supplies');
+      const pill = document.createElement('span');
+      pill.className = 'zone-pill warm';
+      pill.style.cssText = 'left:18%;top:18%;';
+      pill.textContent = `리빙박스 1개 · ${boxItems.length}종`;
+      stage.appendChild(pill);
+
+      const div = document.createElement('div');
+      div.className = 'shelf-slot wrap-grid';
+      div.style.cssText = 'left:18%;width:58%;top:32%;height:40%;';
+      populateShelfSlot(div, boxItems, 'living', 'supplies', 1, false);
+      stage.appendChild(div);
+    }
+
+    card.appendChild(stage);
+
+    const note = document.createElement('p');
+    note.className = 'scene-footer-note';
+    note.textContent = '빈 칸의 +를 눌러 바로 담고, 물건을 누르면 수량·유통기한을 고쳐요.';
+    card.appendChild(note);
+
+    wrap.appendChild(card);
+  }
+
+  function renderList(allItems) {
+    const sections = LOCATIONS.filter(l => l.tab === currentTab);
+    const container = $('sectionsContainer');
+    container.innerHTML = '';
+
+    const q = searchQuery.trim().toLowerCase();
+
+    for (const sec of sections) {
+      const listItems = allItems
+        .filter(i => i.location === sec.id)
+        .filter(i => {
+          if (statusFilter === 'all') return true;
+          const d = daysLeft(i.expiry);
+          if (statusFilter === 'expired') return d !== null && d <= 0;
+          return d !== null && d <= 30;
+        })
+        .filter(i => !q || (i.name||'').toLowerCase().includes(q) || (i.memo||'').toLowerCase().includes(q))
+        .sort((a, b) => {
+          const da = daysLeft(a.expiry); const db = daysLeft(b.expiry);
+          return (da === null ? Infinity : da) - (db === null ? Infinity : db);
+        });
+
+      const card = document.createElement('div');
+      card.className = 'section-card';
+
+      const head = document.createElement('div');
+      head.className = 'section-head';
+      const h = document.createElement('h2');
+      h.className = 'section-title';
+      h.textContent = sec.label;
+      const cnt = document.createElement('span');
+      cnt.className = 'section-count';
+      cnt.textContent = `${listItems.length}`;
+      h.appendChild(cnt);
+
+      const addBtn = document.createElement('button');
+      addBtn.className = 'section-add';
+      addBtn.innerHTML = '<svg class="glyph" style="width:14px;height:14px;" aria-hidden="true"><use href="#glyph-plus"></use></svg> 추가';
+      addBtn.onclick = () => openSheet(null, sec.id, 1);
+
+      head.append(h, addBtn);
+      card.appendChild(head);
+
+      const list = document.createElement('div');
+      list.className = 'item-list';
+
+      if (listItems.length === 0) {
+        const emp = document.createElement('div');
+        emp.className = 'empty-section';
+        emp.textContent = '해당하는 품목이 없어요.';
+        list.appendChild(emp);
+      } else {
+        for (const item of listItems) {
+          list.appendChild(buildItemRow(item, sec));
+        }
+      }
+      card.appendChild(list);
+      container.appendChild(card);
+    }
+  }
+
+  function buildItemRow(item, sec) {
+    const row = document.createElement('div');
+    row.className = 'item-row';
+
+    const img = document.createElement('img');
+    img.className = 'row-pic';
+    img.src = pickItemPic(item);
+    img.alt = '';
+
+    const main = document.createElement('button');
+    main.type = 'button';
+    main.className = 'item-main';
+    main.onclick = () => openSheet(item, item.location, item.shelf);
+
+    const nameLine = document.createElement('div');
+    nameLine.className = 'item-name-line';
+    const nm = document.createElement('span');
+    nm.className = 'item-name';
+    nm.textContent = item.name;
+    nameLine.appendChild(nm);
+
+    const shelfObj = sec.shelves.find(s => s.id === (Number(item.shelf) || 1));
+    if (shelfObj && sec.shelves.length > 1) {
+      const stag = document.createElement('span');
+      stag.className = 'mini-tag';
+      stag.textContent = shelfObj.label;
+      nameLine.appendChild(stag);
+    }
+
+    const meta = document.createElement('div');
+    meta.className = 'item-meta';
+    const st = getStatus(item.expiry, sec.tab);
+    const pill = document.createElement('span');
+    pill.className = `dday-pill ${st.cls}`;
+    pill.textContent = st.text;
+    meta.appendChild(pill);
+
+    if (item.expiry) {
+      const dt = document.createElement('span');
+      dt.textContent = formatDateShort(item.expiry);
+      meta.appendChild(dt);
+    }
+    if (item.memo) {
+      const mm = document.createElement('span');
+      mm.textContent = `· ${item.memo}`;
+      meta.appendChild(mm);
+    }
+    main.append(nameLine, meta);
+
+    const stepper = document.createElement('div');
+    stepper.className = 'stepper';
+    const minus = document.createElement('button');
+    minus.type = 'button';
+    minus.className = 'step-btn';
+    minus.setAttribute('aria-label', `${item.name} 줄이기`);
+    minus.innerHTML = '<svg class="glyph" aria-hidden="true"><use href="#glyph-minus"></use></svg>';
+    minus.onclick = () => adjustQty(item, -1);
+
+    const val = document.createElement('span');
+    val.className = 'step-val';
+    val.textContent = `${formatQty(item.qty)}${item.unit}`;
+
+    const plus = document.createElement('button');
+    plus.type = 'button';
+    plus.className = 'step-btn';
+    plus.setAttribute('aria-label', `${item.name} 늘리기`);
+    plus.innerHTML = '<svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>';
+    plus.onclick = () => adjustQty(item, 1);
+
+    stepper.append(minus, val, plus);
+    row.append(img, main, stepper);
+    return row;
+  }
+
+  function adjustQty(item, delta) {
+    const step = (item.unit === 'g' || item.unit === 'ml') ? 50 : 1;
+    const next = Math.max(0, Number(item.qty) + delta * step);
+    saveItem({ ...item, qty: next });
+    if (next === 0) showToast(`${item.name} 다 썼어요! 눌러서 삭제할 수 있어요`);
+    render();
+  }
+
+  function render() {
+    const allItems = loadAllItems();
+    const byTab = {
+      fridge: allItems.filter(i => LOC_MAP[i.location].tab === 'fridge'),
+      pantry: allItems.filter(i => LOC_MAP[i.location].tab === 'pantry'),
+      vanity: allItems.filter(i => LOC_MAP[i.location].tab === 'vanity'),
+      living: allItems.filter(i => LOC_MAP[i.location].tab === 'living'),
+    };
+
+    const meta = TAB_META[currentTab];
+    const activeItems = byTab[currentTab];
+    const urgentItems = activeItems
+      .filter(i => {
+        const d = daysLeft(i.expiry);
+        return d !== null && d <= meta.soonDays;
+      })
+      .sort((a, b) => daysLeft(a.expiry) - daysLeft(b.expiry));
+
+    $('topIcon').src = meta.icon;
+    $('topTitle').textContent = meta.title;
+    $('summaryLine').textContent = `총 ${activeItems.length}개 보관 중 · 임박 ${urgentItems.length}개`;
+    $('topAddLabel').textContent = meta.addLabel;
+    $('modeHint').textContent = meta.hint;
+    $('bottomFabLabel').textContent = `${meta.title}에 ${meta.addLabel}`;
+
+    $('cntTabFridge').textContent = `${byTab.fridge.length}개`;
+    $('cntTabPantry').textContent = `${byTab.pantry.length}개`;
+    $('cntTabVanity').textContent = `${byTab.vanity.length}개`;
+    $('cntTabLiving').textContent = `${byTab.living.length}개`;
+
+    document.querySelectorAll('.space-tab').forEach(btn => {
+      btn.setAttribute('aria-selected', btn.dataset.tab === currentTab ? 'true' : 'false');
+    });
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.setAttribute('aria-selected', btn.dataset.mode === viewMode ? 'true' : 'false');
+    });
+    document.querySelectorAll('#statusFilterRow .chip').forEach(btn => {
+      btn.setAttribute('aria-pressed', btn.dataset.status === statusFilter ? 'true' : 'false');
+    });
+
+    // Expiring alert card
+    const ac = $('alertCard');
+    ac.classList.toggle('hidden', urgentItems.length === 0);
+    if (urgentItems.length > 0) {
+      $('alertCount').textContent = `${urgentItems.length}개`;
+      const chips = $('alertChips');
+      chips.innerHTML = '';
+      urgentItems.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'alert-chip';
+        const st = getStatus(item.expiry, currentTab);
+        btn.innerHTML = `<img src="${pickItemPic(item)}" alt=""><span>${item.name}</span><span class="dday-pill ${st.cls}">${st.short}</span>`;
+        btn.onclick = () => openSheet(item, item.location, item.shelf);
+        chips.appendChild(btn);
+      });
+    }
+
+    const hasSamples = activeItems.some(i => i.sample);
+    $('sampleBanner').classList.toggle('hidden', !hasSamples);
+
+    $('visualWrap').classList.toggle('hidden', viewMode !== 'visual');
+    $('listWrap').classList.toggle('hidden', viewMode !== 'list');
+
+    if (viewMode === 'visual') {
+      renderVisualScene(allItems);
+    } else {
+      renderList(allItems);
+    }
+  }
+
+  // Sheet helpers
+  function renderLocationSeg() {
+    const seg = $('locationSeg');
+    seg.innerHTML = '';
+    for (const loc of LOCATIONS) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'seg-btn';
+      btn.textContent = loc.label;
+      btn.setAttribute('aria-pressed', formLocation === loc.id ? 'true' : 'false');
+      btn.onclick = () => {
+        formLocation = loc.id;
+        formShelf = loc.shelves[0].id;
+        if (!loc.units.includes(formUnit)) formUnit = loc.units[0];
+        renderLocationSeg();
+        renderShelfSeg();
+        renderUnitRow();
+        renderIconPicker();
+      };
+      seg.appendChild(btn);
+    }
+  }
+
+  function renderIconPicker() {
+    const isBeauty = ['cosmetics', 'cleanser', 'supplies'].includes(formLocation);
+    const builtIn = isBeauty ? CONTAINER_ICONS : FOOD_ICONS;
+    const customs = loadCustomIcons();
+    const list = [builtIn[0], ...customs.map(c => ({ ...c, custom: true })), ...builtIn.slice(1)];
+    $('iconPickerLabel').textContent = isBeauty ? '용기 형태 / 내 아이콘 선택' : '음식 아이콘 / 내 아이콘 선택';
+    const row = $('iconPickerRow');
+    row.innerHTML = '';
+    for (const ic of list) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'icon-pick-btn';
+      btn.setAttribute('aria-pressed', formIcon === ic.id ? 'true' : 'false');
+      if (ic.src) {
+        const img = document.createElement('img');
+        img.src = ic.src;
+        img.alt = '';
+        btn.appendChild(img);
+      }
+      const sp = document.createElement('span');
+      sp.textContent = ic.label;
+      btn.appendChild(sp);
+      if (ic.custom) {
+        const del = document.createElement('span');
+        del.className = 'icon-del-btn';
+        del.textContent = '×';
+        del.setAttribute('role', 'button');
+        del.setAttribute('aria-label', '아이콘 삭제');
+        del.onclick = (e) => {
+          e.stopPropagation();
+          deleteCustomIcon(ic.id);
+          renderIconPicker();
+          render();
+          showToast('내 아이콘을 삭제했어요');
+        };
+        btn.appendChild(del);
+      }
+      btn.onclick = () => {
+        formIcon = ic.id;
+        renderIconPicker();
+      };
+      row.appendChild(btn);
+    }
+  }
+
+  function renderShelfSeg() {
+    const shelves = LOC_MAP[formLocation].shelves;
+    const field = $('shelfField');
+    field.classList.toggle('hidden', shelves.length <= 1);
+    const seg = $('shelfSeg');
+    seg.innerHTML = '';
+    for (const sh of shelves) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'seg-btn';
+      btn.textContent = sh.label;
+      btn.setAttribute('aria-pressed', formShelf === sh.id ? 'true' : 'false');
+      btn.onclick = () => { formShelf = sh.id; renderShelfSeg(); };
+      seg.appendChild(btn);
+    }
+  }
+
+  function renderUnitRow() {
+    const row = $('unitRow');
+    row.innerHTML = '';
+    for (const u of LOC_MAP[formLocation].units) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'unit-chip';
+      btn.textContent = u;
+      btn.setAttribute('aria-pressed', formUnit === u ? 'true' : 'false');
+      btn.onclick = () => { formUnit = u; renderUnitRow(); };
+      row.appendChild(btn);
+    }
+  }
+
+  function defaultLocForTab() {
+    if (currentTab === 'fridge') return 'fridge-cool';
+    if (currentTab === 'pantry') return 'pantry';
+    if (currentTab === 'vanity') return 'cosmetics';
+    return 'supplies';
+  }
+
+  function openSheet(item, defaultLoc, defaultShelf) {
+    editingItem = item;
+    formLocation = item ? item.location : (defaultLoc || defaultLocForTab());
+    const shs = LOC_MAP[formLocation].shelves;
+    formShelf = item ? (Number(item.shelf) || shs[0].id) : (defaultShelf || shs[0].id);
+    if (!shs.some(s => s.id === formShelf)) formShelf = shs[0].id;
+    formUnit = item ? item.unit : LOC_MAP[formLocation].units[0];
+    formIcon = item ? (item.icon || '') : '';
+
+    $('sheetTitle').textContent = item ? '품목 수정' : '품목 담기';
+    $('fName').value = item ? item.name : '';
+    $('fQty').value = item ? formatQty(item.qty) : '1';
+    $('fExpiry').value = item ? (item.expiry || '') : '';
+    $('fMemo').value = item ? (item.memo || '') : '';
+    $('saveBtn').textContent = item ? '수정 저장' : '담기';
+
+    $('deleteBtn').classList.toggle('hidden', !item);
+    $('deleteConfirmRow').classList.add('hidden');
+
+    // Reset icon maker panel when opening modal
+    makerSourceImg = null;
+    $('iconMakerBox').classList.add('hidden');
+    $('iconPhotoInput').value = '';
+
+    renderLocationSeg();
+    renderShelfSeg();
+    renderUnitRow();
+    renderIconPicker();
+
+    const bd = $('sheetBackdrop');
+    bd.classList.add('open');
+    bd.setAttribute('aria-hidden', 'false');
+    if (!item) setTimeout(() => $('fName').focus(), 180);
+  }
+
+  function closeSheet() {
+    const bd = $('sheetBackdrop');
+    bd.classList.remove('open');
+    bd.setAttribute('aria-hidden', 'true');
+    editingItem = null;
+  }
+
+  document.querySelectorAll('.space-tab').forEach(btn => {
+    btn.onclick = () => {
+      currentTab = btn.dataset.tab;
+      sessionStorage.setItem('ui:tab', currentTab);
+      render();
+    };
+  });
+
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.onclick = () => {
+      viewMode = btn.dataset.mode;
+      sessionStorage.setItem('ui:mode', viewMode);
+      render();
+    };
+  });
+
+  $('topAddBtn').onclick = () => openSheet(null, defaultLocForTab(), 1);
+  $('bottomFab').onclick = () => openSheet(null, defaultLocForTab(), 1);
+  $('sheetClose').onclick = closeSheet;
+  $('sheetBackdrop').onclick = e => { if (e.target === $('sheetBackdrop')) closeSheet(); };
+
+  $('searchInput').addEventListener('input', e => {
+    searchQuery = e.target.value;
+    $('searchClear').classList.toggle('hidden', !searchQuery);
+    render();
+  });
+  $('searchClear').onclick = () => {
+    searchQuery = '';
+    $('searchInput').value = '';
+    $('searchClear').classList.add('hidden');
+    render();
+  };
+
+  document.querySelectorAll('#statusFilterRow .chip').forEach(btn => {
+    btn.onclick = () => {
+      statusFilter = btn.dataset.status;
+      sessionStorage.setItem('ui:status', statusFilter);
+      render();
+    };
+  });
+
+  $('clearSamplesBtn').onclick = () => {
+    loadAllItems().filter(i => i.sample && LOC_MAP[i.location].tab === currentTab).forEach(deleteItem);
+    showToast('예시 항목을 비웠어요');
+    render();
+  };
+
+  $('modalQtyMinus').onclick = () => {
+    const step = (formUnit === 'g' || formUnit === 'ml') ? 50 : 1;
+    $('fQty').value = formatQty(Math.max(0, (Number($('fQty').value) || 0) - step));
+  };
+  $('modalQtyPlus').onclick = () => {
+    const step = (formUnit === 'g' || formUnit === 'ml') ? 50 : 1;
+    $('fQty').value = formatQty((Number($('fQty').value) || 0) + step);
+  };
+
+  document.querySelectorAll('.preset-btn[data-days], .preset-btn[data-months], .preset-btn[data-years]').forEach(btn => {
+    btn.onclick = () => {
+      const d = new Date(); d.setHours(0, 0, 0, 0);
+      if (btn.dataset.days) d.setDate(d.getDate() + Number(btn.dataset.days));
+      if (btn.dataset.months) d.setMonth(d.getMonth() + Number(btn.dataset.months));
+      if (btn.dataset.years) d.setFullYear(d.getFullYear() + Number(btn.dataset.years));
+      $('fExpiry').value = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    };
+  });
+  // ---- On-device Photo -> Sticker Icon Maker ----
+  let makerSourceImg = null;
+  let makerMode = 'cutout';
+
+  function drawStickerIconCanvas() {
+    const canvas = $('iconMakerCanvas');
+    if (!canvas || !makerSourceImg) return;
+    const ctx = canvas.getContext('2d');
+    const S = 128;
+    ctx.clearRect(0, 0, S, S);
+
+    // Center-crop source to square on temp canvas
+    const tmp = document.createElement('canvas');
+    tmp.width = S;
+    tmp.height = S;
+    const tctx = tmp.getContext('2d');
+    const iw = makerSourceImg.naturalWidth || makerSourceImg.width;
+    const ih = makerSourceImg.naturalHeight || makerSourceImg.height;
+    const side = Math.min(iw, ih);
+    const sx = (iw - side) / 2;
+    const sy = (ih - side) / 2;
+
+    if (makerMode === 'circle') {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(S/2, S/2, 58, 0, Math.PI * 2);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(S/2, S/2, 52, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(makerSourceImg, sx, sy, side, side, 12, 12, 104, 104);
+      ctx.restore();
+      return;
+    }
+
+    if (makerMode === 'round') {
+      const rrect = (c, x, y, w, h, r) => {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.arcTo(x + w, y, x + w, y + h, r);
+        c.arcTo(x + w, y + h, x, y + h, r);
+        c.arcTo(x, y + h, x, y, r);
+        c.arcTo(x, y, x + w, y, r);
+        c.closePath();
+      };
+      ctx.save();
+      rrect(ctx, 6, 6, 116, 116, 26);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      rrect(ctx, 12, 12, 104, 104, 21);
+      ctx.clip();
+      ctx.drawImage(makerSourceImg, sx, sy, side, side, 12, 12, 104, 104);
+      ctx.restore();
+      return;
+    }
+
+    // Mode: 'cutout' (flood-fill edge background removal)
+    tctx.drawImage(makerSourceImg, sx, sy, side, side, 4, 4, S - 8, S - 8);
+    const imgData = tctx.getImageData(0, 0, S, S);
+    const d = imgData.data;
+
+    // Sample corner colors as background reference
+    const corners = [
+      [4, 4], [S - 5, 4], [4, S - 5], [S - 5, S - 5],
+      [Math.floor(S/2), 4], [Math.floor(S/2), S - 5]
+    ];
+    let br = 0, bg = 0, bb = 0;
+    for (const [cx, cy] of corners) {
+      const idx = (cy * S + cx) * 4;
+      br += d[idx]; bg += d[idx + 1]; bb += d[idx + 2];
+    }
+    br /= corners.length; bg /= corners.length; bb /= corners.length;
+
+    const tol = Number($('iconTolSlider').value) || 48;
+    const tolSq = tol * tol * 3;
+    const visited = new Uint8Array(S * S);
+    const q = [];
+
+    const isBg = (p) => {
+      const idx = p * 4;
+      if (d[idx + 3] < 20) return true;
+      const dr = d[idx] - br;
+      const dg = d[idx + 1] - bg;
+      const db = d[idx + 2] - bb;
+      return (dr*dr + dg*dg + db*db) <= tolSq;
+    };
+
+    for (let x = 0; x < S; x++) {
+      const t = x;
+      const b = (S - 1) * S + x;
+      if (!visited[t] && isBg(t)) { visited[t] = 1; q.push(t); }
+      if (!visited[b] && isBg(b)) { visited[b] = 1; q.push(b); }
+    }
+    for (let y = 0; y < S; y++) {
+      const l = y * S;
+      const r = y * S + (S - 1);
+      if (!visited[l] && isBg(l)) { visited[l] = 1; q.push(l); }
+      if (!visited[r] && isBg(r)) { visited[r] = 1; q.push(r); }
+    }
+
+    let head = 0;
+    while (head < q.length) {
+      const p = q[head++];
+      d[p * 4 + 3] = 0;
+      const x = p % S;
+      const y = (p - x) / S;
+      if (x > 0) { const n = p - 1; if (!visited[n] && isBg(n)) { visited[n] = 1; q.push(n); } }
+      if (x < S - 1) { const n = p + 1; if (!visited[n] && isBg(n)) { visited[n] = 1; q.push(n); } }
+      if (y > 0) { const n = p - S; if (!visited[n] && isBg(n)) { visited[n] = 1; q.push(n); } }
+      if (y < S - 1) { const n = p + S; if (!visited[n] && isBg(n)) { visited[n] = 1; q.push(n); } }
+    }
+    tctx.putImageData(imgData, 0, 0);
+
+    // Tight crop opaque bounding box & center cleanly
+    let minX = S, minY = S, maxX = -1, maxY = -1;
+    for (let y = 0; y < S; y++) {
+      for (let x = 0; x < S; x++) {
+        if (d[(y * S + x) * 4 + 3] > 20) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (maxX >= minX && maxY >= minY) {
+      const bw = maxX - minX + 1;
+      const bh = maxY - minY + 1;
+      const scale = Math.min(110 / bw, 110 / bh);
+      const dw = bw * scale;
+      const dh = bh * scale;
+      ctx.drawImage(tmp, minX, minY, bw, bh, (S - dw) / 2, (S - dh) / 2, dw, dh);
+    } else {
+      ctx.drawImage(tmp, 0, 0);
+    }
+  }
+
+  $('iconMakeTrigger').onclick = () => {
+    $('iconPhotoInput').click();
+  };
+
+  $('iconPhotoInput').onchange = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        makerSourceImg = img;
+        makerMode = 'cutout';
+        document.querySelectorAll('.icon-mode-btn').forEach(b => {
+          b.setAttribute('aria-pressed', b.dataset.mode === makerMode ? 'true' : 'false');
+        });
+        $('iconTolRow').classList.remove('hidden');
+        $('iconMakerName').value = ($('fName').value || '').trim().slice(0, 8);
+        $('iconMakerBox').classList.remove('hidden');
+        drawStickerIconCanvas();
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  document.querySelectorAll('.icon-mode-btn').forEach(btn => {
+    btn.onclick = () => {
+      makerMode = btn.dataset.mode;
+      document.querySelectorAll('.icon-mode-btn').forEach(b => {
+        b.setAttribute('aria-pressed', b.dataset.mode === makerMode ? 'true' : 'false');
+      });
+      $('iconTolRow').classList.toggle('hidden', makerMode !== 'cutout');
+      drawStickerIconCanvas();
+    };
+  });
+
+  $('iconTolSlider').oninput = () => drawStickerIconCanvas();
+
+  $('iconMakerCancel').onclick = () => {
+    makerSourceImg = null;
+    $('iconMakerBox').classList.add('hidden');
+    $('iconPhotoInput').value = '';
+  };
+
+  $('iconMakerSave').onclick = () => {
+    if (!makerSourceImg) return;
+    const dataUrl = $('iconMakerCanvas').toDataURL('image/png');
+    const label = ($('iconMakerName').value || $('fName').value || '내 아이콘').trim();
+    const created = saveCustomIcon(label, dataUrl);
+    formIcon = created.id;
+    makerSourceImg = null;
+    $('iconMakerBox').classList.add('hidden');
+    $('iconPhotoInput').value = '';
+    renderIconPicker();
+    showToast(`'${created.label}' 아이콘을 추가했어요`);
+  };
+
+  $('clearDateBtn').onclick = () => { $('fExpiry').value = ''; };
+
+  $('deleteBtn').onclick = () => {
+    $('deleteBtn').classList.add('hidden');
+    $('deleteConfirmRow').classList.remove('hidden');
+  };
+  $('cancelDeleteBtn').onclick = () => {
+    $('deleteConfirmRow').classList.add('hidden');
+    $('deleteBtn').classList.remove('hidden');
+  };
+  $('confirmDeleteBtn').onclick = () => {
+    if (editingItem) {
+      deleteItem(editingItem);
+      showToast('삭제했어요');
+      closeSheet();
+      render();
+    }
+  };
+
+  $('itemForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = $('fName').value.trim();
+    if (!name) {
+      $('fName').focus();
+      showToast('품목 이름을 입력해 주세요');
+      return;
+    }
+    const qty = Number($('fQty').value);
+    const id = editingItem ? editingItem.id : ('u-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6));
+    saveItem({
+      id,
+      location: formLocation,
+      shelf: formShelf,
+      icon: formIcon,
+      name,
+      qty: isNaN(qty) ? 1 : Math.max(0, qty),
+      unit: formUnit,
+      expiry: $('fExpiry').value || '',
+      memo: $('fMemo').value.trim(),
+    });
+    const targetTab = LOC_MAP[formLocation].tab;
+    closeSheet();
+    showToast(editingItem ? '수정했어요' : '담았어요');
+    if (currentTab !== targetTab) {
+      currentTab = targetTab;
+      sessionStorage.setItem('ui:tab', targetTab);
+    }
+    render();
+  });
+
+  render();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "name": "우리집 정리",
+  "short_name": "우리집 정리",
+  "description": "냉장고, 상온 전자레인지대, 화장대, 리빙박스 품목·수량·유통기한 정리 앱",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F5F7FA",
+  "theme_color": "#1B74D4",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
