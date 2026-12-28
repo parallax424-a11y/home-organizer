@@ -422,12 +422,13 @@
     position: absolute;
     z-index: 4;
     display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    gap: 5px;
-    padding: 2px 4px;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+    padding: 2px 6px;
     overflow-x: auto;
     overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     border-radius: 8px;
   }
@@ -436,14 +437,178 @@
 
   .shelf-slot.wrap-grid {
     flex-wrap: wrap;
-    align-content: center;
-    align-items: center;
-    gap: 8px;
+    align-content: flex-start;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 8px 6px;
+    padding: 8px 8px 14px;
     overflow-y: auto;
+    overflow-x: hidden;
   }
 
   .shelf-slot.empty-tap {
     cursor: pointer;
+    justify-content: center;
+  }
+
+  .overflow-badge-btn {
+    flex-shrink: 0;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: rgba(27, 116, 212, 0.14);
+    border: 1.5px solid rgba(27, 116, 212, 0.35);
+    color: #1559A8;
+    font-size: 11px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .overflow-badge-btn.purple {
+    background: rgba(109, 76, 194, 0.14);
+    border-color: rgba(109, 76, 194, 0.35);
+    color: #5438A3;
+  }
+
+  .overflow-badge-btn.warm {
+    background: rgba(139, 99, 58, 0.14);
+    border-color: rgba(139, 99, 58, 0.35);
+    color: #6B4926;
+  }
+
+  .board-card {
+    margin-top: 12px;
+    background: #FFFFFF;
+    border-radius: 18px;
+    padding: 14px 12px;
+    box-shadow: 0 2px 10px rgb(16 24 40 / .05);
+  }
+
+  .board-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding: 0 2px;
+  }
+
+  .board-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: #18202C;
+  }
+
+  .board-sub {
+    font-size: 12px;
+    color: var(--quiet);
+    font-weight: 600;
+  }
+
+  .board-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .board-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 4px 7px;
+    border-radius: 12px;
+    background: #F6F8FB;
+    border: 1px solid rgba(16, 24, 40, 0.05);
+    min-width: 0;
+  }
+
+  .board-tile-pic {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .board-tile-pic img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .board-tile-name {
+    width: 100%;
+    font-size: 11px;
+    font-weight: 700;
+    color: #1F2937;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .board-tile-d {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 999px;
+  }
+
+  .board-tile-d.soon { background: #FEE2E2; color: #DC2626; }
+  .board-tile-d.expired { background: #DC2626; color: #FFFFFF; }
+  .board-tile-d.ok { background: #E6F4EA; color: #167A40; }
+  .board-tile-d.none { background: #E5E7EB; color: #4B5563; }
+
+  .board-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 18px 8px;
+    font-size: 13px;
+    color: var(--quiet);
+  }
+
+  .shelf-swipe-hint {
+    position: absolute;
+    z-index: 6;
+    right: -1px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 28px;
+    border-radius: 8px 0 0 8px;
+    background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.92) 55%);
+    color: #3D444E;
+    font-size: 13px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 2px;
+    pointer-events: none;
+  }
+
+  .all-list-cta {
+    margin-top: 10px;
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgba(27, 116, 212, 0.11);
+    color: #1559A8;
+    font-size: 14px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .all-list-cta .sub {
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0.78;
   }
 
   .slot-plus-hint {
@@ -473,7 +638,13 @@
   }
 
   .shelf-slot.has-items {
-    justify-content: safe center;
+    justify-content: flex-start;
+  }
+
+  .zone-pill {
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
   }
 
   /* Item sticker sitting on the shelf! */
@@ -1740,6 +1911,8 @@
   }
 
   function populateShelfSlot(div, items, tab, locId, shelfId, small) {
+    div.style.justifyContent = 'center';
+    div.style.overflowX = 'hidden';
     if (items.length === 0) {
       div.classList.add('empty-tap');
       div.onclick = () => openSheet(null, locId, shelfId);
@@ -1752,14 +1925,31 @@
       div.appendChild(plus);
     } else {
       div.classList.add('has-items');
-      items.forEach(item => div.appendChild(makeSticker(item, tab, small)));
-      const plus = document.createElement('button');
-      plus.type = 'button';
-      plus.className = 'slot-plus-hint compact';
-      plus.setAttribute('aria-label', '이 칸에 품목 더 추가');
-      plus.textContent = '+';
-      plus.onclick = e => { e.stopPropagation(); openSheet(null, locId, shelfId); };
-      div.appendChild(plus);
+      const maxVisible = (tab === 'living') ? 6 : 2;
+      const shown = items.slice(0, maxVisible);
+      const hiddenCount = items.length - shown.length;
+      shown.forEach(item => div.appendChild(makeSticker(item, tab, small)));
+      if (hiddenCount > 0) {
+        const more = document.createElement('button');
+        more.type = 'button';
+        more.className = 'overflow-badge-btn' + (locId === 'fridge-freeze' ? ' purple' : (tab === 'living' || tab === 'pantry' ? ' warm' : ''));
+        more.textContent = `+${hiddenCount}`;
+        more.setAttribute('aria-label', `${hiddenCount}개 더 보기`);
+        more.onclick = e => {
+          e.stopPropagation();
+          const b = document.getElementById('fullBoardCard');
+          if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+        div.appendChild(more);
+      } else {
+        const plus = document.createElement('button');
+        plus.type = 'button';
+        plus.className = 'slot-plus-hint compact';
+        plus.setAttribute('aria-label', '이 칸에 품목 더 추가');
+        plus.textContent = '+';
+        plus.onclick = e => { e.stopPropagation(); openSheet(null, locId, shelfId); };
+        div.appendChild(plus);
+      }
     }
   }
 
@@ -1784,22 +1974,26 @@
       const coolItems = allItems.filter(i => i.location === 'fridge-cool');
       const freezeItems = allItems.filter(i => i.location === 'fridge-freeze');
 
-      const pCool = document.createElement('span');
+      const pCool = document.createElement('button');
+      pCool.type = 'button';
       pCool.className = 'zone-pill blue';
-      pCool.style.cssText = 'left:25.5%;top:12.5%;';
+      pCool.style.cssText = 'left:25%;top:7.2%;';
       pCool.textContent = `냉장실 ${coolItems.length}`;
+      pCool.onclick = () => { viewMode = 'list'; sessionStorage.setItem('ui:view', viewMode); render(); };
       stage.appendChild(pCool);
 
-      const pFreeze = document.createElement('span');
+      const pFreeze = document.createElement('button');
+      pFreeze.type = 'button';
       pFreeze.className = 'zone-pill purple';
-      pFreeze.style.cssText = 'left:27%;top:59.5%;';
+      pFreeze.style.cssText = 'left:26%;top:55.5%;';
       pFreeze.textContent = `냉동실 ${freezeItems.length}`;
+      pFreeze.onclick = () => { viewMode = 'list'; sessionStorage.setItem('ui:view', viewMode); render(); };
       stage.appendChild(pFreeze);
 
       const coolSlots = [
-        { shelf: 1, style: 'left:26%;width:33%;top:15.5%;height:11%;' },
-        { shelf: 2, style: 'left:26%;width:33%;top:27%;height:10.5%;' },
-        { shelf: 3, style: 'left:26%;width:33%;top:38.5%;height:11%;' },
+        { shelf: 1, style: 'left:25%;width:35.5%;top:13.8%;height:12%;' },
+        { shelf: 2, style: 'left:25%;width:35.5%;top:26.5%;height:11.5%;' },
+        { shelf: 3, style: 'left:25%;width:35.5%;top:38.5%;height:12%;' },
       ];
       coolSlots.forEach(sl => {
         const div = document.createElement('div');
@@ -1811,8 +2005,8 @@
       });
 
       const freezeSlots = [
-        { shelf: 1, style: 'left:27.5%;width:31%;top:63.5%;height:10%;' },
-        { shelf: 2, style: 'left:27.5%;width:31%;top:74%;height:10%;' },
+        { shelf: 1, style: 'left:26%;width:34%;top:62.5%;height:11%;' },
+        { shelf: 2, style: 'left:26%;width:34%;top:74%;height:11%;' },
       ];
       freezeSlots.forEach(sl => {
         const div = document.createElement('div');
@@ -1882,25 +2076,82 @@
       stage.appendChild(bg);
 
       const boxItems = allItems.filter(i => i.location === 'supplies');
-      const pill = document.createElement('span');
+      const pill = document.createElement('button');
+      pill.type = 'button';
       pill.className = 'zone-pill warm';
-      pill.style.cssText = 'left:18%;top:18%;';
+      pill.style.cssText = 'left:18%;top:12%;';
       pill.textContent = `리빙박스 1개 · ${boxItems.length}종`;
+      pill.onclick = () => { viewMode = 'list'; sessionStorage.setItem('ui:view', viewMode); render(); };
       stage.appendChild(pill);
 
       const div = document.createElement('div');
       div.className = 'shelf-slot wrap-grid';
-      div.style.cssText = 'left:18%;width:58%;top:32%;height:40%;';
-      populateShelfSlot(div, boxItems, 'living', 'supplies', 1, false);
+      div.style.cssText = 'left:18%;width:58%;top:25%;height:48%;';
+      populateShelfSlot(div, boxItems, 'living', 'supplies', 1, true);
       stage.appendChild(div);
     }
 
     card.appendChild(stage);
 
-    const note = document.createElement('p');
-    note.className = 'scene-footer-note';
-    note.textContent = '빈 칸의 +를 눌러 바로 담고, 물건을 누르면 수량·유통기한을 고쳐요.';
-    card.appendChild(note);
+    const board = document.createElement('div');
+    board.className = 'board-card';
+    board.id = 'fullBoardCard';
+
+    const bHead = document.createElement('div');
+    bHead.className = 'board-head';
+    const bTitle = document.createElement('span');
+    bTitle.className = 'board-title';
+    bTitle.textContent = `전체 보관함 · ${allItems.length}개`;
+    const bSub = document.createElement('button');
+    bSub.type = 'button';
+    bSub.className = 'board-sub';
+    bSub.textContent = '상세 편집 ›';
+    bSub.onclick = () => { viewMode = 'list'; sessionStorage.setItem('ui:view', viewMode); render(); };
+    bHead.append(bTitle, bSub);
+    board.appendChild(bHead);
+
+    const grid = document.createElement('div');
+    grid.className = 'board-grid';
+    if (allItems.length === 0) {
+      const em = document.createElement('div');
+      em.className = 'board-empty';
+      em.textContent = '아직 담은 물건이 없어요. 위 그림의 + 버튼을 눌러 추가해 보세요!';
+      grid.appendChild(em);
+    } else {
+      allItems.forEach(item => {
+        const st = getStatus(item.expiry, currentTab);
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = 'board-tile';
+        tile.onclick = () => openSheet(item, item.location, item.shelf);
+
+        const pic = document.createElement('div');
+        pic.className = 'board-tile-pic';
+        const img = document.createElement('img');
+        img.src = pickItemPic(item);
+        img.alt = '';
+        pic.appendChild(img);
+        if (Number(item.qty) > 1) {
+          const q = document.createElement('span');
+          q.className = 'sticker-qty';
+          q.textContent = formatQty(item.qty);
+          pic.appendChild(q);
+        }
+
+        const nm = document.createElement('span');
+        nm.className = 'board-tile-name';
+        nm.textContent = item.name;
+
+        const dd = document.createElement('span');
+        dd.className = `board-tile-d ${st.cls}`;
+        dd.textContent = st.short;
+
+        tile.append(pic, nm, dd);
+        grid.appendChild(tile);
+      });
+    }
+    board.appendChild(grid);
+    card.appendChild(board);
 
     wrap.appendChild(card);
   }

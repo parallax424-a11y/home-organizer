@@ -1,4 +1,4 @@
-const CACHE = 'home-organizer-v5';
+const CACHE = 'home-organizer-v7';
 const ASSETS = ["./", "./index.html", "./manifest.json?v=5", "./icon-192.png", "./icon-512.png", "./fridge.png", "./pantry.png", "./vanity.png", "./livingbox.png", "./icons/canned.png", "./icons/cream-jar.png", "./icons/drip-coffee.png", "./icons/kimchi.png", "./icons/meat.png", "./icons/noodles.png", "./icons/pot-soup.png", "./icons/pump-bottle.png", "./icons/ramen-pack.png", "./icons/rice-bowl.png", "./icons/soba.png", "./icons/stick-coffee.png", "./icons/stick.png", "./icons/tofu.png", "./icons/tube.png"];
 
 self.addEventListener('install', e => {
