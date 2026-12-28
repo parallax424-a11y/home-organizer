@@ -3521,39 +3521,41 @@
   });
 
   // ── 냉털 메뉴 추천 엔진 (100% 로컬, 오프라인 동작) ──
+  const SAUCE_OR_PROCESSED_RE = /크림치즈|소스|스프|수프|드레싱|디핑|잼|청|파우더|가루|과자|스낵|칩|티백|차$/;
+
   const ING_RULES = {
     '김치': /김치|묵은지|배추김치|열무김치|깍두기/,
-    '돼지고기': /돼지|삼겹살|목살|앞다리|뒷다리|대패|제육|고기|항정살/,
+    '돼지고기': /돼지|삼겹살|목살|앞다리|뒷다리|대패|제육|항정살/,
     '소고기': /소고기|한우|불고기|차돌|국거리|양지|사태/,
-    '닭고기': /닭|닭가슴살|닭다리|닭볶음|치킨/,
-    '참치캔': /참치|통조림|캔/,
+    '닭고기': /닭고기|닭가슴살|닭다리|닭볶음|생닭|통닭/,
+    '참치캔': /참치캔|동원참치|사조참치|참치\s*통조림|참치/,
     '햄/스팸': /스팸|햄|소시지|비엔나|베이컨|리챔/,
     '두부': /두부|순두부|연두부/,
     '달걀': /달걀|계란|유정란|반숙란|구운계란|구운달걀|메추리알/,
-    '밥': /밥|햇반|쌀|즉석밥|잡곡|현미/,
+    '밥': /햇반|쌀|즉석밥|잡곡|현미|공기밥|오뚜기밥|쌀밥/,
     '라면': /라면|신라면|진라면|너구리|짜파게티|불닭|컵라면|비빔면/,
     '국수': /국수|소면|중면|칼국수/,
     '메밀면': /메밀|소바|모밀/,
     '우동': /우동/,
-    '파스타면': /파스타|스파게티|펜네|링귀니/,
-    '떡': /떡|떡볶이떡|떡국떡|가래떡/,
+    '파스타면': /파스타면|스파게티면|펜네|링귀니|푸실리/,
+    '떡': /떡볶이떡|떡국떡|가래떡|인절미|^떡$/,
     '만두': /만두|교자|군만두|물만두/,
     '어묵': /어묵|오뎅/,
-    '대파': /대파|파|쪽파|실파/,
+    '대파': /대파|쪽파|실파|파채|^파$/,
     '양파': /양파/,
     '마늘': /마늘|다진마늘/,
     '감자': /감자/,
     '당근': /당근/,
     '애호박': /애호박|호박/,
-    '버섯': /버섯|느타리|팽이|표고|새송이|양송이/,
+    '버섯': /느타리|팽이|표고|새송이|양송이|버섯/,
     '콩나물': /콩나물|숙주/,
-    '배추/양배추': /배추|양배추|알배추|청경채/,
-    '시금치': /시금치|부추|깻잎|상추/,
-    '고추': /고추|청양|파프리카|피망/,
+    '배추/양배추': /알배추|양배추|청경채|배추/,
+    '시금치': /시금치|부추|깻잎|상추|로메인|로매인/,
+    '고추': /청양고추|풋고추|홍고추|파프리카|피망|^고추$/,
     '미역': /미역|다시마/,
-    '김': /김|조미김|김자반|김가루/,
-    '빵': /빵|식빵|모닝빵|베이글|토스트/,
-    '치즈': /치즈|모짜렐라|체다|슬라이스치즈/,
+    '김': /조미김|김자반|구운김|도시락김|김밥김|김가루|생김|곱창김|^김$/,
+    '빵': /식빵|모닝빵|베이글|바게트|크루아상|크로와상|^빵$/,
+    '치즈': /모짜렐라|체다치즈|슬라이스치즈|피자치즈|스트링치즈|^치즈$/,
     '우유': /우유|두유|생크림/,
     '버터': /버터|마가린/,
     '마요/케첩': /마요네즈|케첩|케찹/,
@@ -3563,8 +3565,15 @@
     '된장': /된장|쌈장|청국장/,
     '고추장': /고추장/,
     '간장': /간장|진간장|국간장/,
-    '국/찌개': /국|찌개|탕|육수|곰탕|사골/,
+    '국/찌개': /국거리|미역국|된장국|김치찌개|곰탕|사골|육수/,
   };
+
+  const RAW_ONLY_TAGS = new Set([
+    '버섯', '대파', '양파', '마늘', '감자', '당근', '애호박',
+    '콩나물', '배추/양배추', '시금치', '고추', '미역', '김',
+    '빵', '치즈', '돼지고기', '소고기', '닭고기', '참치캔',
+    '두부', '밥', '배추/양배추',
+  ]);
 
   const RECIPES = [
     { name: '참치 김치볶음밥', core: ['김치', '참치캔', '밥'], opt: ['달걀', '대파', '김', '버터', '치즈'], tip: '기름 뺀 참치와 신김치를 달달 볶다가 밥·계란후라이·김가루를 얹으세요.' },
@@ -3609,12 +3618,18 @@
       return loc && (loc.tab === 'fridge' || loc.tab === 'pantry') && (Number(i.qty) || 0) > 0;
     });
 
-    // Map each matching ingredient tag -> list of user items (track soon/expired!)
+    // Map each matching ingredient tag -> list of user items (match item.name only; skip flavored sauces/spreads for raw cooking tags!)
     const inv = {};
     items.forEach(item => {
-      const text = (item.name || '') + ' ' + (item.memo || '');
+      const text = (item.name || '').trim();
+      if (!text) return;
+      const isSauceOrProcessed = SAUCE_OR_PROCESSED_RE.test(text);
       const urgent = item.alertUrgent === true;
       Object.entries(ING_RULES).forEach(([tag, re]) => {
+        if (RAW_ONLY_TAGS.has(tag) && isSauceOrProcessed) return;
+        if (tag === '김' && /김치/.test(text)) return;
+        if (tag === '배추/양배추' && /김치/.test(text)) return;
+        if (tag === '치즈' && /크림치즈/.test(text)) return;
         if (re.test(text)) {
           if (!inv[tag]) inv[tag] = { names: [], urgent: false };
           if (!inv[tag].names.includes(item.name)) inv[tag].names.push(item.name);
@@ -3638,9 +3653,9 @@
           missing.push({ tag: t, isCore: r.core.includes(t) });
         }
       });
-      const score = urgentCount * 100 + matched.length * 10 + coreHit * 8 + (matched.length / allTags.length) * 5;
+      const score = urgentCount * 100 + coreHit * 20 + matched.length * 10 + (matched.length / allTags.length) * 5;
       return { recipe: r, matched, missing, urgentCount, coreHit, score };
-    }).filter(x => x.matched.length > 0)
+    }).filter(x => x.coreHit >= 1 || x.matched.length >= 3)
       .sort((a, b) => b.score - a.score)
       .slice(0, 12);
 
