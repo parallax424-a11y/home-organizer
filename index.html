@@ -1499,52 +1499,24 @@
     <!-- Visual Scene Container -->
     <div id="visualWrap"></div>
 
-    <!-- Detailed List Container -->
-    <div id="listWrap" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
-      <div class="controls">
-        <div style="display:flex;align-items:center;gap:6px;width:100%;padding:6px 6px 0 0;box-sizing:border-box;">
-          <div class="search-wrap" style="flex:1;min-width:0;margin-right:2px;height:34px;min-height:34px;">
-            <svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg>
-            <input class="search-input" id="searchInput" type="search" placeholder="품목 이름이나 메모 검색" autocomplete="off">
-            <button class="search-clear hidden" id="searchClear" aria-label="검색어 지우기">
-              <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
-            </button>
-          </div>
-          <button type="button" id="listRecipeBtn" aria-label="냉털 메뉴 추천" title="냉털 메뉴 추천" style="flex:0 0 34px;width:34px;height:34px;min-width:34px;max-width:34px;min-height:34px;max-height:34px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;background:rgba(255,255,255,0.92);border:1px solid rgba(15,23,42,0.10);box-shadow:0 2px 8px rgba(15,23,42,0.08);cursor:pointer;padding:0;margin:0;line-height:1;">
-            <svg width="22" height="22" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-              <path d="M9.5 6.8c0-1.2 1-1.6 1-2.8M14 6.4c0-1.2 1-1.6 1-2.8M18.5 6.8c0-1.2 1-1.6 1-2.8" stroke="#94A3B8" stroke-width="1.5" stroke-linecap="round"/>
-              <path d="M3.8 13.5h2.2M22 13.5h2.2" stroke="#475569" stroke-width="2.4" stroke-linecap="round"/>
-              <path d="M6 12h16v6.2a4.8 4.8 0 0 1-4.8 4.8H10.8A4.8 4.8 0 0 1 6 18.2V12z" fill="#64748B" stroke="#334155" stroke-width="1.2"/>
-              <ellipse cx="14" cy="12" rx="8" ry="2.6" fill="#FDE68A" stroke="#334155" stroke-width="1.2"/>
-              <circle cx="11.2" cy="11.6" r="1.45" fill="#FFFFFF"/>
-              <circle cx="14.5" cy="12.1" r="1.05" fill="#FB923C"/>
-              <circle cx="16.9" cy="11.4" r="0.9" fill="#FFFFFF"/>
-              <circle cx="12.8" cy="8.9" r="0.9" fill="#FED7AA"/>
-              <circle cx="16.2" cy="8.3" r="0.7" fill="#FDE68A"/>
-            </svg>
-          </button>
-          <button type="button" id="listMealPlanBtn" aria-label="주간 식단 기록" title="주간 식단 기록" style="flex:0 0 34px;width:34px;height:34px;min-width:34px;max-width:34px;min-height:34px;max-height:34px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;background:rgba(255,255,255,0.92);border:1px solid rgba(15,23,42,0.10);box-shadow:0 2px 8px rgba(15,23,42,0.08);cursor:pointer;padding:0;margin:0;line-height:1;">
-            <svg width="21" height="21" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-              <rect x="4" y="6.5" width="20" height="17.5" rx="3.5" fill="#FFFFFF" stroke="#334155" stroke-width="1.5"/>
-              <path d="M4 10.5c0-2.2 1.8-4 4-4h12c2.2 0 4 1.8 4 4v1.8H4v-1.8z" fill="#60A5FA" stroke="#334155" stroke-width="1.5"/>
-              <path d="M9.5 4.2v4M18.5 4.2v4" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
-              <circle cx="9.2" cy="16.2" r="1.15" fill="#CBD5E1"/>
-              <circle cx="14" cy="16.2" r="1.15" fill="#CBD5E1"/>
-              <circle cx="18.8" cy="16.2" r="1.15" fill="#CBD5E1"/>
-              <circle cx="9.2" cy="20" r="1.15" fill="#CBD5E1"/>
-              <path d="M13.2 20l1.6 1.6 3.5-3.4" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </button>
-          <button type="button" class="mode-btn" data-mode="visual" aria-label="이미지 보기로 돌아가기" title="이미지 보기" style="flex:0 0 34px;width:34px;height:34px;min-width:34px;max-width:34px;min-height:34px;max-height:34px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;background:rgba(255,255,255,0.92);border:1px solid rgba(15,23,42,0.10);box-shadow:0 2px 8px rgba(15,23,42,0.08);color:var(--text);cursor:pointer;padding:0;margin:0;line-height:1;">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-          </button>
-        </div>
-        <div class="chip-row hidden" id="statusFilterRow">
-          <button class="chip" data-sort="asc" aria-pressed="true">날짜 오름차순 ↑</button>
-          <button class="chip" data-sort="desc" aria-pressed="false">날짜 내림차순 ↓</button>
-        </div>
+    <!-- Persistent Search & Date Sort Bar above Board -->
+    <div id="boardControls" style="display:flex;align-items:center;gap:6px;width:100%;margin-top:2px;box-sizing:border-box;">
+      <div class="search-wrap" style="flex:1;min-width:0;height:36px;min-height:36px;">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg>
+        <input class="search-input" id="searchInput" type="search" placeholder="품목 이름이나 메모 검색" autocomplete="off">
+        <button type="button" class="search-clear hidden" id="searchClear" aria-label="검색어 지우기">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
       </div>
-      <section class="sections" id="sectionsContainer"></section>
+      <button type="button" id="boardSortBtn" aria-label="날짜순 정렬 전환" style="flex:0 0 auto;height:36px;padding:0 11px;border-radius:11px;border:1px solid rgba(15,23,42,0.10);background:#FFFFFF;color:#334155;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:3px;cursor:pointer;white-space:nowrap;box-shadow:0 1px 3px rgba(15,23,42,0.04);">날짜 ↑</button>
+    </div>
+
+    <!-- Item Board Container -->
+    <div id="boardWrap"></div>
+
+    <!-- Hidden legacy list container (removed from UI) -->
+    <div id="listWrap" class="hidden" style="display:none;">
+      <div id="sectionsContainer"></div>
     </div>
   </main>
 
@@ -2121,7 +2093,7 @@
       recipeBtn.type = 'button';
       recipeBtn.setAttribute('aria-label', '냉털 메뉴 추천');
       recipeBtn.title = '냉털 메뉴 추천';
-      recipeBtn.style.cssText = 'position:absolute;top:6px;right:86px;z-index:25;width:34px;height:34px;border-radius:10px;border:1px solid rgba(15,23,42,0.10);background:rgba(255,255,255,0.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(15,23,42,0.08);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;';
+      recipeBtn.style.cssText = 'position:absolute;top:6px;right:46px;z-index:25;width:34px;height:34px;border-radius:10px;border:1px solid rgba(15,23,42,0.10);background:rgba(255,255,255,0.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(15,23,42,0.08);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;';
       recipeBtn.innerHTML = '<svg width="22" height="22" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M9.5 6.8c0-1.2 1-1.6 1-2.8M14 6.4c0-1.2 1-1.6 1-2.8M18.5 6.8c0-1.2 1-1.6 1-2.8" stroke="#94A3B8" stroke-width="1.5" stroke-linecap="round"/><path d="M3.8 13.5h2.2M22 13.5h2.2" stroke="#475569" stroke-width="2.4" stroke-linecap="round"/><path d="M6 12h16v6.2a4.8 4.8 0 0 1-4.8 4.8H10.8A4.8 4.8 0 0 1 6 18.2V12z" fill="#64748B" stroke="#334155" stroke-width="1.2"/><ellipse cx="14" cy="12" rx="8" ry="2.6" fill="#FDE68A" stroke="#334155" stroke-width="1.2"/><circle cx="11.2" cy="11.6" r="1.45" fill="#FFFFFF"/><circle cx="14.5" cy="12.1" r="1.05" fill="#FB923C"/><circle cx="16.9" cy="11.4" r="0.9" fill="#FFFFFF"/><circle cx="12.8" cy="8.9" r="0.9" fill="#FED7AA"/><circle cx="16.2" cy="8.3" r="0.7" fill="#FDE68A"/></svg>';
       recipeBtn.onclick = (e) => {
         e.stopPropagation();
@@ -2133,7 +2105,7 @@
       mealBtn.type = 'button';
       mealBtn.setAttribute('aria-label', '주간 식단 기록');
       mealBtn.title = '주간 식단 기록';
-      mealBtn.style.cssText = 'position:absolute;top:6px;right:46px;z-index:25;width:34px;height:34px;border-radius:10px;border:1px solid rgba(15,23,42,0.10);background:rgba(255,255,255,0.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(15,23,42,0.08);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;';
+      mealBtn.style.cssText = 'position:absolute;top:6px;right:6px;z-index:25;width:34px;height:34px;border-radius:10px;border:1px solid rgba(15,23,42,0.10);background:rgba(255,255,255,0.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(15,23,42,0.08);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;';
       mealBtn.innerHTML = '<svg width="21" height="21" viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect x="4" y="6.5" width="20" height="17.5" rx="3.5" fill="#FFFFFF" stroke="#334155" stroke-width="1.5"/><path d="M4 10.5c0-2.2 1.8-4 4-4h12c2.2 0 4 1.8 4 4v1.8H4v-1.8z" fill="#60A5FA" stroke="#334155" stroke-width="1.5"/><path d="M9.5 4.2v4M18.5 4.2v4" stroke="#334155" stroke-width="2" stroke-linecap="round"/><circle cx="9.2" cy="16.2" r="1.15" fill="#CBD5E1"/><circle cx="14" cy="16.2" r="1.15" fill="#CBD5E1"/><circle cx="18.8" cy="16.2" r="1.15" fill="#CBD5E1"/><circle cx="9.2" cy="20" r="1.15" fill="#CBD5E1"/><path d="M13.2 20l1.6 1.6 3.5-3.4" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       mealBtn.onclick = (e) => {
         e.stopPropagation();
@@ -2141,20 +2113,6 @@
       };
       card.appendChild(mealBtn);
     }
-
-    const listToggleBtn = document.createElement('button');
-    listToggleBtn.type = 'button';
-    listToggleBtn.setAttribute('aria-label', '상세 목록 보기');
-    listToggleBtn.title = '상세 목록 보기';
-    listToggleBtn.style.cssText = 'position:absolute;top:6px;right:6px;z-index:25;width:34px;height:34px;border-radius:10px;border:1px solid rgba(15,23,42,0.10);background:rgba(255,255,255,0.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(15,23,42,0.08);color:#1E293B;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;';
-    listToggleBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>';
-    listToggleBtn.onclick = (e) => {
-      e.stopPropagation();
-      viewMode = 'list';
-      sessionStorage.setItem('ui:mode', viewMode);
-      render();
-    };
-    card.appendChild(listToggleBtn);
 
     // Swipe left/right on illustration card to switch tabs
     let swX = 0, swY = 0;
@@ -2287,77 +2245,100 @@
 
     card.appendChild(outerStage);
 
-    const tabItems = allItems.filter(i => LOC_MAP[i.location].tab === currentTab);
+    // Full item board rendered into persistent #boardWrap below #boardControls
+    renderBoard(allItems);
+    wrap.appendChild(card);
+  }
+
+  function sortItemsByDate(arr) {
+    return [...arr].sort((a, b) => {
+      const da = a.expiry || '';
+      const db = b.expiry || '';
+      if (!da && !db) return (a.name || '').localeCompare(b.name || '', 'ko');
+      if (!da) return 1;
+      if (!db) return -1;
+      const cmp = da.localeCompare(db);
+      if (cmp !== 0) return sortOrder === 'desc' ? -cmp : cmp;
+      return (a.name || '').localeCompare(b.name || '', 'ko');
+    });
+  }
+
+  function renderBoard(allItems) {
+    const bWrap = $('boardWrap');
+    if (!bWrap) return;
+    bWrap.innerHTML = '';
+
+    const q = (searchQuery || '').trim().toLowerCase();
+    const tabItems = allItems
+      .filter(i => LOC_MAP[i.location].tab === currentTab)
+      .filter(i => !q || (i.name || '').toLowerCase().includes(q) || (i.memo || '').toLowerCase().includes(q));
+
     const board = document.createElement('div');
     board.className = 'board-card';
     board.id = 'fullBoardCard';
+    board.style.marginTop = '0';
 
     const bHead = document.createElement('div');
     bHead.className = 'board-head';
     const bTitle = document.createElement('span');
     bTitle.className = 'board-title';
     const tabLabel = ({ fridge: '냉장고', pantry: '부엌선반', vanity: '화장대', living: '리빙박스' })[currentTab] || '보관함';
-    bTitle.textContent = `${tabLabel} 보관함 · ${tabItems.length}개`;
-    const bSub = document.createElement('button');
-    bSub.type = 'button';
-    bSub.className = 'board-sub';
-    bSub.textContent = '상세 편집 ›';
-    bSub.onclick = () => { viewMode = 'list'; sessionStorage.setItem('ui:view', viewMode); render(); };
-    bHead.append(bTitle, bSub);
+    bTitle.textContent = q ? `${tabLabel} 검색 결과 · ${tabItems.length}개` : `${tabLabel} 보관함 · ${tabItems.length}개`;
+    bHead.appendChild(bTitle);
     board.appendChild(bHead);
 
     const tabLocs = LOCATIONS.filter(l => l.tab === currentTab);
     const hasMultiShelf = tabLocs.length > 1 || (tabLocs[0] && tabLocs[0].shelves.length > 1);
+
+    const buildTile = item => {
+      const st = getStatus(item.expiry, currentTab, item.dateType);
+      const tile = document.createElement('button');
+      tile.type = 'button';
+      tile.className = 'board-tile';
+      tile.onclick = () => openSheet(item, item.location, item.shelf);
+
+      const pic = document.createElement('div');
+      pic.className = 'board-tile-pic';
+      const img = document.createElement('img');
+      img.src = pickItemPic(item);
+      img.alt = '';
+      pic.appendChild(img);
+      if (Number(item.qty) > 1) {
+        const qBadge = document.createElement('span');
+        qBadge.className = 'sticker-qty';
+        qBadge.textContent = formatQty(item.qty);
+        pic.appendChild(qBadge);
+      }
+
+      const nm = document.createElement('span');
+      nm.className = 'board-tile-name';
+      nm.textContent = item.name;
+
+      const dd = document.createElement('span');
+      dd.className = `board-tile-d ${st.cls}`;
+      dd.textContent = st.short;
+
+      tile.append(pic, nm, dd);
+      return tile;
+    };
 
     if (tabItems.length === 0) {
       const grid = document.createElement('div');
       grid.className = 'board-grid';
       const em = document.createElement('div');
       em.className = 'board-empty';
-      em.textContent = '아직 담은 물건이 없어요. 위 그림의 + 버튼을 눌러 추가해 보세요!';
+      em.textContent = q ? `"${searchQuery}" 검색 결과가 없어요.` : '아직 담은 물건이 없어요. 위 그림의 + 버튼을 눌러 추가해 보세요!';
       grid.appendChild(em);
       board.appendChild(grid);
     } else if (hasMultiShelf) {
-      const buildTile = item => {
-        const st = getStatus(item.expiry, currentTab, item.dateType);
-        const tile = document.createElement('button');
-        tile.type = 'button';
-        tile.className = 'board-tile';
-        tile.onclick = () => openSheet(item, item.location, item.shelf);
-
-        const pic = document.createElement('div');
-        pic.className = 'board-tile-pic';
-        const img = document.createElement('img');
-        img.src = pickItemPic(item);
-        img.alt = '';
-        pic.appendChild(img);
-        if (Number(item.qty) > 1) {
-          const q = document.createElement('span');
-          q.className = 'sticker-qty';
-          q.textContent = formatQty(item.qty);
-          pic.appendChild(q);
-        }
-
-        const nm = document.createElement('span');
-        nm.className = 'board-tile-name';
-        nm.textContent = item.name;
-
-        const dd = document.createElement('span');
-        dd.className = `board-tile-d ${st.cls}`;
-        dd.textContent = st.short;
-
-        tile.append(pic, nm, dd);
-        return tile;
-      };
-
       tabLocs.forEach(loc => {
         const locItems = tabItems.filter(i => i.location === loc.id);
         loc.shelves.forEach(sh => {
-          const shItems = locItems.filter(i => {
+          const shItems = sortItemsByDate(locItems.filter(i => {
             const sid = Number(i.shelf) || loc.shelves[0].id;
             if (loc.shelves.some(s => s.id === sid)) return sid === sh.id;
             return sh.id === loc.shelves[0].id;
-          });
+          }));
           if (shItems.length === 0) return;
 
           const shLabel = document.createElement('div');
@@ -2378,42 +2359,11 @@
     } else {
       const grid = document.createElement('div');
       grid.className = 'board-grid';
-      tabItems.forEach(item => {
-        const st = getStatus(item.expiry, currentTab, item.dateType);
-        const tile = document.createElement('button');
-        tile.type = 'button';
-        tile.className = 'board-tile';
-        tile.onclick = () => openSheet(item, item.location, item.shelf);
-
-        const pic = document.createElement('div');
-        pic.className = 'board-tile-pic';
-        const img = document.createElement('img');
-        img.src = pickItemPic(item);
-        img.alt = '';
-        pic.appendChild(img);
-        if (Number(item.qty) > 1) {
-          const q = document.createElement('span');
-          q.className = 'sticker-qty';
-          q.textContent = formatQty(item.qty);
-          pic.appendChild(q);
-        }
-
-        const nm = document.createElement('span');
-        nm.className = 'board-tile-name';
-        nm.textContent = item.name;
-
-        const dd = document.createElement('span');
-        dd.className = `board-tile-d ${st.cls}`;
-        dd.textContent = st.short;
-
-        tile.append(pic, nm, dd);
-        grid.appendChild(tile);
-      });
+      sortItemsByDate(tabItems).forEach(item => grid.appendChild(buildTile(item)));
       board.appendChild(grid);
     }
-    card.appendChild(board);
 
-    wrap.appendChild(card);
+    bWrap.appendChild(board);
   }
 
   function renderList(allItems) {
@@ -2689,14 +2639,13 @@
     const hasSamples = activeItems.some(i => i.sample);
     $('sampleBanner').classList.toggle('hidden', !hasSamples);
 
-    $('visualWrap').classList.toggle('hidden', viewMode !== 'visual');
-    $('listWrap').classList.toggle('hidden', viewMode !== 'list');
-
-    if (viewMode === 'visual') {
-      renderVisualScene(allItems);
-    } else {
-      renderList(allItems);
+    $('visualWrap').classList.remove('hidden');
+    $('listWrap').classList.add('hidden');
+    const bSort = $('boardSortBtn');
+    if (bSort) {
+      bSort.textContent = sortOrder === 'desc' ? '날짜 ↓' : '날짜 ↑';
     }
+    renderVisualScene(allItems);
   }
 
   // Sheet helpers
@@ -3001,14 +2950,22 @@
   $('searchInput').addEventListener('input', e => {
     searchQuery = e.target.value;
     $('searchClear').classList.toggle('hidden', !searchQuery);
-    render();
+    renderBoard(loadAllItems());
   });
   $('searchClear').onclick = () => {
     searchQuery = '';
     $('searchInput').value = '';
     $('searchClear').classList.add('hidden');
-    render();
+    renderBoard(loadAllItems());
   };
+  if ($('boardSortBtn')) {
+    $('boardSortBtn').onclick = () => {
+      sortOrder = sortOrder === 'desc' ? 'asc' : 'desc';
+      sessionStorage.setItem('ui:sort', sortOrder);
+      $('boardSortBtn').textContent = sortOrder === 'desc' ? '날짜 ↓' : '날짜 ↑';
+      renderBoard(loadAllItems());
+    };
+  }
 
   document.querySelectorAll('#statusFilterRow .chip').forEach(btn => {
     btn.onclick = () => {
