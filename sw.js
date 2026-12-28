@@ -1,5 +1,5 @@
-const CACHE = 'home-organizer-v22';
-const ASSETS = ["./", "./index.html", "./manifest.json?v=9", "./icon-192.png?v=9", "./icon-512.png?v=9", "./fridge.png?v=20", "./pantry.png?v=20", "./vanity.png?v=20", "./livingbox.png", "./icons/canned.png", "./icons/cream-jar.png", "./icons/drip-coffee.png", "./icons/egg.png", "./icons/kimchi.png", "./icons/meat.png", "./icons/noodles.png", "./icons/pot-soup.png", "./icons/pump-bottle.png", "./icons/ramen-pack.png", "./icons/rice-bowl.png", "./icons/soba.png", "./icons/stick-coffee.png", "./icons/stick.png", "./icons/tofu.png", "./icons/tube.png"];
+const CACHE = 'home-organizer-v23';
+const ASSETS = ["./", "./index.html", "./manifest.json?v=23", "./icon-192.png?v=23", "./icon-512.png?v=23", "./fridge.png?v=20", "./pantry.png?v=20", "./vanity.png?v=20", "./livingbox.png", "./icons/canned.png", "./icons/cream-jar.png", "./icons/drip-coffee.png", "./icons/egg.png", "./icons/kimchi.png", "./icons/meat.png", "./icons/noodles.png", "./icons/pot-soup.png", "./icons/pump-bottle.png", "./icons/ramen-pack.png", "./icons/rice-bowl.png", "./icons/soba.png", "./icons/stick-coffee.png", "./icons/stick.png", "./icons/tofu.png", "./icons/tube.png"];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
