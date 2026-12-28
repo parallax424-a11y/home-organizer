@@ -1633,6 +1633,25 @@
     </div>
   </div>
 
+  <!-- 칸 이동 시트 -->
+  <div class="backdrop" id="moveSheetBackdrop" aria-hidden="true" style="z-index:115;">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="moveSheetTitle" style="max-height:76vh;display:flex;flex-direction:column;">
+      <div class="sheet-head" style="align-items:center;">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <img id="moveItemPic" src="" alt="" style="width:36px;height:36px;object-fit:contain;flex-shrink:0;" />
+          <div style="min-width:0;">
+            <h2 id="moveSheetTitle" style="margin:0;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">칸 이동</h2>
+            <p id="moveSheetSub" style="margin:2px 0 0;font-size:12px;color:var(--quiet);">이동할 칸을 누르세요</p>
+          </div>
+        </div>
+        <button class="close-btn" type="button" id="moveSheetClose" aria-label="닫기">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="moveSheetBody" style="overflow-y:auto;padding:4px 0 12px;display:flex;flex-direction:column;gap:14px;"></div>
+    </div>
+  </div>
+
   <!-- 아이콘 선택 시트 -->
   <div class="backdrop" id="iconModalBackdrop" aria-hidden="true" style="z-index:120;">
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="iconModalTitle" style="max-height:76vh;display:flex;flex-direction:column;">
@@ -2033,6 +2052,71 @@
     return Number.isInteger(n) ? String(n) : String(Number(n.toFixed(1)));
   }
 
+  let lastTapItemId = null;
+  let lastTapAt = 0;
+  let pendingSingleTapTimer = null;
+
+  function openMoveSheet(item) {
+    const bd = $('moveSheetBackdrop');
+    const body = $('moveSheetBody');
+    const pic = $('moveItemPic');
+    const title = $('moveSheetTitle');
+    const sub = $('moveSheetSub');
+    if (!bd || !body) return;
+    const curLoc = LOC_MAP[item.location];
+    const curShelf = curLoc && curLoc.shelves.find(s => s.id === (Number(item.shelf) || 1));
+    pic.src = pickItemPic(item);
+    title.textContent = item.name;
+    sub.textContent = `현재: ${curLoc ? curLoc.label : ''} · ${curShelf ? curShelf.label : ''}`;
+    body.innerHTML = '';
+
+    const tab = curLoc ? curLoc.tab : currentTab;
+    const targetLocs = tab === 'fridge'
+      ? LOCATIONS.filter(l => l.tab === 'fridge')
+      : LOCATIONS.filter(l => l.tab === tab);
+
+    for (const loc of targetLocs) {
+      const sec = document.createElement('div');
+      const h = document.createElement('div');
+      h.textContent = loc.label;
+      h.style.cssText = 'font-size:13px;font-weight:700;color:var(--quiet);margin-bottom:8px;';
+      sec.appendChild(h);
+
+      const grid = document.createElement('div');
+      grid.style.cssText = 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;';
+      for (const sh of loc.shelves) {
+        const isCurrent = item.location === loc.id && (Number(item.shelf) || 1) === sh.id;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = sh.label;
+        b.style.cssText = `min-height:42px;padding:8px 6px;border-radius:12px;font-size:13px;font-weight:${isCurrent ? '800' : '600'};border:1.5px solid ${isCurrent ? '#3B82F6' : 'rgba(15,23,42,0.1)'};background:${isCurrent ? '#EFF6FF' : 'var(--card)'};color:${isCurrent ? '#1D4ED8' : 'var(--text)'};cursor:pointer;`;
+        b.onclick = () => {
+          if (!isCurrent) {
+            saveItem({ ...item, location: loc.id, shelf: sh.id });
+            try { if (navigator.vibrate) navigator.vibrate(15); } catch (err) {}
+            render();
+          }
+          closeMoveSheet();
+        };
+        grid.appendChild(b);
+      }
+      sec.appendChild(grid);
+      body.appendChild(sec);
+    }
+
+    if (!bd.classList.contains('open')) pushModalHistory('move');
+    bd.classList.add('open');
+    bd.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeMoveSheet(skipHistory) {
+    const bd = $('moveSheetBackdrop');
+    if (!bd || !bd.classList.contains('open')) return;
+    bd.classList.remove('open');
+    bd.setAttribute('aria-hidden', 'true');
+    if (skipHistory !== true) popModalHistory(1);
+  }
+
   function bindTapAndLongPress(el, item, stopProp) {
     let timer = null;
     let startX = 0;
@@ -2063,8 +2147,12 @@
         timer = null;
         if (moved) return;
         longPressed = true;
+        if (pendingSingleTapTimer) {
+          clearTimeout(pendingSingleTapTimer);
+          pendingSingleTapTimer = null;
+        }
         try { if (navigator.vibrate) navigator.vibrate(30); } catch (err) {}
-        openSheet(item, item.location, item.shelf);
+        openMoveSheet(item);
       }, 450);
     });
     el.addEventListener('pointermove', e => {
@@ -2080,11 +2168,30 @@
       const wasMoved = moved;
       if (stopProp) e.stopPropagation();
       clear();
-      if (!wasLong && !wasMoved) {
+      if (wasLong || wasMoved) return;
+
+      const now = Date.now();
+      if (lastTapItemId === item.id && (now - lastTapAt) < 280) {
+        if (pendingSingleTapTimer) {
+          clearTimeout(pendingSingleTapTimer);
+          pendingSingleTapTimer = null;
+        }
+        lastTapItemId = null;
+        lastTapAt = 0;
         const next = !item.alertUrgent;
         saveItem({ ...item, alertUrgent: next });
         try { if (navigator.vibrate) navigator.vibrate(15); } catch (err) {}
         render();
+      } else {
+        lastTapItemId = item.id;
+        lastTapAt = now;
+        if (pendingSingleTapTimer) clearTimeout(pendingSingleTapTimer);
+        pendingSingleTapTimer = setTimeout(() => {
+          pendingSingleTapTimer = null;
+          lastTapItemId = null;
+          lastTapAt = 0;
+          openSheet(item, item.location, item.shelf);
+        }, 260);
       }
     });
     el.addEventListener('pointercancel', clear);
@@ -2984,12 +3091,16 @@
       return;
     }
     const iconBd = $('iconModalBackdrop');
+    const moveBd = $('moveSheetBackdrop');
     const sheetBd = $('sheetBackdrop');
     const recipeBd = $('recipeBackdrop');
     const mealBd = $('mealPlanBackdrop');
     if (iconBd && iconBd.classList.contains('open')) {
       modalHistoryDepth = Math.max(0, modalHistoryDepth - 1);
       closeIconModal(true);
+    } else if (moveBd && moveBd.classList.contains('open')) {
+      modalHistoryDepth = Math.max(0, modalHistoryDepth - 1);
+      closeMoveSheet(true);
     } else if (sheetBd && sheetBd.classList.contains('open')) {
       modalHistoryDepth = Math.max(0, modalHistoryDepth - 1);
       closeSheet(true);
@@ -3102,6 +3213,8 @@
   $('sheetClose').onclick = closeSheet;
   $('sheetBackdrop').onclick = e => { if (e.target === $('sheetBackdrop')) closeSheet(); };
   if ($('openIconModalBtn')) $('openIconModalBtn').onclick = openIconModal;
+  if ($('moveSheetClose')) $('moveSheetClose').onclick = closeMoveSheet;
+  if ($('moveSheetBackdrop')) $('moveSheetBackdrop').onclick = e => { if (e.target === $('moveSheetBackdrop')) closeMoveSheet(); };
   if ($('iconModalClose')) $('iconModalClose').onclick = closeIconModal;
   if ($('iconModalBackdrop')) $('iconModalBackdrop').onclick = e => { if (e.target === $('iconModalBackdrop')) closeIconModal(); };
   if ($('fName')) $('fName').addEventListener('input', updateIconTriggerPreview);
