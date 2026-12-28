@@ -1495,8 +1495,15 @@
               <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
             </button>
           </div>
-          <button type="button" id="listRecipeBtn" aria-label="냉털 메뉴 추천" title="냉털 메뉴 추천" style="width:44px;height:44px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;background:var(--card);border:1px solid rgba(15,23,42,0.08);box-shadow:0 2px 6px rgba(15,23,42,0.05);color:#EA580C;cursor:pointer;padding:0;">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18"/><path d="M5 11v6a4 4 0 0 0 4 4h6a4 4 0 0 0 4-4v-6"/><path d="M8 7c0-1.1.9-2 2-2h4a2 2 0 0 1 2 2v4H8V7z"/><path d="M2 11h2M20 11h2"/></svg>
+          <button type="button" id="listRecipeBtn" aria-label="냉털 메뉴 추천" title="냉털 메뉴 추천" style="width:44px;height:44px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;background:var(--card);border:1px solid rgba(15,23,42,0.08);box-shadow:0 2px 6px rgba(15,23,42,0.05);cursor:pointer;padding:0;">
+            <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+              <path d="M18.5 18.5L23.2 23.2" stroke="#475569" stroke-width="3.2" stroke-linecap="round"/>
+              <circle cx="12.5" cy="12.5" r="8.5" fill="#475569" stroke="#334155" stroke-width="1.2"/>
+              <circle cx="12.5" cy="12.5" r="6.8" fill="#64748B"/>
+              <path d="M8.6 12.2c0-2.1 1.9-3.9 4.1-3.6 1.5.2 2.4 1.1 3.3 1.7.9.6 1.4 1.8.8 3.2-.6 1.4-2.1 2.7-4 2.8-2.3.1-4.2-1.7-4.2-4.1z" fill="#FFFFFF"/>
+              <circle cx="12.4" cy="12.4" r="2.35" fill="#FBBF24"/>
+              <circle cx="11.6" cy="11.6" r="0.65" fill="#FEF3C7"/>
+            </svg>
           </button>
           <button type="button" class="mode-btn" data-mode="visual" aria-label="이미지 보기로 돌아가기" title="이미지 보기" style="width:44px;height:44px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;background:var(--card);border:1px solid rgba(15,23,42,0.08);box-shadow:0 2px 6px rgba(15,23,42,0.05);color:var(--text);">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
@@ -1596,19 +1603,18 @@
   </div>
 
   <!-- 냉털 메뉴 추천 시트 -->
-  <div class="sheet-backdrop" id="recipeBackdrop" role="dialog" aria-modal="true" aria-labelledby="recipeTitle">
-    <div class="sheet" style="max-height:86vh;display:flex;flex-direction:column;">
-      <div class="sheet-handle"></div>
+  <div class="backdrop" id="recipeBackdrop" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="recipeTitle" style="max-height:84vh;display:flex;flex-direction:column;">
       <div class="sheet-head">
         <div>
           <h2 id="recipeTitle" style="margin:0;font-size:18px;">냉털 메뉴 추천</h2>
           <p id="recipeSub" style="margin:2px 0 0;font-size:12px;color:var(--quiet);">냉장고·부엌선반 재료를 최대한 많이 쓰는 메뉴 순</p>
         </div>
-        <button type="button" class="sheet-close" id="recipeClose" aria-label="닫기">
+        <button type="button" class="icon-btn" id="recipeClose" aria-label="닫기">
           <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
         </button>
       </div>
-      <div id="recipeBody" style="overflow-y:auto;padding:4px 0 18px;display:flex;flex-direction:column;gap:10px;"></div>
+      <div id="recipeBody" style="overflow-y:auto;padding:6px 0 18px;display:flex;flex-direction:column;gap:10px;"></div>
     </div>
   </div>
 
@@ -1987,8 +1993,8 @@
       recipeBtn.type = 'button';
       recipeBtn.setAttribute('aria-label', '냉털 메뉴 추천');
       recipeBtn.title = '냉털 메뉴 추천';
-      recipeBtn.style.cssText = 'position:absolute;top:6px;right:46px;z-index:25;width:34px;height:34px;border-radius:10px;border:1px solid rgba(234,88,12,0.22);background:rgba(255,247,237,0.95);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(234,88,12,0.12);color:#EA580C;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;';
-      recipeBtn.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18"/><path d="M5 11v6a4 4 0 0 0 4 4h6a4 4 0 0 0 4-4v-6"/><path d="M8 7c0-1.1.9-2 2-2h4a2 2 0 0 1 2 2v4H8V7z"/><path d="M2 11h2M20 11h2"/></svg>';
+      recipeBtn.style.cssText = 'position:absolute;top:6px;right:46px;z-index:25;width:34px;height:34px;border-radius:10px;border:1px solid rgba(15,23,42,0.10);background:rgba(255,255,255,0.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(15,23,42,0.08);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;';
+      recipeBtn.innerHTML = '<svg width="21" height="21" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M18.5 18.5L23.2 23.2" stroke="#475569" stroke-width="3.2" stroke-linecap="round"/><circle cx="12.5" cy="12.5" r="8.5" fill="#475569" stroke="#334155" stroke-width="1.2"/><circle cx="12.5" cy="12.5" r="6.8" fill="#64748B"/><path d="M8.6 12.2c0-2.1 1.9-3.9 4.1-3.6 1.5.2 2.4 1.1 3.3 1.7.9.6 1.4 1.8.8 3.2-.6 1.4-2.1 2.7-4 2.8-2.3.1-4.2-1.7-4.2-4.1z" fill="#FFFFFF"/><circle cx="12.4" cy="12.4" r="2.35" fill="#FBBF24"/><circle cx="11.6" cy="11.6" r="0.65" fill="#FEF3C7"/></svg>';
       recipeBtn.onclick = (e) => {
         e.stopPropagation();
         openRecipeSheet();
@@ -3051,11 +3057,15 @@
       });
     }
 
-    $('recipeBackdrop').classList.add('open');
+    const rbd = $('recipeBackdrop');
+    rbd.classList.add('open');
+    rbd.setAttribute('aria-hidden', 'false');
   }
 
   function closeRecipeSheet() {
-    $('recipeBackdrop').classList.remove('open');
+    const rbd = $('recipeBackdrop');
+    rbd.classList.remove('open');
+    rbd.setAttribute('aria-hidden', 'true');
   }
 
   if ($('listRecipeBtn')) $('listRecipeBtn').onclick = openRecipeSheet;
