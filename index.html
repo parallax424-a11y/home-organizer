@@ -367,7 +367,7 @@
   .scene-card {
     background: var(--card);
     border-radius: var(--radius-card);
-    padding: 10px;
+    padding: 4px;
     overflow: hidden;
   }
 
@@ -423,13 +423,10 @@
     z-index: 4;
     display: flex;
     align-items: center;
-    justify-content: flex-start;
-    gap: 6px;
-    padding: 2px 6px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
+    justify-content: center;
+    gap: 3px;
+    padding: 0 2px;
+    overflow: visible;
     border-radius: 8px;
   }
 
@@ -439,11 +436,10 @@
     flex-wrap: wrap;
     align-content: flex-start;
     align-items: flex-start;
-    justify-content: flex-start;
-    gap: 8px 6px;
-    padding: 8px 8px 14px;
-    overflow-y: auto;
-    overflow-x: hidden;
+    justify-content: center;
+    gap: 6px 10px;
+    padding: 6px;
+    overflow: visible;
   }
 
   .shelf-slot.empty-tap {
@@ -649,29 +645,30 @@
 
   /* Item sticker sitting on the shelf! */
   .sticker {
-    flex-shrink: 0;
+    flex-shrink: 1;
+    min-width: 0;
     display: inline-flex;
     flex-direction: column;
     align-items: center;
-    gap: 2px;
-    padding: 2px;
+    gap: 0px;
+    padding: 0;
     background: transparent;
-    max-width: 96px;
+    max-width: 58px;
   }
 
   .sticker-pic-wrap {
     position: relative;
-    width: 34px;
-    height: 34px;
+    width: 30px;
+    height: 30px;
     display: flex;
     align-items: center;
     justify-content: center;
-    filter: drop-shadow(0 3px 5px rgb(16 24 40 / .16));
+    filter: drop-shadow(0 2px 3px rgb(16 24 40 / .16));
   }
 
   .sticker-pic-wrap.sm {
-    width: 28px;
-    height: 28px;
+    width: 24px;
+    height: 24px;
   }
 
   .sticker-pic-wrap img {
@@ -682,36 +679,42 @@
 
   .sticker-qty {
     position: absolute;
-    right: -5px;
-    top: -3px;
-    min-width: 16px;
-    height: 16px;
-    padding: 0 4px;
+    right: -4px;
+    top: -2px;
+    min-width: 13px;
+    height: 13px;
+    padding: 0 3px;
     border-radius: var(--radius-pill);
     background: #14171A;
     color: #FFFFFF;
-    font-size: 10px;
-    font-weight: 700;
+    font-size: 8.5px;
+    font-weight: 800;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    line-height: 1;
   }
 
   .sticker-label {
-    background: rgb(255 255 255 / .94);
+    background: rgb(255 255 255 / .95);
     color: #14171A;
-    border-radius: var(--radius-pill);
-    padding: 2px 6px;
-    font-size: 10.5px;
+    border-radius: 6px;
+    padding: 1px 4px;
+    margin-top: 1px;
+    font-size: 8.5px;
     font-weight: 700;
+    line-height: 1.15;
     display: inline-flex;
     align-items: center;
-    gap: 3px;
-    box-shadow: var(--chip-shadow);
+    gap: 2px;
+    box-shadow: 0 1px 3px rgb(16 24 40 / .12);
     white-space: nowrap;
-    max-width: 92px;
+    max-width: 56px;
     overflow: hidden;
   }
+
+  .sticker-label.soon { border-bottom: 1.5px solid #F59E0B; }
+  .sticker-label.expired { border-bottom: 1.5px solid #DC2626; }
 
   .sticker-label .sname {
     overflow: hidden;
@@ -1897,14 +1900,11 @@
     }
 
     const label = document.createElement('span');
-    label.className = 'sticker-label';
+    label.className = `sticker-label ${st.cls}`;
     const nm = document.createElement('span');
     nm.className = 'sname';
     nm.textContent = item.name;
-    const dd = document.createElement('span');
-    dd.className = `sticker-d ${st.cls}`;
-    dd.textContent = st.short;
-    label.append(nm, dd);
+    label.appendChild(nm);
 
     btn.append(picWrap, label);
     return btn;
@@ -1912,7 +1912,7 @@
 
   function populateShelfSlot(div, items, tab, locId, shelfId, small) {
     div.style.justifyContent = 'center';
-    div.style.overflowX = 'hidden';
+    div.style.overflow = 'visible';
     if (items.length === 0) {
       div.classList.add('empty-tap');
       div.onclick = () => openSheet(null, locId, shelfId);
@@ -2086,13 +2086,14 @@
 
       const div = document.createElement('div');
       div.className = 'shelf-slot wrap-grid';
-      div.style.cssText = 'left:18%;width:58%;top:25%;height:48%;';
-      populateShelfSlot(div, boxItems, 'living', 'supplies', 1, true);
+      div.style.cssText = 'left:17%;width:60%;top:24%;height:52%;';
+      populateShelfSlot(div, boxItems, 'living', 'supplies', 1, false);
       stage.appendChild(div);
     }
 
     card.appendChild(stage);
 
+    const tabItems = allItems.filter(i => LOC_MAP[i.location].tab === currentTab);
     const board = document.createElement('div');
     board.className = 'board-card';
     board.id = 'fullBoardCard';
@@ -2101,7 +2102,7 @@
     bHead.className = 'board-head';
     const bTitle = document.createElement('span');
     bTitle.className = 'board-title';
-    bTitle.textContent = `전체 보관함 · ${allItems.length}개`;
+    bTitle.textContent = `${TAB_META[currentTab].label} 보관함 · ${tabItems.length}개`;
     const bSub = document.createElement('button');
     bSub.type = 'button';
     bSub.className = 'board-sub';
@@ -2112,13 +2113,13 @@
 
     const grid = document.createElement('div');
     grid.className = 'board-grid';
-    if (allItems.length === 0) {
+    if (tabItems.length === 0) {
       const em = document.createElement('div');
       em.className = 'board-empty';
       em.textContent = '아직 담은 물건이 없어요. 위 그림의 + 버튼을 눌러 추가해 보세요!';
       grid.appendChild(em);
     } else {
-      allItems.forEach(item => {
+      tabItems.forEach(item => {
         const st = getStatus(item.expiry, currentTab);
         const tile = document.createElement('button');
         tile.type = 'button';
