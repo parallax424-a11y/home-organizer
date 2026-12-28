@@ -1548,7 +1548,13 @@
 
         <div class="field">
           <label for="fName">품목 이름</label>
-          <input class="input" id="fName" type="text" placeholder="예: 계란, 김치, 라면, 선크림, 물티슈" required maxlength="40">
+          <div style="display:flex;align-items:center;gap:6px;width:100%;">
+            <input class="input" id="fName" type="text" placeholder="예: 계란, 김치, 라면, 선크림" required maxlength="40" style="flex:1;min-width:0;height:38px;">
+            <button type="button" id="openIconModalBtn" aria-label="아이콘 선택" style="flex:0 0 auto;height:38px;padding:0 10px 0 7px;border-radius:10px;border:1.5px solid #CBD5E1;background:#FFFFFF;color:#334155;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;">
+              <img id="iconTriggerImg" src="icons/green-onion.png" alt="" style="width:22px;height:22px;object-fit:contain;flex-shrink:0;">
+              <span id="iconTriggerText">아이콘</span>
+            </button>
+          </div>
         </div>
 
         <div class="field">
@@ -1608,6 +1614,22 @@
           </div>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- 아이콘 선택 시트 -->
+  <div class="backdrop" id="iconModalBackdrop" aria-hidden="true" style="z-index:120;">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="iconModalTitle" style="max-height:76vh;display:flex;flex-direction:column;">
+      <div class="sheet-head" style="align-items:center;">
+        <div>
+          <h2 id="iconModalTitle" style="margin:0;font-size:18px;">아이콘 선택</h2>
+          <p style="margin:2px 0 0;font-size:12px;color:var(--quiet);">원하는 스티커를 누르면 바로 적용돼요</p>
+        </div>
+        <button type="button" class="icon-btn" id="iconModalClose" aria-label="닫기">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+        </button>
+      </div>
+      <div id="iconModalGrid" style="overflow-y:auto;padding:8px 0 18px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;"></div>
     </div>
   </div>
 
@@ -2711,9 +2733,84 @@
       btn.onclick = () => {
         formIcon = ic.id;
         renderIconPicker();
+        updateIconTriggerPreview();
       };
       row.appendChild(btn);
     }
+    updateIconTriggerPreview();
+  }
+
+  function updateIconTriggerPreview() {
+    const imgEl = $('iconTriggerImg');
+    const txtEl = $('iconTriggerText');
+    const btnEl = $('openIconModalBtn');
+    if (!imgEl || !txtEl || !btnEl) return;
+    const previewSrc = pickItemPic({
+      name: ($('fName') && $('fName').value) || '',
+      location: formLocation,
+      icon: formIcon,
+    });
+    imgEl.src = previewSrc;
+    if (formIcon) {
+      const found = [...FOOD_ICONS, ...CONTAINER_ICONS, ...loadCustomIcons()].find(x => x.id === formIcon);
+      txtEl.textContent = found ? found.label : '선택됨';
+      btnEl.style.borderColor = '#3B82F6';
+      btnEl.style.background = '#EFF6FF';
+      btnEl.style.color = '#1D4ED8';
+    } else {
+      txtEl.textContent = '자동';
+      btnEl.style.borderColor = '#CBD5E1';
+      btnEl.style.background = '#FFFFFF';
+      btnEl.style.color = '#334155';
+    }
+  }
+
+  function openIconModal() {
+    const grid = $('iconModalGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    const customs = loadCustomIcons().map(c => ({ ...c, custom: true }));
+    const autoPreview = pickItemPic({
+      name: ($('fName') && $('fName').value) || '',
+      location: formLocation,
+      icon: '',
+    });
+    const allIcons = [
+      { id: '', label: '자동', src: autoPreview },
+      ...customs,
+      ...FOOD_ICONS.filter(x => x.id),
+      ...CONTAINER_ICONS.filter(x => x.id),
+    ];
+    for (const ic of allIcons) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const active = (formIcon || '') === ic.id;
+      btn.style.cssText = `display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 4px;border-radius:12px;border:1.5px solid ${active ? '#3B82F6' : 'rgba(15,23,42,0.08)'};background:${active ? '#EFF6FF' : '#FFFFFF'};cursor:pointer;min-width:0;`;
+      const img = document.createElement('img');
+      img.src = ic.src;
+      img.alt = '';
+      img.style.cssText = 'width:38px;height:38px;object-fit:contain;pointer-events:none;';
+      const lbl = document.createElement('span');
+      lbl.textContent = ic.label;
+      lbl.style.cssText = `font-size:11px;font-weight:${active ? '700' : '600'};color:${active ? '#1D4ED8' : '#334155'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;`;
+      btn.append(img, lbl);
+      btn.onclick = () => {
+        formIcon = ic.id;
+        updateIconTriggerPreview();
+        closeIconModal();
+      };
+      grid.appendChild(btn);
+    }
+    const bd = $('iconModalBackdrop');
+    bd.classList.add('open');
+    bd.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeIconModal() {
+    const bd = $('iconModalBackdrop');
+    if (!bd) return;
+    bd.classList.remove('open');
+    bd.setAttribute('aria-hidden', 'true');
   }
 
   function shortShelfLabel(label) {
@@ -2809,6 +2906,7 @@
   }
 
   function closeSheet() {
+    closeIconModal();
     const bd = $('sheetBackdrop');
     bd.classList.remove('open');
     bd.setAttribute('aria-hidden', 'true');
@@ -2865,6 +2963,10 @@
   $('bottomFab').onclick = () => openSheet(null, defaultLocForTab(), 1);
   $('sheetClose').onclick = closeSheet;
   $('sheetBackdrop').onclick = e => { if (e.target === $('sheetBackdrop')) closeSheet(); };
+  if ($('openIconModalBtn')) $('openIconModalBtn').onclick = openIconModal;
+  if ($('iconModalClose')) $('iconModalClose').onclick = closeIconModal;
+  if ($('iconModalBackdrop')) $('iconModalBackdrop').onclick = e => { if (e.target === $('iconModalBackdrop')) closeIconModal(); };
+  if ($('fName')) $('fName').addEventListener('input', updateIconTriggerPreview);
 
   $('searchInput').addEventListener('input', e => {
     searchQuery = e.target.value;
