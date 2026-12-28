@@ -534,6 +534,9 @@
   }
 
   .board-tile {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -669,6 +672,9 @@
 
   /* Item sticker sitting on the shelf! */
   .sticker {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
     flex-shrink: 1;
     min-width: 0;
     display: inline-flex;
@@ -2022,14 +2028,74 @@
     return Number.isInteger(n) ? String(n) : String(Number(n.toFixed(1)));
   }
 
+  function bindTapAndLongPress(el, item, stopProp) {
+    let timer = null;
+    let startX = 0;
+    let startY = 0;
+    let moved = false;
+    let longPressed = false;
+    let activePointer = null;
+
+    const clear = () => {
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+      activePointer = null;
+    };
+
+    el.addEventListener('contextmenu', e => e.preventDefault());
+    el.addEventListener('pointerdown', e => {
+      if (e.button && e.button !== 0) return;
+      if (stopProp) e.stopPropagation();
+      activePointer = e.pointerId;
+      startX = e.clientX;
+      startY = e.clientY;
+      moved = false;
+      longPressed = false;
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        timer = null;
+        if (moved) return;
+        longPressed = true;
+        try { if (navigator.vibrate) navigator.vibrate(30); } catch (err) {}
+        openSheet(item, item.location, item.shelf);
+      }, 1000);
+    });
+    el.addEventListener('pointermove', e => {
+      if (activePointer === null || e.pointerId !== activePointer) return;
+      if (Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10) {
+        moved = true;
+        clear();
+      }
+    });
+    el.addEventListener('pointerup', e => {
+      if (activePointer === null || e.pointerId !== activePointer) return;
+      const wasLong = longPressed;
+      const wasMoved = moved;
+      if (stopProp) e.stopPropagation();
+      clear();
+      if (!wasLong && !wasMoved) {
+        const next = !item.alertUrgent;
+        saveItem({ ...item, alertUrgent: next });
+        try { if (navigator.vibrate) navigator.vibrate(15); } catch (err) {}
+        render();
+        showToast(next ? `🚨 ${item.name} 긴급 표시했어요` : `${item.name} 긴급 해제했어요`);
+      }
+    });
+    el.addEventListener('pointercancel', clear);
+    el.addEventListener('pointerleave', clear);
+    el.addEventListener('click', e => {
+      e.preventDefault();
+      if (stopProp) e.stopPropagation();
+    });
+  }
+
   function makeSticker(item, tab, small) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'sticker';
-    btn.onclick = e => {
-      e.stopPropagation();
-      openSheet(item, item.location, item.shelf);
-    };
+    bindTapAndLongPress(btn, item, true);
 
     const st = getStatus(item.expiry, tab, item.dateType);
     const picWrap = document.createElement('div');
@@ -2322,7 +2388,7 @@
         tile.style.borderColor = '#FCA5A5';
         tile.style.boxShadow = '0 0 0 1px rgba(239,68,68,0.18)';
       }
-      tile.onclick = () => openSheet(item, item.location, item.shelf);
+      bindTapAndLongPress(tile, item, false);
 
       const pic = document.createElement('div');
       pic.className = 'board-tile-pic';
