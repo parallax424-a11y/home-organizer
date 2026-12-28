@@ -739,8 +739,11 @@
     overflow: hidden;
   }
 
-  .sticker-label.soon { border-bottom: 1.5px solid #F59E0B; }
-  .sticker-label.expired { border-bottom: 1.5px solid #DC2626; }
+  .sticker-label.urgent {
+    background: #FEE2E2;
+    color: #B91C1C;
+    box-shadow: 0 0 0 1px #FCA5A5, 0 1px 2px rgb(239 68 68 / .18);
+  }
 
   .sticker-label .sname {
     overflow: hidden;
@@ -1730,6 +1733,14 @@
     { id: 'mushroom', label: '버섯', src: 'icons/mushroom.png' },
     { id: 'granola', label: '그레놀라', src: 'icons/granola.png' },
     { id: 'anchovy-broth', label: '멸치육수', src: 'icons/anchovy-broth.png' },
+    { id: 'lettuce', label: '쌈채소', src: 'icons/lettuce.png' },
+    { id: 'chicken-breast', label: '닭가슴살', src: 'icons/chicken-breast.png' },
+    { id: 'bread', label: '빵', src: 'icons/bread.png' },
+    { id: 'broth-coin', label: '코인육수', src: 'icons/broth-coin.png' },
+    { id: 'cup-ramen', label: '컵라면', src: 'icons/cup-ramen.png' },
+    { id: 'instant-rice', label: '햇반', src: 'icons/instant-rice.png' },
+    { id: 'seaweed', label: '김', src: 'icons/seaweed.png' },
+    { id: 'flour-bag', label: '밀가루/가루', src: 'icons/flour-bag.png' },
   ];
 
   const CONTAINER_ICONS = [
@@ -1788,10 +1799,14 @@
       if (customSrc) return customSrc;
     }
     const n = (item.name || '').toLowerCase();
+    const locObj = LOC_MAP[item.location];
+    const isFoodTab = !locObj || locObj.tab === 'fridge' || locObj.tab === 'pantry';
     // Specific broth/sauce/paste/soup rules BEFORE broad keywords (e.g., 사골갈비탕 -> pot-soup, 버섯크림소스 -> sauce-jar, 멸치디포리 -> anchovy-broth)
-    if (/멸치|디포리|다시팩|코인육수|육수|다시다/.test(n)) return 'icons/anchovy-broth.png';
+    if (/코인육수|육수코인|육수알|알육수/.test(n)) return 'icons/broth-coin.png';
+    if (/멸치|디포리|다시팩|육수|다시다/.test(n)) return 'icons/anchovy-broth.png';
     if (/10분쿡|국|찌개|탕|전골|미역국|된장국|수프|콩국/.test(n)) return 'icons/pot-soup.png';
     if (/김치|깍두기|겉절이|열무김치|배추김치/.test(n)) return 'icons/kimchi.png';
+    if (/조미김|김자반|구운김|도시락김|김밥김|김가루|생김|곱창김|^김$|김\s/.test(n)) return 'icons/seaweed.png';
     if (/와인|샴페인|맥주|소주|사케|막걸리|위스키|하이볼/.test(n)) return 'icons/wine-bottle.png';
     if (/소스|머스타드|홀그레인|디핑|드레싱|마요네즈|케첩|토마토|나폴리|로제/.test(n)) return 'icons/sauce-jar.png';
     if (/잼|청|꿀|시럽|마멀레이드/.test(n)) return 'icons/jam-jar.png';
@@ -1799,17 +1814,23 @@
     if (/치킨\s*무|치킨무|단무지|무말랭이|피클|장아찌/.test(n)) return 'icons/pickled-radish.png';
     if (/달걀|계란|에그|유정란|반숙란|구운계란|구운달걀|메추리알/.test(n)) return 'icons/egg.png';
     // User-requested custom food icons
+    if (/닭가슴살|닭가슴|치킨브레스트/.test(n)) return 'icons/chicken-breast.png';
     if (/고기|삼겹|소고기|돼지|닭|한우|불고기|스테이크|제육|갈비|베이컨|햄|소시지/.test(n)) return 'icons/meat.png';
     if (/참치|통조림|캔|스팸|리챔|골뱅이|옥수수캔/.test(n)) return 'icons/canned.png';
-    if (/라면|진라면|신라면|불닭|짜파게티|컵라면|봉지라면/.test(n)) return 'icons/ramen-pack.png';
+    if (/컵라면|사발면|큰사발|육개장사발면|컵누들/.test(n)) return 'icons/cup-ramen.png';
+    if (/라면|진라면|신라면|불닭|짜파게티|봉지라면/.test(n)) return 'icons/ramen-pack.png';
     if (/메밀|소바|모밀|막국수/.test(n)) return 'icons/soba.png';
     if (/국수|소면|칼국수|우동|파스타|당면|중면|면/.test(n)) return 'icons/noodles.png';
     if (/드립백|드립커피|드립/.test(n)) return 'icons/drip-coffee.png';
     if (/스틱커피|커피믹스|믹스커피|카누|맥심/.test(n)) return 'icons/stick-coffee.png';
     if (/두부|순두부|연두부/.test(n)) return 'icons/tofu.png';
+    if (/빵|식빵|베이글|크루아상|크로와상|바게트|모닝빵|토스트|샌드위치|도넛|머핀/.test(n)) return 'icons/bread.png';
+    if (isFoodTab && /밀가루|부침가루|튀김가루|빵가루|베이킹파우더|베이킹소다|파우더|전분|녹말|쌀가루|카레가루|가루/.test(n)) return 'icons/flour-bag.png';
     if (/그레놀라|그래놀라|시리얼|오트밀|콘프레이크|뮤즐리/.test(n)) return 'icons/granola.png';
+    if (/햇반|즉석밥|오뚜기밥|컵밥|렌지밥|비비고밥/.test(n)) return 'icons/instant-rice.png';
     if (/잡곡|백미|현미|흑미|귀리|쌀|곡물/.test(n)) return 'icons/grains.png';
-    if (/밥|햇반|즉석밥|잡곡밥|쌀밥|공기밥/.test(n)) return 'icons/rice-bowl.png';
+    if (/밥|잡곡밥|쌀밥|공기밥/.test(n)) return 'icons/rice-bowl.png';
+    if (/상추|로메인|로매인|쌈채소|쌈|깻잎|양상추|치커리|청경채|샐러드/.test(n)) return 'icons/lettuce.png';
     if (/아몬드|견과|호두|땅콩|캐슈넛|피스타치오|마카다미아/.test(n)) return 'icons/nuts.png';
     if (/컨디션|프로폴리스|콜라겐|비타민|영양제|유산균|오메가|홍삼/.test(n)) return 'icons/vitamin-bottle.png';
     if (/고구마|감자/.test(n)) return 'icons/sweet-potato.png';
@@ -2026,7 +2047,7 @@
     }
 
     const label = document.createElement('span');
-    label.className = `sticker-label ${st.cls}`;
+    label.className = item.alertUrgent === true ? 'sticker-label urgent' : 'sticker-label';
     const nm = document.createElement('span');
     nm.className = 'sname';
     nm.textContent = item.name;
@@ -2764,11 +2785,13 @@
       location: formLocation,
       icon: '',
     });
+    const locObj = LOC_MAP[formLocation];
+    const isFood = !locObj || locObj.tab === 'fridge' || locObj.tab === 'pantry';
+    const categoryIcons = isFood ? FOOD_ICONS.filter(x => x.id) : CONTAINER_ICONS.filter(x => x.id);
     const allIcons = [
       { id: '', label: '자동', src: autoPreview },
       ...customs,
-      ...FOOD_ICONS.filter(x => x.id),
-      ...CONTAINER_ICONS.filter(x => x.id),
+      ...categoryIcons,
     ];
     for (const ic of allIcons) {
       const btn = document.createElement('button');
