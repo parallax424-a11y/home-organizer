@@ -393,7 +393,7 @@
   }
 
   .scene-zoom.fridge { transform: scale(1.10); transform-origin: 54% 52%; }
-  .scene-zoom.pantry { transform: scale(1.18); transform-origin: 50% 51%; }
+  .scene-zoom.pantry { transform: scale(1.12); transform-origin: 50% 52%; }
   .scene-zoom.vanity { transform: scale(1.10); transform-origin: 56% 50%; }
   .scene-zoom.living { transform: scale(1.08); transform-origin: 48% 49%; }
 
@@ -440,10 +440,10 @@
     position: absolute;
     z-index: 4;
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: center;
-    gap: 3px;
-    padding: 0 2px;
+    gap: 4px;
+    padding: 0 2px 2px;
     overflow: visible;
     border-radius: 8px;
   }
@@ -1557,7 +1557,8 @@
           <span class="field-label" id="iconPickerLabel">아이콘 / 용기 모양</span>
           <div class="icon-picker-row" id="iconPickerRow"></div>
           <input type="file" id="iconPhotoInput" accept="image/*" class="hidden">
-          <button type="button" class="icon-make-trigger" id="iconMakeTrigger">📷 사진으로 아이콘 만들기</button>
+          <button type="button" class="icon-make-trigger" id="iconMakeTrigger">📷 사진 스티커 만들기 (원본 오리기)</button>
+          <p style="margin:4px 0 0;font-size:11px;color:#6E7781;line-height:1.35;">※ 오프라인 앱에서는 사진→일러스트 AI 변환이 안 돼요. 같은 파스텔 그림체로 바꾸고 싶으면 자비스 채팅에 사진 보내 주세요!</p>
           <div class="icon-maker-box hidden" id="iconMakerBox">
             <div class="icon-maker-top">
               <div class="icon-maker-preview">
@@ -1631,8 +1632,7 @@
     { id: 'fridge-cool', tab: 'fridge', label: '냉장실', units: ['개', '팩', '병', '봉', 'g', 'ml'], shelves: [{ id: 1, label: '위 칸' }, { id: 2, label: '가운데 칸' }, { id: 3, label: '아래 칸' }] },
     { id: 'fridge-freeze', tab: 'fridge', label: '냉동실', units: ['봉', '팩', '개', '통', 'g', '상자'], shelves: [{ id: 1, label: '위 서랍' }, { id: 2, label: '아래 서랍' }] },
     { id: 'pantry', tab: 'pantry', label: '상온 (전자레인지대)', units: ['봉', '개', '병', '캔', '팩', '상자'], shelves: [{ id: 1, label: '맨 위 선반' }, { id: 2, label: '전자레인지 칸' }, { id: 3, label: '중간 선반' }, { id: 4, label: '아래 선반' }] },
-    { id: 'cosmetics', tab: 'vanity', label: '화장품', units: ['개', '병', '통', '세트', 'ml'], shelves: [{ id: 1, label: '거울장 1칸' }, { id: 2, label: '거울장 2칸' }, { id: 3, label: '거울장 3칸' }, { id: 4, label: '거울장 4칸' }, { id: 5, label: '오픈 선반' }, { id: 6, label: '아래 서랍' }] },
-    { id: 'cleanser', tab: 'vanity', label: '클렌저', units: ['개', '병', '통', '리필', 'ml'], shelves: [{ id: 1, label: '거울장 1칸' }, { id: 2, label: '거울장 2칸' }, { id: 3, label: '거울장 3칸' }, { id: 4, label: '거울장 4칸' }, { id: 5, label: '오픈 선반' }, { id: 6, label: '아래 서랍' }] },
+    { id: 'vanity', tab: 'vanity', label: '화장대', units: ['개', '병', '통', '리필', '세트', 'ml'], shelves: [{ id: 1, label: '거울장 1칸' }, { id: 2, label: '거울장 2칸' }, { id: 3, label: '거울장 3칸' }, { id: 4, label: '거울장 4칸' }, { id: 5, label: '오픈 선반' }, { id: 6, label: '아래 서랍' }] },
     { id: 'supplies', tab: 'living', label: '리빙박스', units: ['개', '팩', '통', '매', '롤', '박스'], shelves: [{ id: 1, label: '리빙박스 안' }] },
   ];
 
@@ -1745,8 +1745,7 @@
     if (item.location === 'fridge-cool') return 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%A5%AC%3C/text%3E%3C/svg%3E';
     if (item.location === 'fridge-freeze') return 'icons/meat.png';
     if (item.location === 'pantry') return 'icons/ramen-pack.png';
-    if (item.location === 'cosmetics') return 'icons/cream-jar.png';
-    if (item.location === 'cleanser') return 'icons/tube.png';
+    if (item.location === 'vanity') return 'icons/cream-jar.png';
     return 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%93%A6%3C/text%3E%3C/svg%3E';
   }
 
@@ -1769,10 +1768,10 @@
     { id: 'smp-tuna', location: 'pantry', shelf: 4, name: '참치캔', qty: 3, unit: '캔', expiry: addDaysStr(360), memo: '', sample: true },
     { id: 'smp-coffee', location: 'pantry', shelf: 1, name: '드립커피', qty: 1, unit: '상자', expiry: addDaysStr(80), memo: '', sample: true },
 
-    { id: 'smp-cream', location: 'cosmetics', shelf: 2, name: '수분크림', qty: 1, unit: '통', expiry: addDaysStr(20), memo: '개봉 후 사용', sample: true },
-    { id: 'smp-sun', location: 'cosmetics', shelf: 3, name: '선크림', qty: 1, unit: '개', expiry: addDaysStr(180), memo: '', sample: true },
-    { id: 'smp-perfume', location: 'cosmetics', shelf: 5, name: '향수', qty: 1, unit: '병', expiry: '', memo: '오픈 선반', sample: true },
-    { id: 'smp-foam', location: 'cleanser', shelf: 6, name: '클렌징폼', qty: 2, unit: '개', expiry: addDaysStr(240), memo: '아래 서랍', sample: true },
+    { id: 'smp-cream', location: 'vanity', shelf: 2, name: '수분크림', qty: 1, unit: '통', expiry: addDaysStr(20), memo: '개봉 후 사용', sample: true },
+    { id: 'smp-sun', location: 'vanity', shelf: 3, name: '선크림', qty: 1, unit: '개', expiry: addDaysStr(180), memo: '', sample: true },
+    { id: 'smp-perfume', location: 'vanity', shelf: 5, name: '향수', qty: 1, unit: '병', expiry: '', memo: '오픈 선반', sample: true },
+    { id: 'smp-foam', location: 'vanity', shelf: 6, name: '클렌징폼', qty: 2, unit: '개', expiry: addDaysStr(240), memo: '아래 서랍', sample: true },
 
     { id: 'smp-wipes', location: 'supplies', shelf: 1, name: '물티슈', qty: 4, unit: '팩', expiry: addDaysStr(300), memo: '', sample: true },
     { id: 'smp-cotton', location: 'supplies', shelf: 1, name: '화장솜', qty: 2, unit: '박스', expiry: '', memo: '', sample: true },
@@ -1814,8 +1813,9 @@
       } else if (k.startsWith(ITEM_PREFIX)) {
         try {
           const obj = JSON.parse(localStorage.getItem(k));
-          if (obj && obj.id && LOC_MAP[obj.location]) {
-            storedMap.set(obj.id, obj);
+          if (obj && obj.id) {
+            if (obj.location === 'cosmetics' || obj.location === 'cleanser') obj.location = 'vanity';
+            if (LOC_MAP[obj.location]) storedMap.set(obj.id, obj);
           }
         } catch (_) {}
       }
@@ -2015,9 +2015,9 @@
       stage.appendChild(pFreeze);
 
       const coolSlots = [
-        { shelf: 1, style: 'left:25%;width:35.5%;top:13.8%;height:12%;' },
-        { shelf: 2, style: 'left:25%;width:35.5%;top:26.5%;height:11.5%;' },
-        { shelf: 3, style: 'left:25%;width:35.5%;top:38.5%;height:12%;' },
+        { shelf: 1, style: 'left:25%;width:35.5%;top:15.5%;height:11.0%;' },
+        { shelf: 2, style: 'left:25%;width:35.5%;top:27.5%;height:11.5%;' },
+        { shelf: 3, style: 'left:25%;width:35.5%;top:39.5%;height:11.5%;' },
       ];
       coolSlots.forEach(sl => {
         const div = document.createElement('div');
@@ -2029,8 +2029,8 @@
       });
 
       const freezeSlots = [
-        { shelf: 1, style: 'left:26%;width:34%;top:62.5%;height:11%;' },
-        { shelf: 2, style: 'left:26%;width:34%;top:74%;height:11%;' },
+        { shelf: 1, style: 'left:26%;width:34%;top:62.5%;height:10.5%;' },
+        { shelf: 2, style: 'left:26%;width:34%;top:74.5%;height:10.5%;' },
       ];
       freezeSlots.forEach(sl => {
         const div = document.createElement('div');
@@ -2048,15 +2048,15 @@
       const pantryItems = allItems.filter(i => i.location === 'pantry');
       const pill = document.createElement('span');
       pill.className = 'zone-pill warm';
-      pill.style.cssText = 'left:24%;top:3%;';
+      pill.style.cssText = 'left:22%;top:7.5%;';
       pill.textContent = `상온 전자레인지대 ${pantryItems.length}`;
       stage.appendChild(pill);
 
       const slots = [
-        { shelf: 1, label: '위 선반', style: 'left:23%;width:54%;top:8%;height:12%;' },
-        { shelf: 2, label: '전자레인지 칸', style: 'left:25%;width:50%;top:27%;height:17%;' },
-        { shelf: 3, label: '중간 선반', style: 'left:25%;width:50%;top:47%;height:14%;' },
-        { shelf: 4, label: '아래 선반', style: 'left:25%;width:50%;top:65%;height:15%;' },
+        { shelf: 1, label: '위 선반', style: 'left:23%;width:54%;top:10.5%;height:9.0%;' },
+        { shelf: 2, label: '전자레인지 칸', style: 'left:25%;width:50%;top:25.0%;height:22.0%;' },
+        { shelf: 3, label: '중간 선반', style: 'left:25%;width:50%;top:48.0%;height:17.5%;' },
+        { shelf: 4, label: '아래 선반', style: 'left:25%;width:50%;top:66.0%;height:16.5%;' },
       ];
       slots.forEach(sl => {
         const div = document.createElement('div');
@@ -2071,7 +2071,7 @@
       bg.alt = '다리 뺀 기다란 화이트 수납형 거울 화장대';
       stage.appendChild(bg);
 
-      const vItems = allItems.filter(i => i.location === 'cosmetics' || i.location === 'cleanser');
+      const vItems = allItems.filter(i => i.location === 'vanity');
       const pill = document.createElement('span');
       pill.className = 'zone-pill neutral';
       pill.style.cssText = 'left:36%;top:6%;';
@@ -2079,12 +2079,12 @@
       stage.appendChild(pill);
 
       const slots = [
-        { shelf: 1, loc: 'cosmetics', style: 'left:38%;width:22%;top:13.5%;height:10%;' },
-        { shelf: 2, loc: 'cosmetics', style: 'left:38%;width:22%;top:24.5%;height:10%;' },
-        { shelf: 3, loc: 'cosmetics', style: 'left:38%;width:22%;top:35.5%;height:10%;' },
-        { shelf: 4, loc: 'cosmetics', style: 'left:38%;width:22%;top:46.5%;height:10.5%;' },
-        { shelf: 5, loc: 'cosmetics', style: 'left:36%;width:26%;top:60%;height:11%;' },
-        { shelf: 6, loc: 'cleanser', style: 'left:36%;width:26%;top:74%;height:15%;' },
+        { shelf: 1, loc: 'vanity', style: 'left:38%;width:22%;top:14.0%;height:10.0%;' },
+        { shelf: 2, loc: 'vanity', style: 'left:38%;width:22%;top:25.0%;height:10.5%;' },
+        { shelf: 3, loc: 'vanity', style: 'left:38%;width:22%;top:36.5%;height:10.5%;' },
+        { shelf: 4, loc: 'vanity', style: 'left:38%;width:22%;top:47.5%;height:10.5%;' },
+        { shelf: 5, loc: 'vanity', style: 'left:36%;width:26%;top:61.0%;height:12.0%;' },
+        { shelf: 6, loc: 'vanity', style: 'left:36%;width:26%;top:75.0%;height:13.0%;' },
       ];
       slots.forEach(sl => {
         const div = document.createElement('div');
@@ -2420,7 +2420,7 @@
   }
 
   function renderIconPicker() {
-    const isBeauty = ['cosmetics', 'cleanser', 'supplies'].includes(formLocation);
+    const isBeauty = ['vanity', 'supplies'].includes(formLocation);
     const builtIn = isBeauty ? CONTAINER_ICONS : FOOD_ICONS;
     const customs = loadCustomIcons();
     const list = [builtIn[0], ...customs.map(c => ({ ...c, custom: true })), ...builtIn.slice(1)];
@@ -2498,7 +2498,7 @@
   function defaultLocForTab() {
     if (currentTab === 'fridge') return 'fridge-cool';
     if (currentTab === 'pantry') return 'pantry';
-    if (currentTab === 'vanity') return 'cosmetics';
+    if (currentTab === 'vanity') return 'vanity';
     return 'supplies';
   }
 
