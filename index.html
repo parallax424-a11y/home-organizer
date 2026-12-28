@@ -1414,28 +1414,13 @@
 
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
-<link rel="manifest" href="manifest.json?v=23">
-<meta name="theme-color" content="#1B74D4">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="살림장">
-<link rel="icon" type="image/png" href="icon-192.png?v=23">
-<link rel="apple-touch-icon" href="icon-192.png?v=23">
 </head>
 <body>
-<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
-  <symbol id="glyph-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
-  <symbol id="glyph-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></symbol>
-  <symbol id="glyph-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></symbol>
-  <symbol id="glyph-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
-  <symbol id="glyph-alarm-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M5 3L2 6M22 6l-3-3"/></symbol>
-</svg>
-
   <main class="wrap">
     <header class="top">
       <div class="title-block">
         <div class="title-row">
-          <img class="title-icon" id="topIcon" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%A7%8A%3C/text%3E%3C/svg%3E" alt="">
+          <img class="title-icon" id="topIcon" src="_platform/pictures/fridge.png" alt="">
           <h1 id="topTitle">냉장고</h1>
         </div>
         <p class="summary-line" id="summaryLine"></p>
@@ -1675,10 +1660,10 @@
   const HIDE_PREFIX = 'hidden:';
 
   const TAB_META = {
-    fridge: { title: '냉장고', icon: 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%A7%8A%3C/text%3E%3C/svg%3E', addLabel: '재료 담기', soonDays: 7, hint: '' },
-    pantry: { title: '부엌선반', icon: 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%8D%B2%3C/text%3E%3C/svg%3E', addLabel: '식재료 담기', soonDays: 14, hint: '' },
-    vanity: { title: '화장대', icon: 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%AB%99%3C/text%3E%3C/svg%3E', addLabel: '화장품 담기', soonDays: 30, hint: '' },
-    living: { title: '리빙박스', icon: 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%A7%BD%3C/text%3E%3C/svg%3E', addLabel: '소모품 담기', soonDays: 30, hint: '' },
+    fridge: { title: '냉장고', icon: '_platform/pictures/fridge.png', addLabel: '재료 담기', soonDays: 7, hint: '' },
+    pantry: { title: '부엌선반', icon: '_platform/pictures/cooking-pot.png', addLabel: '식재료 담기', soonDays: 14, hint: '' },
+    vanity: { title: '화장대', icon: '_platform/pictures/cream-jar.png', addLabel: '화장품 담기', soonDays: 30, hint: '' },
+    living: { title: '리빙박스', icon: '_platform/pictures/spray-sponge.png', addLabel: '소모품 담기', soonDays: 30, hint: '' },
   };
 
   const LOCATIONS = [
@@ -1703,7 +1688,24 @@
     { id: 'pot-soup', label: '국/냄비', src: 'icons/pot-soup.png' },
     { id: 'kimchi', label: '김치', src: 'icons/kimchi.png' },
     { id: 'tofu', label: '두부', src: 'icons/tofu.png' },
+    { id: 'egg', label: '계란', src: 'icons/egg.png' },
     { id: 'rice-bowl', label: '밥', src: 'icons/rice-bowl.png' },
+    { id: 'sauce-jar', label: '소스', src: 'icons/sauce-jar.png' },
+    { id: 'jam-jar', label: '잼', src: 'icons/jam-jar.png' },
+    { id: 'jang-tub', label: '장류', src: 'icons/jang-tub.png' },
+    { id: 'pickled-radish', label: '치킨무', src: 'icons/pickled-radish.png' },
+    { id: 'nuts', label: '견과', src: 'icons/nuts.png' },
+    { id: 'grains', label: '쌀/잡곡', src: 'icons/grains.png' },
+    { id: 'vitamin-bottle', label: '영양제', src: 'icons/vitamin-bottle.png' },
+    { id: 'sweet-potato', label: '고구마', src: 'icons/sweet-potato.png' },
+    { id: 'soda-can', label: '탄산', src: 'icons/soda-can.png' },
+    { id: 'milk-carton', label: '우유/두유', src: 'icons/milk-carton.png' },
+    { id: 'wine-bottle', label: '와인/주류', src: 'icons/wine-bottle.png' },
+    { id: 'garlic', label: '마늘', src: 'icons/garlic.png' },
+    { id: 'green-onion', label: '대파', src: 'icons/green-onion.png' },
+    { id: 'mushroom', label: '버섯', src: 'icons/mushroom.png' },
+    { id: 'granola', label: '그레놀라', src: 'icons/granola.png' },
+    { id: 'anchovy-broth', label: '멸치육수', src: 'icons/anchovy-broth.png' },
   ];
 
   const CONTAINER_ICONS = [
@@ -1762,6 +1764,16 @@
       if (customSrc) return customSrc;
     }
     const n = (item.name || '').toLowerCase();
+    // Specific broth/sauce/paste/soup rules BEFORE broad keywords (e.g., 사골갈비탕 -> pot-soup, 버섯크림소스 -> sauce-jar, 멸치디포리 -> anchovy-broth)
+    if (/멸치|디포리|다시팩|코인육수|육수|다시다/.test(n)) return 'icons/anchovy-broth.png';
+    if (/10분쿡|국|찌개|탕|전골|미역국|된장국|수프|콩국/.test(n)) return 'icons/pot-soup.png';
+    if (/김치|깍두기|겉절이|열무김치|배추김치/.test(n)) return 'icons/kimchi.png';
+    if (/와인|샴페인|맥주|소주|사케|막걸리|위스키|하이볼/.test(n)) return 'icons/wine-bottle.png';
+    if (/소스|머스타드|홀그레인|디핑|드레싱|마요네즈|케첩|토마토|나폴리|로제/.test(n)) return 'icons/sauce-jar.png';
+    if (/잼|청|꿀|시럽|마멀레이드/.test(n)) return 'icons/jam-jar.png';
+    if (/고추장|된장|본된장|쌈장|청국장|춘장/.test(n)) return 'icons/jang-tub.png';
+    if (/치킨\s*무|치킨무|단무지|무말랭이|피클|장아찌/.test(n)) return 'icons/pickled-radish.png';
+    if (/달걀|계란|에그|유정란|반숙란|구운계란|구운달걀|메추리알/.test(n)) return 'icons/egg.png';
     // User-requested custom food icons
     if (/고기|삼겹|소고기|돼지|닭|한우|불고기|스테이크|제육|갈비|베이컨|햄|소시지/.test(n)) return 'icons/meat.png';
     if (/참치|통조림|캔|스팸|리챔|골뱅이|옥수수캔/.test(n)) return 'icons/canned.png';
@@ -1770,37 +1782,44 @@
     if (/국수|소면|칼국수|우동|파스타|당면|중면|면/.test(n)) return 'icons/noodles.png';
     if (/드립백|드립커피|드립/.test(n)) return 'icons/drip-coffee.png';
     if (/스틱커피|커피믹스|믹스커피|카누|맥심/.test(n)) return 'icons/stick-coffee.png';
-    if (/국|찌개|탕|전골|미역국|된장국|수프/.test(n)) return 'icons/pot-soup.png';
-    if (/김치|깍두기|겉절이|열무김치|배추김치/.test(n)) return 'icons/kimchi.png';
     if (/두부|순두부|연두부/.test(n)) return 'icons/tofu.png';
-    if (/달걀|계란|유정란|반숙란|구운계란|구운달걀|메추리알/.test(n)) return 'icons/egg.png';
+    if (/그레놀라|그래놀라|시리얼|오트밀|콘프레이크|뮤즐리/.test(n)) return 'icons/granola.png';
+    if (/잡곡|백미|현미|흑미|귀리|쌀|곡물/.test(n)) return 'icons/grains.png';
     if (/밥|햇반|즉석밥|잡곡밥|쌀밥|공기밥/.test(n)) return 'icons/rice-bowl.png';
+    if (/아몬드|견과|호두|땅콩|캐슈넛|피스타치오|마카다미아/.test(n)) return 'icons/nuts.png';
+    if (/컨디션|프로폴리스|콜라겐|비타민|영양제|유산균|오메가|홍삼/.test(n)) return 'icons/vitamin-bottle.png';
+    if (/고구마|감자/.test(n)) return 'icons/sweet-potato.png';
+    if (/탄산|소다|콜라|사이다|에이드|진저에일|토닉/.test(n)) return 'icons/soda-can.png';
+    if (/우유|두유|에몽|단백|프로틴|요거트|밀크/.test(n)) return 'icons/milk-carton.png';
+    if (/마늘|다진마늘|양파|생강/.test(n)) return 'icons/garlic.png';
+    if (/대파|쪽파|부추|실파/.test(n)) return 'icons/green-onion.png';
+    if (/표고|버섯|새송이|팽이|느타리|양송이/.test(n)) return 'icons/mushroom.png';
     // User-requested vanity/livingbox container shapes
     if (/스틱|립밤|선스틱|멀티밤|립스틱/.test(n)) return 'icons/stick.png';
     if (/튜브|핸드크림|클렌징폼|폼클|선크림|치약|연고/.test(n)) return 'icons/tube.png';
     if (/로션|펌프|토너|오일|워터|샴푸|린스|바디워시|클렌/.test(n)) return 'icons/pump-bottle.png';
     if (/수분크림|영양크림|아이크림|크림|밤/.test(n)) return 'icons/cream-jar.png';
     // Fallback general items
-    if (/우유|두유|음료|주스|요거트|물|생수/.test(n)) return 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%A5%9B%3C/text%3E%3C/svg%3E';
-    if (/샐러드|채소|야채|파|상추|브로콜리/.test(n)) return 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%A5%AC%3C/text%3E%3C/svg%3E';
-    if (/블루베리|딸기|사과|과일|귤|포도/.test(n)) return 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%AB%90%3C/text%3E%3C/svg%3E';
-    if (/빵|식빵|베이글|과자|쿠키/.test(n)) return 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%A5%90%3C/text%3E%3C/svg%3E';
+    if (/음료|주스|물|생수/.test(n)) return '_platform/pictures/water-bottle.png';
+    if (/샐러드|채소|야채|파|상추|브로콜리/.test(n)) return '_platform/pictures/vegetables.png';
+    if (/블루베리|딸기|사과|과일|귤|포도/.test(n)) return '_platform/pictures/fruit-basket.png';
+    if (/빵|식빵|베이글|과자|쿠키/.test(n)) return '_platform/pictures/coffee-croissant.png';
     if (/커피|차|티|원두/.test(n)) return 'icons/drip-coffee.png';
-    if (/초콜릿|디저트|아이스크림/.test(n)) return 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%8D%AB%3C/text%3E%3C/svg%3E';
+    if (/초콜릿|디저트|아이스크림/.test(n)) return '_platform/pictures/chocolate-box.png';
     if (/틴트|글로스/.test(n)) return 'icons/stick.png';
-    if (/쿠션|팩트|파우더|블러셔|섀도/.test(n)) return 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%AA%9E%3C/text%3E%3C/svg%3E';
-    if (/향수|미스트/.test(n)) return 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%AB%A7%3C/text%3E%3C/svg%3E';
-    if (/물티슈|화장솜|휴지|티슈|키친타올|수건|타올/.test(n)) return 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%A7%BB%3C/text%3E%3C/svg%3E';
-    if (/세제|청소|스프레이|수세미|락스|소모/.test(n)) return 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%A7%BD%3C/text%3E%3C/svg%3E';
-    if (/칫솔/.test(n)) return 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%AA%A5%3C/text%3E%3C/svg%3E';
-    if (/마스크|팩/.test(n)) return 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%8E%AD%3C/text%3E%3C/svg%3E';
+    if (/쿠션|팩트|파우더|블러셔|섀도/.test(n)) return '_platform/pictures/makeup-compact.png';
+    if (/향수|미스트/.test(n)) return '_platform/pictures/perfume.png';
+    if (/물티슈|화장솜|휴지|티슈|키친타올|수건|타올/.test(n)) return '_platform/pictures/towels.png';
+    if (/세제|청소|스프레이|수세미|락스|소모/.test(n)) return '_platform/pictures/spray-sponge.png';
+    if (/칫솔/.test(n)) return '_platform/pictures/toothbrush.png';
+    if (/마스크|시트팩|팩/.test(n)) return '_platform/pictures/face-mask.png';
 
     // Default by location
-    if (item.location === 'fridge-cool') return 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%A5%AC%3C/text%3E%3C/svg%3E';
+    if (item.location === 'fridge-cool') return '_platform/pictures/vegetables.png';
     if (item.location === 'fridge-freeze') return 'icons/meat.png';
     if (item.location === 'pantry') return 'icons/ramen-pack.png';
     if (item.location === 'vanity') return 'icons/cream-jar.png';
-    return 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%93%A6%3C/text%3E%3C/svg%3E';
+    return '_platform/pictures/household-supplies.png';
   }
 
   function addDaysStr(days) {
@@ -2119,7 +2138,7 @@
     bg.className = 'scene-bg';
 
     if (currentTab === 'fridge') {
-      bg.src = 'fridge.png?v=20';
+      bg.src = 'fridge.png';
       bg.alt = '위쪽 냉장실이 더 큰 냉장고 내부';
       stage.appendChild(bg);
 
@@ -2157,7 +2176,7 @@
         stage.appendChild(div);
       });
     } else if (currentTab === 'pantry') {
-      bg.src = 'pantry.png?v=20';
+      bg.src = 'pantry.png';
       bg.alt = '전자레인지대 모양 부엌선반';
       stage.appendChild(bg);
 
@@ -2178,7 +2197,7 @@
         stage.appendChild(div);
       });
     } else if (currentTab === 'vanity') {
-      bg.src = 'vanity.png?v=20';
+      bg.src = 'vanity.png';
       bg.alt = '다리 뺀 기다란 화이트 수납형 거울 화장대';
       stage.appendChild(bg);
 
@@ -3505,13 +3524,6 @@
 
   render();
 })();
-</script>
-<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  });
-}
 </script>
 </body>
 </html>
