@@ -392,9 +392,9 @@
     height: 100%;
   }
 
-  .scene-zoom.fridge { transform: scale(1.10); transform-origin: 54% 52%; }
-  .scene-zoom.pantry { transform: scale(1.12); transform-origin: 50% 52%; }
-  .scene-zoom.vanity { transform: scale(1.10); transform-origin: 56% 50%; }
+  .scene-zoom.fridge { transform: scale(1.04); transform-origin: 50% 52%; }
+  .scene-zoom.pantry { transform: scale(1.03); transform-origin: 50% 50%; }
+  .scene-zoom.vanity { transform: scale(1.04); transform-origin: 50% 50%; }
   .scene-zoom.living { transform: scale(1.08); transform-origin: 48% 49%; }
 
   /* Compact stickers for 5-tier fridge + split freezer */
@@ -1436,7 +1436,7 @@
       <div class="title-block">
         <div class="title-row">
           <img class="title-icon" id="topIcon" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%A7%8A%3C/text%3E%3C/svg%3E" alt="">
-          <h1 id="topTitle">우리 집 냉장고</h1>
+          <h1 id="topTitle">냉장고</h1>
         </div>
         <p class="summary-line" id="summaryLine"></p>
       </div>
@@ -1602,9 +1602,9 @@
   const HIDE_PREFIX = 'hidden:';
 
   const TAB_META = {
-    fridge: { title: '우리 집 냉장고', icon: 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%A7%8A%3C/text%3E%3C/svg%3E', addLabel: '재료 담기', soonDays: 7, hint: '냉장실·냉동실 칸을 눌러 보세요' },
+    fridge: { title: '냉장고', icon: 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%A7%8A%3C/text%3E%3C/svg%3E', addLabel: '재료 담기', soonDays: 7, hint: '' },
     pantry: { title: '부엌선반', icon: 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%8D%B2%3C/text%3E%3C/svg%3E', addLabel: '식재료 담기', soonDays: 14, hint: '' },
-    vanity: { title: '우리 집 화장대', icon: 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%AB%99%3C/text%3E%3C/svg%3E', addLabel: '화장품 담기', soonDays: 30, hint: '' },
+    vanity: { title: '화장대', icon: 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%AB%99%3C/text%3E%3C/svg%3E', addLabel: '화장품 담기', soonDays: 30, hint: '' },
     living: { title: '리빙박스', icon: 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2254%25%22%20dominant-baseline%3D%22middle%22%20text-anchor%3D%22middle%22%20font-size%3D%2244%22%3E%F0%9F%A7%BD%3C/text%3E%3C/svg%3E', addLabel: '소모품 담기', soonDays: 30, hint: '' },
   };
 
@@ -1926,7 +1926,8 @@
       div.appendChild(plus);
     } else {
       div.classList.add('has-items');
-      const maxVisible = (tab === 'living') ? 6 : 2;
+      const isSplitFreeze = (locId === 'fridge-freeze' && (shelfId === 1 || shelfId === 2));
+      const maxVisible = (tab === 'living' || tab === 'pantry') ? 6 : (tab === 'vanity' ? 5 : (isSplitFreeze ? 2 : 4));
       const shown = items.slice(0, maxVisible);
       const hiddenCount = items.length - shown.length;
       shown.forEach(item => div.appendChild(makeSticker(item, tab, small)));
@@ -1942,15 +1943,14 @@
           if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' });
         };
         div.appendChild(more);
-      } else {
-        const plus = document.createElement('button');
-        plus.type = 'button';
-        plus.className = 'slot-plus-hint compact';
-        plus.setAttribute('aria-label', '이 칸에 품목 더 추가');
-        plus.textContent = '+';
-        plus.onclick = e => { e.stopPropagation(); openSheet(null, locId, shelfId); };
-        div.appendChild(plus);
       }
+      const plus = document.createElement('button');
+      plus.type = 'button';
+      plus.className = 'slot-plus-hint compact';
+      plus.setAttribute('aria-label', '이 칸에 품목 더 추가');
+      plus.textContent = '+';
+      plus.onclick = e => { e.stopPropagation(); openSheet(null, locId, shelfId); };
+      div.appendChild(plus);
     }
   }
 
@@ -1996,7 +1996,7 @@
     bg.className = 'scene-bg';
 
     if (currentTab === 'fridge') {
-      bg.src = 'fridge.png?v=17';
+      bg.src = 'fridge.png?v=20';
       bg.alt = '위쪽 냉장실이 더 큰 냉장고 내부';
       stage.appendChild(bg);
 
@@ -2004,11 +2004,11 @@
       const freezeItems = allItems.filter(i => i.location === 'fridge-freeze');
 
       const coolSlots = [
-        { shelf: 1, style: 'left:27%;width:32.5%;top:18.6%;height:6.2%;' },
-        { shelf: 2, style: 'left:27%;width:32.5%;top:25.0%;height:6.2%;' },
-        { shelf: 3, style: 'left:27%;width:32.5%;top:31.2%;height:6.4%;' },
-        { shelf: 4, style: 'left:27%;width:32.5%;top:38.4%;height:6.6%;' },
-        { shelf: 5, style: 'left:27%;width:32.5%;top:47.0%;height:7.6%;' },
+        { shelf: 1, style: 'left:17.5%;width:50.0%;top:18.6%;height:6.2%;' },
+        { shelf: 2, style: 'left:17.5%;width:50.0%;top:25.0%;height:6.2%;' },
+        { shelf: 3, style: 'left:17.5%;width:50.0%;top:31.2%;height:6.4%;' },
+        { shelf: 4, style: 'left:17.5%;width:50.0%;top:38.4%;height:6.8%;' },
+        { shelf: 5, style: 'left:17.5%;width:50.0%;top:47.0%;height:7.6%;' },
       ];
       coolSlots.forEach(sl => {
         const div = document.createElement('div');
@@ -2020,10 +2020,10 @@
       });
 
       const freezeSlots = [
-        { shelf: 1, style: 'left:27%;width:15.8%;top:62.2%;height:6.8%;' },
-        { shelf: 2, style: 'left:43.6%;width:15.8%;top:62.2%;height:6.8%;' },
-        { shelf: 3, style: 'left:27%;width:32.5%;top:70.2%;height:6.8%;' },
-        { shelf: 4, style: 'left:27%;width:32.5%;top:78.0%;height:7.0%;' },
+        { shelf: 1, style: 'left:18.0%;width:24.0%;top:62.2%;height:6.8%;' },
+        { shelf: 2, style: 'left:43.2%;width:24.0%;top:62.2%;height:6.8%;' },
+        { shelf: 3, style: 'left:18.0%;width:49.0%;top:70.2%;height:6.8%;' },
+        { shelf: 4, style: 'left:18.0%;width:49.0%;top:78.0%;height:7.0%;' },
       ];
       freezeSlots.forEach(sl => {
         const div = document.createElement('div');
@@ -2034,17 +2034,17 @@
         stage.appendChild(div);
       });
     } else if (currentTab === 'pantry') {
-      bg.src = 'pantry.png';
+      bg.src = 'pantry.png?v=20';
       bg.alt = '전자레인지대 모양 부엌선반';
       stage.appendChild(bg);
 
       const pantryItems = allItems.filter(i => i.location === 'pantry');
 
       const slots = [
-        { shelf: 1, label: '위 선반', style: 'left:23%;width:54%;top:10.5%;height:9.0%;' },
-        { shelf: 2, label: '전자레인지 칸', style: 'left:25%;width:50%;top:25.0%;height:22.0%;' },
-        { shelf: 3, label: '중간 선반', style: 'left:25%;width:50%;top:48.0%;height:17.5%;' },
-        { shelf: 4, label: '아래 선반', style: 'left:25%;width:50%;top:66.0%;height:16.5%;' },
+        { shelf: 1, label: '위 선반', style: 'left:9.0%;width:82.0%;top:8.5%;height:9.2%;' },
+        { shelf: 2, label: '전자레인지 칸', style: 'left:9.0%;width:82.0%;top:25.0%;height:20.5%;' },
+        { shelf: 3, label: '중간 선반', style: 'left:9.0%;width:82.0%;top:48.0%;height:15.0%;' },
+        { shelf: 4, label: '아래 선반', style: 'left:9.0%;width:82.0%;top:65.5%;height:14.5%;' },
       ];
       slots.forEach(sl => {
         const div = document.createElement('div');
@@ -2055,19 +2055,19 @@
         stage.appendChild(div);
       });
     } else if (currentTab === 'vanity') {
-      bg.src = 'vanity.png';
+      bg.src = 'vanity.png?v=20';
       bg.alt = '다리 뺀 기다란 화이트 수납형 거울 화장대';
       stage.appendChild(bg);
 
       const vItems = allItems.filter(i => i.location === 'vanity');
 
       const slots = [
-        { shelf: 1, loc: 'vanity', style: 'left:38%;width:22%;top:14.0%;height:10.0%;' },
-        { shelf: 2, loc: 'vanity', style: 'left:38%;width:22%;top:25.0%;height:10.5%;' },
-        { shelf: 3, loc: 'vanity', style: 'left:38%;width:22%;top:36.5%;height:10.5%;' },
-        { shelf: 4, loc: 'vanity', style: 'left:38%;width:22%;top:47.5%;height:10.5%;' },
-        { shelf: 5, loc: 'vanity', style: 'left:36%;width:26%;top:61.0%;height:12.0%;' },
-        { shelf: 6, loc: 'vanity', style: 'left:36%;width:26%;top:75.0%;height:13.0%;' },
+        { shelf: 1, loc: 'vanity', style: 'left:17.5%;width:52.0%;top:13.8%;height:10.6%;' },
+        { shelf: 2, loc: 'vanity', style: 'left:17.5%;width:52.0%;top:25.4%;height:11.0%;' },
+        { shelf: 3, loc: 'vanity', style: 'left:17.5%;width:52.0%;top:37.2%;height:11.0%;' },
+        { shelf: 4, loc: 'vanity', style: 'left:17.5%;width:52.0%;top:49.0%;height:11.2%;' },
+        { shelf: 5, loc: 'vanity', style: 'left:15.5%;width:56.0%;top:61.6%;height:9.8%;' },
+        { shelf: 6, loc: 'vanity', style: 'left:15.5%;width:56.0%;top:76.5%;height:13.0%;' },
       ];
       slots.forEach(sl => {
         const div = document.createElement('div');
