@@ -1586,6 +1586,9 @@
               <button type="button" class="seg-btn" data-datetype="mfg" aria-pressed="false" style="min-height:38px;height:38px;padding:0 9px;font-size:12px;white-space:nowrap;">제조일자</button>
             </div>
             <input class="input" id="fExpiry" type="date" style="flex:1;min-width:0;height:38px;padding:0 8px;font-size:13px;">
+            <button type="button" id="alertUrgentBtn" aria-pressed="false" title="유통기한 임박에 표시" aria-label="유통기한 임박에 표시" style="flex:0 0 38px;width:38px;height:38px;border-radius:10px;border:1.5px solid #CBD5E1;background:#FFFFFF;color:#CBD5E1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:all .15s;">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+            </button>
           </div>
           <div class="preset-row" style="flex-wrap:nowrap;gap:4px;">
             <button type="button" class="preset-btn" id="todayDateBtn" style="flex:1;min-width:0;min-height:32px;height:32px;padding:0 4px;font-size:11.5px;white-space:nowrap;">오늘</button>
@@ -2321,7 +2324,63 @@
       const list = document.createElement('div');
       list.className = 'item-list';
 
-      if (listItems.length === 0) {
+      if (sec.shelves.length > 1) {
+        const anyMatched = listItems.length > 0;
+        if (q && !anyMatched) {
+          const emp = document.createElement('div');
+          emp.className = 'empty-section';
+          emp.textContent = '해당하는 품목이 없어요.';
+          list.appendChild(emp);
+        } else {
+          let renderedAny = false;
+          for (const sh of sec.shelves) {
+            const shItems = listItems.filter(i => {
+              const sid = Number(i.shelf) || sec.shelves[0].id;
+              if (sec.shelves.some(s => s.id === sid)) return sid === sh.id;
+              return sh.id === sec.shelves[0].id;
+            });
+            if (q && shItems.length === 0) continue;
+            renderedAny = true;
+
+            const shHead = document.createElement('div');
+            shHead.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:7px 14px;background:#F8FAFC;border-top:1px solid #EEF2F6;border-bottom:1px solid #EEF2F6;';
+            const shTitle = document.createElement('span');
+            shTitle.style.cssText = 'font-size:12px;font-weight:700;color:#475569;display:inline-flex;align-items:center;gap:6px;';
+            shTitle.textContent = sh.label;
+            const shCnt = document.createElement('span');
+            shCnt.style.cssText = 'font-size:11px;font-weight:600;color:#94A3B8;';
+            shCnt.textContent = `${shItems.length}`;
+            shTitle.appendChild(shCnt);
+
+            const shAdd = document.createElement('button');
+            shAdd.type = 'button';
+            shAdd.style.cssText = 'border:none;background:transparent;color:#64748B;font-size:16px;font-weight:600;line-height:1;padding:2px 6px;cursor:pointer;border-radius:8px;';
+            shAdd.setAttribute('aria-label', `${sh.label}에 품목 추가`);
+            shAdd.textContent = '+';
+            shAdd.onclick = () => openSheet(null, sec.id, sh.id);
+
+            shHead.append(shTitle, shAdd);
+            list.appendChild(shHead);
+
+            if (shItems.length === 0) {
+              const empSh = document.createElement('div');
+              empSh.style.cssText = 'padding:10px 14px;font-size:12px;color:#94A3B8;';
+              empSh.textContent = '비어 있음';
+              list.appendChild(empSh);
+            } else {
+              for (const item of shItems) {
+                list.appendChild(buildItemRow(item, sec));
+              }
+            }
+          }
+          if (!renderedAny) {
+            const emp = document.createElement('div');
+            emp.className = 'empty-section';
+            emp.textContent = '해당하는 품목이 없어요.';
+            list.appendChild(emp);
+          }
+        }
+      } else if (listItems.length === 0) {
         const emp = document.createElement('div');
         emp.className = 'empty-section';
         emp.textContent = '해당하는 품목이 없어요.';
@@ -2356,14 +2415,6 @@
     nm.className = 'item-name';
     nm.textContent = item.name;
     nameLine.appendChild(nm);
-
-    const shelfObj = sec.shelves.find(s => s.id === (Number(item.shelf) || 1));
-    if (shelfObj && sec.shelves.length > 1) {
-      const stag = document.createElement('span');
-      stag.className = 'mini-tag';
-      stag.textContent = shelfObj.label;
-      nameLine.appendChild(stag);
-    }
 
     const meta = document.createElement('div');
     meta.className = 'item-meta';
@@ -2430,12 +2481,14 @@
     const meta = TAB_META[currentTab];
     const activeItems = byTab[currentTab];
     const urgentItems = activeItems
-      .filter(i => {
-        if (i.dateType === 'mfg') return false;
-        const d = daysLeft(i.expiry);
-        return d !== null && d <= meta.soonDays;
-      })
-      .sort((a, b) => daysLeft(a.expiry) - daysLeft(b.expiry));
+      .filter(i => i.alertUrgent === true)
+      .sort((a, b) => {
+        const da = daysLeft(a.expiry); const db = daysLeft(b.expiry);
+        if (da === null && db === null) return 0;
+        if (da === null) return 1;
+        if (db === null) return -1;
+        return da - db;
+      });
 
     $('topIcon').src = meta.icon;
     $('topTitle').textContent = meta.title;
@@ -2635,6 +2688,8 @@
     formIcon = item ? (item.icon || '') : '';
     formDateType = (item && item.dateType === 'mfg') ? 'mfg' : 'expiry';
     renderDateTypeSeg();
+    formAlertUrgent = !!(item && item.alertUrgent);
+    renderAlertUrgentBtn();
 
     $('sheetTitle').textContent = item ? '품목 수정' : '품목 담기';
     $('fName').value = item ? item.name : '';
@@ -2751,10 +2806,31 @@
   };
 
   let formDateType = 'expiry';
+  let formAlertUrgent = false;
   function renderDateTypeSeg() {
     document.querySelectorAll('#dateTypeSeg .seg-btn').forEach(btn => {
       btn.setAttribute('aria-pressed', btn.dataset.datetype === formDateType ? 'true' : 'false');
     });
+  }
+  function renderAlertUrgentBtn() {
+    const b = $('alertUrgentBtn');
+    if (!b) return;
+    b.setAttribute('aria-pressed', formAlertUrgent ? 'true' : 'false');
+    if (formAlertUrgent) {
+      b.style.borderColor = '#EA580C';
+      b.style.background = '#FFF7ED';
+      b.style.color = '#EA580C';
+    } else {
+      b.style.borderColor = '#CBD5E1';
+      b.style.background = '#FFFFFF';
+      b.style.color = '#CBD5E1';
+    }
+  }
+  if ($('alertUrgentBtn')) {
+    $('alertUrgentBtn').onclick = () => {
+      formAlertUrgent = !formAlertUrgent;
+      renderAlertUrgentBtn();
+    };
   }
   if ($('todayDateBtn')) {
     $('todayDateBtn').onclick = () => {
@@ -2971,6 +3047,7 @@
       unit: formUnit,
       expiry: $('fExpiry').value || '',
       dateType: formDateType,
+      alertUrgent: formAlertUrgent,
       memo: $('fMemo').value.trim(),
     });
     const targetTab = LOC_MAP[formLocation].tab;
