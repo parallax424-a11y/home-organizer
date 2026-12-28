@@ -1588,7 +1588,10 @@
         </div>
 
         <div class="field">
-          <label for="fExpiry">유통기한 (소비기한)</label>
+          <div class="seg-row" id="dateTypeSeg" style="margin-bottom:2px;">
+            <button type="button" class="seg-btn" data-datetype="expiry" aria-pressed="true">유통기한</button>
+            <button type="button" class="seg-btn" data-datetype="mfg" aria-pressed="false">제조일자</button>
+          </div>
           <input class="input" id="fExpiry" type="date">
           <div class="preset-row">
             <button type="button" class="preset-btn" data-days="3">+3일</button>
@@ -1889,6 +1892,7 @@
       qty: Number(item.qty) || 0,
       unit: item.unit || '개',
       expiry: item.expiry || '',
+      dateType: item.dateType === 'mfg' ? 'mfg' : 'expiry',
       memo: item.memo || '',
       sample: false,
       updatedAt: Date.now()
@@ -1917,7 +1921,11 @@
     return Math.round((target - today) / 86400000);
   }
 
-  function getStatus(dateStr, tab) {
+  function getStatus(dateStr, tab, dateType) {
+    if (dateType === 'mfg') {
+      if (!dateStr) return { cls: 'none', short: '-', text: '제조일 없음', diff: Infinity };
+      return { cls: 'none', short: '제조', text: `제조 ${dateStr}`, diff: Infinity };
+    }
     const d = daysLeft(dateStr);
     if (d === null) return { cls: 'none', short: '-', text: '기한 없음', diff: Infinity };
     if (d < 0) return { cls: 'expired', short: `D+${Math.abs(d)}`, text: `${Math.abs(d)}일 지남`, diff: d };
@@ -1949,7 +1957,7 @@
       openSheet(item, item.location, item.shelf);
     };
 
-    const st = getStatus(item.expiry, tab);
+    const st = getStatus(item.expiry, tab, item.dateType);
     const picWrap = document.createElement('div');
     picWrap.className = 'sticker-pic-wrap' + (small ? ' sm' : '');
     const img = document.createElement('img');
@@ -2225,7 +2233,7 @@
       grid.appendChild(em);
     } else {
       tabItems.forEach(item => {
-        const st = getStatus(item.expiry, currentTab);
+        const st = getStatus(item.expiry, currentTab, item.dateType);
         const tile = document.createElement('button');
         tile.type = 'button';
         tile.className = 'board-tile';
@@ -2364,7 +2372,7 @@
 
     const meta = document.createElement('div');
     meta.className = 'item-meta';
-    const st = getStatus(item.expiry, sec.tab);
+    const st = getStatus(item.expiry, sec.tab, item.dateType);
     const pill = document.createElement('span');
     pill.className = `dday-pill ${st.cls}`;
     pill.textContent = st.text;
@@ -2428,6 +2436,7 @@
     const activeItems = byTab[currentTab];
     const urgentItems = activeItems
       .filter(i => {
+        if (i.dateType === 'mfg') return false;
         const d = daysLeft(i.expiry);
         return d !== null && d <= meta.soonDays;
       })
@@ -2474,7 +2483,7 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'alert-chip';
-        const st = getStatus(item.expiry, currentTab);
+        const st = getStatus(item.expiry, currentTab, item.dateType);
         btn.innerHTML = `<img src="${pickItemPic(item)}" alt=""><span>${item.name}</span><span class="dday-pill ${st.cls}">${st.short}</span>`;
         btn.onclick = () => openSheet(item, item.location, item.shelf);
         chips.appendChild(btn);
@@ -2608,6 +2617,8 @@
     if (!shs.some(s => s.id === formShelf)) formShelf = shs[0].id;
     formUnit = item ? item.unit : LOC_MAP[formLocation].units[0];
     formIcon = item ? (item.icon || '') : '';
+    formDateType = (item && item.dateType === 'mfg') ? 'mfg' : 'expiry';
+    renderDateTypeSeg();
 
     $('sheetTitle').textContent = item ? '품목 수정' : '품목 담기';
     $('fName').value = item ? item.name : '';
@@ -2723,12 +2734,41 @@
     $('fQty').value = formatQty((Number($('fQty').value) || 0) + step);
   };
 
+  let formDateType = 'expiry';
+  function renderDateTypeSeg() {
+    document.querySelectorAll('#dateTypeSeg .seg-btn').forEach(btn => {
+      btn.setAttribute('aria-pressed', btn.dataset.datetype === formDateType ? 'true' : 'false');
+    });
+  }
+  document.querySelectorAll('#dateTypeSeg .seg-btn').forEach(btn => {
+    btn.onclick = () => {
+      formDateType = btn.dataset.datetype === 'mfg' ? 'mfg' : 'expiry';
+      renderDateTypeSeg();
+    };
+  });
+
+  function addMonthsClamped(baseDate, months) {
+    const targetDay = baseDate.getDate();
+    const d = new Date(baseDate.getFullYear(), baseDate.getMonth() + months, 1);
+    const lastDay = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    d.setDate(Math.min(targetDay, lastDay));
+    return d;
+  }
+
   document.querySelectorAll('.preset-btn[data-days], .preset-btn[data-months], .preset-btn[data-years]').forEach(btn => {
     btn.onclick = () => {
-      const d = new Date(); d.setHours(0, 0, 0, 0);
+      const curVal = $('fExpiry').value;
+      let d;
+      if (curVal && /^\d{4}-\d{2}-\d{2}$/.test(curVal)) {
+        const [y, m, day] = curVal.split('-').map(Number);
+        d = new Date(y, m - 1, day);
+      } else {
+        d = new Date();
+      }
+      d.setHours(0, 0, 0, 0);
       if (btn.dataset.days) d.setDate(d.getDate() + Number(btn.dataset.days));
-      if (btn.dataset.months) d.setMonth(d.getMonth() + Number(btn.dataset.months));
-      if (btn.dataset.years) d.setFullYear(d.getFullYear() + Number(btn.dataset.years));
+      if (btn.dataset.months) d = addMonthsClamped(d, Number(btn.dataset.months));
+      if (btn.dataset.years) d = addMonthsClamped(d, Number(btn.dataset.years) * 12);
       $('fExpiry').value = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     };
   });
@@ -2908,6 +2948,7 @@
       qty: isNaN(qty) ? 1 : Math.max(0, qty),
       unit: formUnit,
       expiry: $('fExpiry').value || '',
+      dateType: formDateType,
       memo: $('fMemo').value.trim(),
     });
     const targetTab = LOC_MAP[formLocation].tab;
@@ -3013,7 +3054,7 @@
     const inv = {};
     items.forEach(item => {
       const text = (item.name || '') + ' ' + (item.memo || '');
-      const st = getStatus(item.expiry, LOC_MAP[item.location].tab);
+      const st = getStatus(item.expiry, LOC_MAP[item.location].tab, item.dateType);
       const urgent = (st.kind === 'expired' || st.kind === 'soon');
       Object.entries(ING_RULES).forEach(([tag, re]) => {
         if (re.test(text)) {
