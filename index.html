@@ -1446,17 +1446,6 @@
       </button>
     </header>
 
-    <div class="alert-card hidden" id="alertCard">
-      <div class="alert-head">
-        <span class="alert-head-left">
-          <svg class="glyph" style="width:16px;height:16px;" aria-hidden="true"><use href="#glyph-alarm-clock"></use></svg>
-          <span id="alertTitle">유통기한 임박 (먼저 써 주세요!)</span>
-        </span>
-        <span id="alertCount">0개</span>
-      </div>
-      <div class="alert-chips" id="alertChips"></div>
-    </div>
-
     <div class="space-tabs">
       <div class="space-tab-bar" role="tablist" aria-label="보관 공간">
         <button class="space-tab" role="tab" data-tab="fridge" aria-selected="true">
@@ -1474,12 +1463,27 @@
       </div>
     </div>
 
-    <div class="mode-row">
-      <div class="mode-toggle" role="tablist" aria-label="보기 방식">
-        <button class="mode-btn" role="tab" data-mode="visual" aria-selected="true">한눈에 보기</button>
-        <button class="mode-btn" role="tab" data-mode="list" aria-selected="false">상세 목록</button>
+    <div class="alert-card hidden" id="alertCard">
+      <div class="alert-head">
+        <span class="alert-head-left">
+          <svg class="glyph" style="width:16px;height:16px;" aria-hidden="true"><use href="#glyph-alarm-clock"></use></svg>
+          <span id="alertTitle">유통기한 임박 (먼저 써 주세요!)</span>
+        </span>
+        <span id="alertCount">0개</span>
       </div>
-      <span class="mode-hint" id="modeHint">품목을 탭해 수정</span>
+      <div class="alert-chips" id="alertChips"></div>
+    </div>
+
+    <div class="mode-row" style="justify-content:flex-end;">
+      <span class="mode-hint" id="modeHint" style="margin-right:auto;"></span>
+      <div class="mode-toggle" role="tablist" aria-label="보기 방식" style="padding:3px;">
+        <button class="mode-btn" role="tab" data-mode="visual" aria-selected="true" aria-label="한눈에 보기" title="한눈에 보기" style="padding:6px 10px;display:inline-flex;align-items:center;justify-content:center;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        </button>
+        <button class="mode-btn" role="tab" data-mode="list" aria-selected="false" aria-label="상세 목록" title="상세 목록" style="padding:6px 10px;display:inline-flex;align-items:center;justify-content:center;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        </button>
+      </div>
     </div>
 
     <div class="sample-banner hidden" id="sampleBanner">
