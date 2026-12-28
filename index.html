@@ -1420,7 +1420,7 @@
     <header class="top">
       <div class="title-block">
         <div class="title-row">
-          <img class="title-icon" id="topIcon" src="_platform/pictures/fridge.png" alt="">
+          <img class="title-icon" id="topIcon" src="icons/mini-fridge.png" alt="">
           <h1 id="topTitle">냉장고</h1>
         </div>
         <p class="summary-line" id="summaryLine"></p>
@@ -1660,10 +1660,10 @@
   const HIDE_PREFIX = 'hidden:';
 
   const TAB_META = {
-    fridge: { title: '냉장고', icon: '_platform/pictures/fridge.png', addLabel: '재료 담기', soonDays: 7, hint: '' },
-    pantry: { title: '부엌선반', icon: '_platform/pictures/cooking-pot.png', addLabel: '식재료 담기', soonDays: 14, hint: '' },
-    vanity: { title: '화장대', icon: '_platform/pictures/cream-jar.png', addLabel: '화장품 담기', soonDays: 30, hint: '' },
-    living: { title: '리빙박스', icon: '_platform/pictures/spray-sponge.png', addLabel: '소모품 담기', soonDays: 30, hint: '' },
+    fridge: { title: '냉장고', icon: 'icons/mini-fridge.png', addLabel: '재료 담기', soonDays: 7, hint: '' },
+    pantry: { title: '부엌선반', icon: 'icons/pot-soup.png', addLabel: '식재료 담기', soonDays: 14, hint: '' },
+    vanity: { title: '화장대', icon: 'icons/cream-jar.png', addLabel: '화장품 담기', soonDays: 30, hint: '' },
+    living: { title: '리빙박스', icon: 'icons/pump-bottle.png', addLabel: '소모품 담기', soonDays: 30, hint: '' },
   };
 
   const LOCATIONS = [
@@ -1800,26 +1800,26 @@
     if (/로션|펌프|토너|오일|워터|샴푸|린스|바디워시|클렌/.test(n)) return 'icons/pump-bottle.png';
     if (/수분크림|영양크림|아이크림|크림|밤/.test(n)) return 'icons/cream-jar.png';
     // Fallback general items
-    if (/음료|주스|물|생수/.test(n)) return '_platform/pictures/water-bottle.png';
-    if (/샐러드|채소|야채|파|상추|브로콜리/.test(n)) return '_platform/pictures/vegetables.png';
-    if (/블루베리|딸기|사과|과일|귤|포도/.test(n)) return '_platform/pictures/fruit-basket.png';
-    if (/빵|식빵|베이글|과자|쿠키/.test(n)) return '_platform/pictures/coffee-croissant.png';
+    if (/음료|주스|물|생수/.test(n)) return 'icons/soda-can.png';
+    if (/샐러드|채소|야채|파|상추|브로콜리/.test(n)) return 'icons/green-onion.png';
+    if (/블루베리|딸기|사과|과일|귤|포도/.test(n)) return 'icons/jam-jar.png';
+    if (/빵|식빵|베이글|과자|쿠키/.test(n)) return 'icons/granola.png';
     if (/커피|차|티|원두/.test(n)) return 'icons/drip-coffee.png';
-    if (/초콜릿|디저트|아이스크림/.test(n)) return '_platform/pictures/chocolate-box.png';
+    if (/초콜릿|디저트|아이스크림/.test(n)) return 'icons/granola.png';
     if (/틴트|글로스/.test(n)) return 'icons/stick.png';
-    if (/쿠션|팩트|파우더|블러셔|섀도/.test(n)) return '_platform/pictures/makeup-compact.png';
-    if (/향수|미스트/.test(n)) return '_platform/pictures/perfume.png';
-    if (/물티슈|화장솜|휴지|티슈|키친타올|수건|타올/.test(n)) return '_platform/pictures/towels.png';
-    if (/세제|청소|스프레이|수세미|락스|소모/.test(n)) return '_platform/pictures/spray-sponge.png';
-    if (/칫솔/.test(n)) return '_platform/pictures/toothbrush.png';
-    if (/마스크|시트팩|팩/.test(n)) return '_platform/pictures/face-mask.png';
+    if (/쿠션|팩트|파우더|블러셔|섀도/.test(n)) return 'icons/cream-jar.png';
+    if (/향수|미스트/.test(n)) return 'icons/pump-bottle.png';
+    if (/물티슈|화장솜|휴지|티슈|키친타올|수건|타올/.test(n)) return 'icons/tube.png';
+    if (/세제|청소|스프레이|수세미|락스|소모/.test(n)) return 'icons/pump-bottle.png';
+    if (/칫솔/.test(n)) return 'icons/tube.png';
+    if (/마스크|시트팩|팩/.test(n)) return 'icons/cream-jar.png';
 
     // Default by location
-    if (item.location === 'fridge-cool') return '_platform/pictures/vegetables.png';
+    if (item.location === 'fridge-cool') return 'icons/green-onion.png';
     if (item.location === 'fridge-freeze') return 'icons/meat.png';
     if (item.location === 'pantry') return 'icons/ramen-pack.png';
     if (item.location === 'vanity') return 'icons/cream-jar.png';
-    return '_platform/pictures/household-supplies.png';
+    return 'icons/pump-bottle.png';
   }
 
   function addDaysStr(days) {
