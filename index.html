@@ -533,6 +533,11 @@
     gap: 8px;
   }
 
+  .board-tile:active, .sticker:active {
+    transform: scale(0.95);
+    opacity: 0.86;
+    transition: transform 0.08s ease, opacity 0.08s ease;
+  }
   .board-tile {
     user-select: none;
     -webkit-user-select: none;
@@ -2060,7 +2065,7 @@
         longPressed = true;
         try { if (navigator.vibrate) navigator.vibrate(30); } catch (err) {}
         openSheet(item, item.location, item.shelf);
-      }, 1000);
+      }, 450);
     });
     el.addEventListener('pointermove', e => {
       if (activePointer === null || e.pointerId !== activePointer) return;
