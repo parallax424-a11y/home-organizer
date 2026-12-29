@@ -1871,7 +1871,6 @@
     { id: 'bread', label: '빵', src: 'icons/bread.png' },
     { id: 'broth-coin', label: '코인육수', src: 'icons/broth-coin.png' },
     { id: 'cup-ramen', label: '컵라면', src: 'icons/cup-ramen.png' },
-    { id: 'instant-rice', label: '햇반', src: 'icons/instant-rice.png' },
     { id: 'seaweed', label: '김', src: 'icons/seaweed.png' },
     { id: 'flour-bag', label: '밀가루/가루', src: 'icons/flour-bag.png' },
     { id: 'ice-cube', label: '얼음', src: 'icons/ice-cube.png' },
@@ -1882,6 +1881,7 @@
     { id: 'butter', label: '버터', src: 'icons/butter.png' },
     { id: 'cheese', label: '치즈', src: 'icons/cheese.png' },
     { id: 'popcorn', label: '팝콘', src: 'icons/popcorn.png' },
+    { id: 'fruit', label: '과일/베리', src: 'icons/fruit.png' },
   ];
 
   const CONTAINER_ICONS = [
@@ -1976,9 +1976,8 @@
     if (/빵|식빵|베이글|크루아상|크로와상|바게트|모닝빵|토스트|샌드위치|도넛|머핀|마들렌/.test(n)) return 'icons/bread.png';
     if (isFoodTab && /밀가루|부침가루|튀김가루|빵가루|베이킹파우더|베이킹소다|파우더|전분|녹말|쌀가루|카레가루|가루/.test(n)) return 'icons/flour-bag.png';
     if (/그레놀라|그래놀라|시리얼|오트밀|콘프레이크|뮤즐리/.test(n)) return 'icons/granola.png';
-    if (/햇반|즉석밥|오뚜기밥|컵밥|렌지밥|비비고밥/.test(n)) return 'icons/instant-rice.png';
     if (/잡곡|백미|현미|흑미|귀리|쌀|곡물/.test(n)) return 'icons/grains.png';
-    if (/밥|잡곡밥|쌀밥|공기밥/.test(n)) return 'icons/rice-bowl.png';
+    if (/햇반|즉석밥|오뚜기밥|컵밥|렌지밥|비비고밥|밥|잡곡밥|쌀밥|공기밥/.test(n)) return 'icons/rice-bowl.png';
     if (/상추|로메인|로매인|쌈채소|쌈|깻잎|양상추|치커리|청경채|샐러드/.test(n)) return 'icons/lettuce.png';
     if (/아몬드|견과|호두|땅콩|캐슈넛|피스타치오|마카다미아/.test(n)) return 'icons/nuts.png';
     if (/컨디션|프로폴리스|콜라겐|비타민|영양제|유산균|오메가|홍삼/.test(n)) return 'icons/vitamin-bottle.png';
@@ -1997,7 +1996,7 @@
     // Fallback general items
     if (/음료|주스|물|생수/.test(n)) return 'icons/soda-can.png';
     if (/샐러드|채소|야채|파|상추|브로콜리/.test(n)) return 'icons/green-onion.png';
-    if (/블루베리|딸기|사과|과일|귤|포도/.test(n)) return 'icons/jam-jar.png';
+    if (/블루베리|블로베리|딸기|라즈베리|블랙베리|크랜베리|사과|과일|귤|오렌지|레몬|자몽|포도|샤인머스캣|바나나|복숭아|수박|참외|키위|망고|체리|베리/.test(n)) return 'icons/fruit.png';
     if (/빵|식빵|베이글|과자|쿠키/.test(n)) return 'icons/granola.png';
     if (/커피|차|티|원두/.test(n)) return 'icons/drip-coffee.png';
     if (/초콜릿|디저트|아이스크림/.test(n)) return 'icons/granola.png';
