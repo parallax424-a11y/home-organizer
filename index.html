@@ -2664,12 +2664,30 @@
       return tile;
     };
 
-    if (tabItems.length === 0) {
+    const buildAddTile = (locId, shelfId) => {
+      const tile = document.createElement('button');
+      tile.type = 'button';
+      tile.className = 'board-tile';
+      tile.setAttribute('aria-label', '이 칸에 품목 추가');
+      tile.style.cssText = 'border:1.5px dashed #CBD5E1;background:#F8FAFC;color:#64748B;justify-content:center;align-items:center;gap:4px;min-height:84px;';
+      const plus = document.createElement('span');
+      plus.style.cssText = 'font-size:22px;font-weight:500;line-height:1;color:#64748B;';
+      plus.textContent = '+';
+      const lbl = document.createElement('span');
+      lbl.className = 'board-tile-name';
+      lbl.style.color = '#64748B';
+      lbl.textContent = '추가';
+      tile.append(plus, lbl);
+      tile.onclick = () => openSheet(null, locId, shelfId);
+      return tile;
+    };
+
+    if (tabItems.length === 0 && q) {
       const grid = document.createElement('div');
       grid.className = 'board-grid';
       const em = document.createElement('div');
       em.className = 'board-empty';
-      em.textContent = q ? `"${searchQuery}" 검색 결과가 없어요.` : '아직 담은 물건이 없어요. 위 그림의 + 버튼을 눌러 추가해 보세요!';
+      em.textContent = `"${searchQuery}" 검색 결과가 없어요.`;
       grid.appendChild(em);
       board.appendChild(grid);
     } else if (hasMultiShelf) {
@@ -2681,7 +2699,7 @@
             if (loc.shelves.some(s => s.id === sid)) return sid === sh.id;
             return sh.id === loc.shelves[0].id;
           }));
-          if (shItems.length === 0) return;
+          if (shItems.length === 0 && q) return;
 
           const shLabel = document.createElement('div');
           shLabel.style.cssText = 'display:flex;align-items:center;gap:6px;margin:10px 0 6px;padding:4px 2px 3px;font-size:11.5px;font-weight:700;color:#64748B;border-bottom:1px solid #EEF2F6;';
@@ -2695,13 +2713,16 @@
           const g = document.createElement('div');
           g.className = 'board-grid';
           shItems.forEach(item => g.appendChild(buildTile(item)));
+          g.appendChild(buildAddTile(loc.id, sh.id));
           board.appendChild(g);
         });
       });
     } else {
+      const onlyLoc = tabLocs[0];
       const grid = document.createElement('div');
       grid.className = 'board-grid';
       sortItemsByDate(tabItems).forEach(item => grid.appendChild(buildTile(item)));
+      if (onlyLoc) grid.appendChild(buildAddTile(onlyLoc.id, onlyLoc.shelves[0].id));
       board.appendChild(grid);
     }
 
