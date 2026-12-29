@@ -2943,8 +2943,11 @@
         const st = getStatus(item.expiry, locInfo ? locInfo.tab : currentTab, item.dateType);
         if (isAlertList) {
           const metaParts = [];
-          if (item.location) metaParts.push(item.location);
-          if (item.shelf) metaParts.push(item.shelf);
+          const shelfInfo = locInfo && locInfo.shelves ? locInfo.shelves.find(s => Number(s.id) === Number(item.shelf)) : null;
+          if (locInfo && locInfo.label) metaParts.push(locInfo.label);
+          else if (item.location) metaParts.push(item.location);
+          if (shelfInfo && shelfInfo.label) metaParts.push(shelfInfo.label);
+          else if (item.shelf) metaParts.push(item.shelf);
           if (item.qty != null && item.qty !== '') metaParts.push(`${item.qty}${item.unit || ''}`);
           const ddayText = st.short || (item.expiry ? item.expiry : '날짜 없음');
           btn.innerHTML = `<img src="${pickItemPic(item)}" alt=""><span class="alert-chip-main"><span class="alert-chip-name">${item.name}</span><span class="alert-chip-meta">${metaParts.join(' · ')}</span></span><span class="dday-pill ${st.cls}">${ddayText}</span>`;
