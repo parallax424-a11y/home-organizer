@@ -1874,6 +1874,14 @@
     { id: 'instant-rice', label: '햇반', src: 'icons/instant-rice.png' },
     { id: 'seaweed', label: '김', src: 'icons/seaweed.png' },
     { id: 'flour-bag', label: '밀가루/가루', src: 'icons/flour-bag.png' },
+    { id: 'ice-cube', label: '얼음', src: 'icons/ice-cube.png' },
+    { id: 'shrimp', label: '새우', src: 'icons/shrimp.png' },
+    { id: 'ice-cream', label: '아이스크림', src: 'icons/ice-cream.png' },
+    { id: 'tteok', label: '떡', src: 'icons/tteok.png' },
+    { id: 'fish-cake', label: '오뎅/어묵', src: 'icons/fish-cake.png' },
+    { id: 'butter', label: '버터', src: 'icons/butter.png' },
+    { id: 'cheese', label: '치즈', src: 'icons/cheese.png' },
+    { id: 'popcorn', label: '팝콘', src: 'icons/popcorn.png' },
   ];
 
   const CONTAINER_ICONS = [
@@ -1941,7 +1949,14 @@
     if (/김치|깍두기|겉절이|열무김치|배추김치/.test(n)) return 'icons/kimchi.png';
     if (/조미김|김자반|구운김|도시락김|김밥김|김가루|생김|곱창김|^김$|김\s/.test(n)) return 'icons/seaweed.png';
     if (/와인|샴페인|맥주|소주|사케|막걸리|위스키|하이볼/.test(n)) return 'icons/wine-bottle.png';
+    if (/팝콘|곤약팝콘/.test(n)) return 'icons/popcorn.png';
+    if (/아이스크림|젤라또|셔벗|하겐다즈|베라|배라|빙수|팥빙수|메로나|월드콘/.test(n)) return 'icons/ice-cream.png';
+    if (/얼음|각얼음|아이스트레이/.test(n)) return 'icons/ice-cube.png';
     if (/케첩|케챱|토마토|나폴리|로제|칠리|스리라차|핫소스|불닭|매운|빨간|떡볶이소스|초장|양념치킨/.test(n)) return 'icons/red-sauce.png';
+    if (/가래떡|인절미|백설기|송편|찰떡|떡국떡|떡볶이떡|떡/.test(n)) return 'icons/tteok.png';
+    if (/새우|대하|칵테일새우|오징어|낙지|문어|주꾸미|해물|홍합|조개/.test(n)) return 'icons/shrimp.png';
+    if (/오뎅|어묵|부산어묵/.test(n)) return 'icons/fish-cake.png';
+    if (/버터|이즈니|앵커버터|마가린/.test(n)) return 'icons/butter.png';
     if (/소스|머스타드|홀그레인|디핑|드레싱|마요네즈/.test(n)) return 'icons/sauce-jar.png';
     if (/잼|청|꿀|시럽|마멀레이드/.test(n)) return 'icons/jam-jar.png';
     if (/고추장|된장|본된장|쌈장|청국장|춘장/.test(n)) return 'icons/jang-tub.png';
@@ -1958,7 +1973,7 @@
     if (/드립백|드립커피|드립/.test(n)) return 'icons/drip-coffee.png';
     if (/스틱커피|커피믹스|믹스커피|카누|맥심/.test(n)) return 'icons/stick-coffee.png';
     if (/두부|순두부|연두부/.test(n)) return 'icons/tofu.png';
-    if (/빵|식빵|베이글|크루아상|크로와상|바게트|모닝빵|토스트|샌드위치|도넛|머핀/.test(n)) return 'icons/bread.png';
+    if (/빵|식빵|베이글|크루아상|크로와상|바게트|모닝빵|토스트|샌드위치|도넛|머핀|마들렌/.test(n)) return 'icons/bread.png';
     if (isFoodTab && /밀가루|부침가루|튀김가루|빵가루|베이킹파우더|베이킹소다|파우더|전분|녹말|쌀가루|카레가루|가루/.test(n)) return 'icons/flour-bag.png';
     if (/그레놀라|그래놀라|시리얼|오트밀|콘프레이크|뮤즐리/.test(n)) return 'icons/granola.png';
     if (/햇반|즉석밥|오뚜기밥|컵밥|렌지밥|비비고밥/.test(n)) return 'icons/instant-rice.png';
@@ -1968,6 +1983,7 @@
     if (/아몬드|견과|호두|땅콩|캐슈넛|피스타치오|마카다미아/.test(n)) return 'icons/nuts.png';
     if (/컨디션|프로폴리스|콜라겐|비타민|영양제|유산균|오메가|홍삼/.test(n)) return 'icons/vitamin-bottle.png';
     if (/고구마|감자/.test(n)) return 'icons/sweet-potato.png';
+    if (/치즈|모짜렐라|체다|고다|까망베르|브리|리코타|파르메산|크림치즈|블루치즈/.test(n)) return 'icons/cheese.png';
     if (/탄산|소다|콜라|사이다|에이드|진저에일|토닉/.test(n)) return 'icons/soda-can.png';
     if (/우유|두유|에몽|단백|프로틴|요거트|밀크/.test(n)) return 'icons/milk-carton.png';
     if (/마늘|다진마늘|양파|생강/.test(n)) return 'icons/garlic.png';
