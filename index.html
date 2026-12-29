@@ -1812,8 +1812,8 @@
   };
 
   const LOCATIONS = [
-    { id: 'fridge-cool', tab: 'fridge', label: '냉장실', units: ['개', '팩', '통', '병', '캔'], shelves: [{ id: 1, label: '1칸' }, { id: 2, label: '2칸' }, { id: 3, label: '3칸' }, { id: 4, label: '싱싱고' }, { id: 5, label: '아래 서랍' }] },
-    { id: 'fridge-freeze', tab: 'fridge', label: '냉동실', units: ['캔', '팩', '개', '통', '상자'], shelves: [{ id: 1, label: '1칸 (좌)' }, { id: 2, label: '1칸 (우)' }, { id: 3, label: '2칸 (가운데)' }, { id: 4, label: '3칸 (아래)' }] },
+    { id: 'fridge-cool', tab: 'fridge', label: '냉장실', units: ['개', '팩', '통', '병', '캔'], shelves: [{ id: 1, label: '1칸' }, { id: 2, label: '2칸' }, { id: 3, label: '3칸' }, { id: 4, label: '싱싱고' }, { id: 5, label: '아래 서랍' }, { id: 6, label: '문' }] },
+    { id: 'fridge-freeze', tab: 'fridge', label: '냉동실', units: ['캔', '팩', '개', '통', '상자'], shelves: [{ id: 1, label: '1칸 (좌)' }, { id: 2, label: '1칸 (우)' }, { id: 3, label: '2칸 (가운데)' }, { id: 4, label: '3칸 (아래)' }, { id: 5, label: '문' }] },
     { id: 'pantry', tab: 'pantry', label: '부엌선반', units: ['개', '통', '병', '캔', '팩', '상자'], shelves: [{ id: 1, label: '맨 위 선반' }, { id: 2, label: '전자레인지 칸' }, { id: 3, label: '중간 선반' }, { id: 4, label: '아래 선반' }] },
     { id: 'vanity', tab: 'vanity', label: '화장대', units: ['개', '통', '병', '리필', '세트'], shelves: [{ id: 1, label: '거울장 1칸' }, { id: 2, label: '거울장 2칸' }, { id: 3, label: '거울장 3칸' }, { id: 4, label: '거울장 4칸' }, { id: 5, label: '오픈 선반' }, { id: 6, label: '아래 서랍' }] },
     { id: 'supplies', tab: 'living', label: '리빙박스', units: ['개', '팩', '통', '매', '롤', '박스'], shelves: [{ id: 1, label: '리빙박스 안' }] },
@@ -2357,7 +2357,9 @@
     } else {
       div.classList.add('has-items');
       const isSplitFreeze = (locId === 'fridge-freeze' && (shelfId === 1 || shelfId === 2));
-      const maxVisible = (tab === 'living' || tab === 'pantry') ? 6 : (tab === 'vanity' ? 5 : (isSplitFreeze ? 2 : 4));
+      const isCoolDoor = (locId === 'fridge-cool' && shelfId === 6);
+      const isFreezeDoor = (locId === 'fridge-freeze' && shelfId === 5);
+      const maxVisible = (tab === 'living' || tab === 'pantry' || isCoolDoor) ? 6 : (tab === 'vanity' ? 5 : (isSplitFreeze ? 2 : (isFreezeDoor ? 4 : 4)));
       const shown = items.slice(0, maxVisible);
       const hiddenCount = items.length - shown.length;
       shown.forEach(item => div.appendChild(makeSticker(item, tab, small)));
@@ -2465,7 +2467,8 @@
         { shelf: 2, wrap: false, match: s => s === 2, style: 'left:17.5%;width:50.0%;top:25.1%;height:6.0%;' },
         { shelf: 3, wrap: false, match: s => s === 3, style: 'left:17.5%;width:50.0%;top:31.6%;height:6.0%;' },
         { shelf: 4, wrap: false, match: s => s === 4, style: 'left:17.5%;width:50.0%;top:38.4%;height:6.8%;' },
-        { shelf: 5, wrap: false, match: s => s >= 5, style: 'left:17.5%;width:50.0%;top:47.0%;height:7.6%;' },
+        { shelf: 5, wrap: false, match: s => s === 5, style: 'left:17.5%;width:50.0%;top:47.0%;height:7.6%;' },
+        { shelf: 6, wrap: true, match: s => s >= 6, style: 'left:69.5%;width:19.0%;top:18.0%;height:38.5%;gap:4px 2px;padding:4px 2px;align-content:flex-start;justify-content:center;' },
       ];
       coolSlots.forEach(sl => {
         const div = document.createElement('div');
@@ -2477,16 +2480,17 @@
       });
 
       const freezeSlots = [
-        { shelf: 1, style: 'left:18.0%;width:24.0%;top:62.2%;height:6.8%;' },
-        { shelf: 2, style: 'left:43.2%;width:24.0%;top:62.2%;height:6.8%;' },
-        { shelf: 3, style: 'left:18.0%;width:49.0%;top:70.2%;height:6.8%;' },
-        { shelf: 4, style: 'left:18.0%;width:49.0%;top:78.0%;height:7.0%;' },
+        { shelf: 1, wrap: false, style: 'left:18.0%;width:24.0%;top:62.2%;height:6.8%;' },
+        { shelf: 2, wrap: false, style: 'left:43.2%;width:24.0%;top:62.2%;height:6.8%;' },
+        { shelf: 3, wrap: false, style: 'left:18.0%;width:49.0%;top:70.2%;height:6.8%;' },
+        { shelf: 4, wrap: false, style: 'left:18.0%;width:49.0%;top:78.0%;height:7.0%;' },
+        { shelf: 5, wrap: true, style: 'left:71.0%;width:18.0%;top:63.0%;height:25.0%;gap:4px 2px;padding:4px 2px;align-content:flex-start;justify-content:center;' },
       ];
       freezeSlots.forEach(sl => {
         const div = document.createElement('div');
-        div.className = 'shelf-slot';
+        div.className = 'shelf-slot' + (sl.wrap ? ' wrap-grid' : '');
         div.style.cssText = sl.style;
-        const here = freezeItems.filter(i => (Number(i.shelf) || 1) === sl.shelf || (sl.shelf === 4 && (Number(i.shelf) || 1) > 4));
+        const here = freezeItems.filter(i => (Number(i.shelf) || 1) === sl.shelf || (sl.shelf === 5 && (Number(i.shelf) || 1) > 5));
         populateShelfSlot(div, here, 'fridge', 'fridge-freeze', sl.shelf, true);
         stage.appendChild(div);
       });
