@@ -1556,6 +1556,7 @@
         </div>
         <p class="summary-line" id="summaryLine"></p>
       </div>
+      <button type="button" id="backupCopyBtn" style="flex-shrink:0;min-height:34px;padding:0 12px;border-radius:999px;border:1.5px solid #CBD5E1;background:#FFFFFF;color:#334155;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:0 1px 2px rgba(15,23,42,.05);">데이터 복사</button>
       <button type="button" class="top-add-btn hidden" id="topAddBtn" aria-hidden="true">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
         <span id="topAddLabel">재료 담기</span>
@@ -4132,6 +4133,61 @@
     resetMpClearBtn();
     renderMealPlan();
     showToast('이번 주 식단을 비웠어요');
+  };
+
+  if ($('backupCopyBtn')) $('backupCopyBtn').onclick = () => {
+    const data = {};
+    let itemCount = 0;
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k) continue;
+      if (k.startsWith(ITEM_PREFIX) || k.startsWith(HIDE_PREFIX) || k.startsWith(CUSTOM_ICON_PREFIX) || k.startsWith(MEAL_PLAN_PREFIX)) {
+        data[k] = localStorage.getItem(k);
+        if (k.startsWith(ITEM_PREFIX)) itemCount += 1;
+      }
+    }
+    const payload = JSON.stringify({ v: 1, exportedAt: Date.now(), data });
+    const done = () => showToast(`품목 ${itemCount}개 복사 완료! 채팅에 붙여넣어 주세요`);
+    const fallbackCopy = () => {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = payload;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) { done(); return true; }
+      } catch (_) {}
+      return false;
+    };
+    const fallbackDownload = () => {
+      try {
+        const blob = new Blob([payload], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'salimjang-backup.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`품목 ${itemCount}개 백업 파일을 저장했어요!`);
+      } catch (_) {
+        showToast('복사에 실패했어요. 다시 눌러 주세요');
+      }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(payload).then(done).catch(() => {
+        if (!fallbackCopy()) fallbackDownload();
+      });
+    } else if (!fallbackCopy()) {
+      fallbackDownload();
+    }
   };
 
   render();
