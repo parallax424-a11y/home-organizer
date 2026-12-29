@@ -2194,6 +2194,23 @@
       body.appendChild(sec);
     }
 
+    const delWrap = document.createElement('div');
+    delWrap.style.cssText = 'padding-top:8px;border-top:1px solid rgba(15,23,42,0.08);';
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'btn-danger';
+    delBtn.textContent = '삭제';
+    delBtn.style.cssText = 'width:100%;min-height:42px;height:42px;border-radius:12px;font-size:14px;font-weight:700;';
+    delBtn.onclick = () => {
+      deleteItem(item);
+      try { if (navigator.vibrate) navigator.vibrate(20); } catch (err) {}
+      showToast('삭제했어요');
+      closeMoveSheet();
+      render();
+    };
+    delWrap.appendChild(delBtn);
+    body.appendChild(delWrap);
+
     if (!bd.classList.contains('open')) pushModalHistory('move');
     bd.classList.add('open');
     bd.setAttribute('aria-hidden', 'false');
@@ -3586,8 +3603,12 @@
   $('clearDateBtn').onclick = () => { $('fExpiry').value = ''; };
 
   $('deleteBtn').onclick = () => {
-    $('deleteBtn').classList.add('hidden');
-    $('deleteConfirmRow').classList.remove('hidden');
+    if (editingItem) {
+      deleteItem(editingItem);
+      showToast('삭제했어요');
+      closeSheet();
+      render();
+    }
   };
   $('cancelDeleteBtn').onclick = () => {
     $('deleteConfirmRow').classList.add('hidden');
