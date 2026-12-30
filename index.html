@@ -1655,7 +1655,20 @@
       </div>
 
       <form id="itemForm" novalidate style="display:flex;flex-direction:column;gap:8px;">
-        <!-- 1. 기본 정보 (품목 · 수량) -->
+        <!-- 1. 보관 위치 (공간 · 층/칸) -->
+        <div style="display:flex;flex-direction:column;gap:7px;padding:10px;border-radius:14px;background:#F8FAFC;border:1px solid #E2E8F0;">
+          <div class="field" style="gap:4px;">
+            <span class="field-label">보관 위치</span>
+            <div class="seg-row" id="locationSeg" style="flex-wrap:nowrap;gap:4px;"></div>
+          </div>
+
+          <div class="field" id="shelfField" style="gap:4px;">
+            <span class="field-label">선반 / 칸 위치</span>
+            <div class="seg-row" id="shelfSeg"></div>
+          </div>
+        </div>
+
+        <!-- 2. 기본 정보 (품목 · 수량) -->
         <div style="display:flex;flex-direction:column;gap:7px;padding:10px;border-radius:14px;background:#F8FAFC;border:1px solid #E2E8F0;">
           <div class="field" style="gap:4px;">
             <label for="fName">품목 이름</label>
@@ -1686,21 +1699,8 @@
           </div>
         </div>
 
-        <!-- 2. 보관 위치 (공간 · 층/칸) -->
-        <div style="display:flex;flex-direction:column;gap:7px;padding:10px;border-radius:14px;background:#F4F9FF;border:1px solid #DBEAFE;">
-          <div class="field" style="gap:4px;">
-            <span class="field-label">보관 위치</span>
-            <div class="seg-row" id="locationSeg" style="flex-wrap:nowrap;gap:4px;"></div>
-          </div>
-
-          <div class="field" id="shelfField" style="gap:4px;">
-            <span class="field-label">선반 / 칸 위치</span>
-            <div class="seg-row" id="shelfSeg"></div>
-          </div>
-        </div>
-
         <!-- 3. 기한 · 상태 (날짜 · 개봉 · 임박) -->
-        <div style="display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:14px;background:#FFFBEB;border:1px solid #FDE68A;">
+        <div style="display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:14px;background:#F8FAFC;border:1px solid #E2E8F0;">
           <div class="field" style="gap:6px;">
             <div style="display:flex;align-items:center;gap:5px;width:100%;">
               <div class="seg-row" id="dateTypeSeg" style="flex-wrap:nowrap;gap:2px;flex-shrink:0;">
@@ -5479,7 +5479,7 @@
   })();
 
   // 자동 버전 업데이트 감지 팝업 (GitHub Pages PWA 전용)
-  const APP_VERSION_NUM = 126;
+  const APP_VERSION_NUM = 127;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     let dismissedVer = 0;
