@@ -1793,7 +1793,7 @@
       <div class="sheet-head" style="align-items:center;">
         <div>
           <h2 id="mealPlanTitle" style="margin:0;font-size:18px;">주간 식단</h2>
-          <p id="mealPlanSub" style="margin:2px 0 0;font-size:12px;color:var(--quiet);">월~일 점심·저녁을 적으면 바로 저장돼요</p>
+          <p id="mealPlanSub" style="margin:2px 0 0;font-size:12px;color:var(--quiet);">월~일 아침·점심·간식·저녁을 적으면 바로 저장돼요</p>
         </div>
         <button type="button" class="icon-btn" id="mealPlanClose" aria-label="닫기">
           <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
@@ -4237,7 +4237,9 @@
       };
 
       grid.append(
+        makeInput('breakfast', '아침', '아침 메뉴'),
         makeInput('lunch', '점심', '점심 메뉴'),
+        makeInput('snack', '간식', '간식 메뉴'),
         makeInput('dinner', '저녁', '저녁 메뉴')
       );
       row.append(head, grid);
@@ -4246,6 +4248,8 @@
   }
 
   // === 식단 재료 선택 & 사용 체크 ===
+  const MEAL_KEYS = ['breakfast', 'lunch', 'snack', 'dinner'];
+  const MEAL_LABELS = { breakfast: '아침', lunch: '점심', snack: '간식', dinner: '저녁' };
   const FOOD_LOC_IDS = ['fridge-cool', 'fridge-freeze', 'pantry'];
   const mpPickState = { weekKey: '', dk: '', dtLabel: '', mealKey: '', mealLabel: '', filter: 'all', query: '', selected: new Map() };
   const mpCheckState = { weekKey: '', dk: '', mealKey: '', items: [] };
@@ -4546,7 +4550,7 @@
     const reserved = Array.isArray(dayEntry[mealKey + 'Items']) ? dayEntry[mealKey + 'Items'] : [];
     if (reserved.length === 0) return;
     const menuName = (dayEntry[mealKey] || '').trim();
-    const mealLabel = mealKey === 'lunch' ? '점심' : '저녁';
+    const mealLabel = MEAL_LABELS[mealKey] || mealKey;
     const prevChecked = !!dayEntry[mealKey + 'Checked'];
     const prevUsed = (dayEntry[mealKey + 'Used'] && typeof dayEntry[mealKey + 'Used'] === 'object') ? dayEntry[mealKey + 'Used'] : null;
     const hasAnyPrevUsed = !!(prevChecked && prevUsed && Object.values(prevUsed).some(v => Number(v) > 0));
@@ -4678,13 +4682,15 @@
         if (dk > todayK) return;
         const entry = plan[dk];
         if (!entry || typeof entry !== 'object') return;
-        ['lunch', 'dinner'].forEach(mk => {
+        MEAL_KEYS.forEach(mk => {
           const items = entry[mk + 'Items'];
           if (!Array.isArray(items) || items.length === 0) return;
           if (entry[mk + 'Checked']) return;
           if (mpDismissedSet.has(`${weekKey}|${dk}|${mk}`)) return;
           if (dk === todayK) {
+            if (mk === 'breakfast' && hour < 10) return;
             if (mk === 'lunch' && hour < 14) return;
+            if (mk === 'snack' && hour < 17) return;
             if (mk === 'dinner' && hour < 20) return;
           }
           due.push({ weekKey, dk, mk });
@@ -4693,7 +4699,7 @@
     }
 
     if (due.length > 0) {
-      due.sort((a, b) => a.dk.localeCompare(b.dk) || (a.mk === 'lunch' ? -1 : 1));
+      due.sort((a, b) => a.dk.localeCompare(b.dk) || (MEAL_KEYS.indexOf(a.mk) - MEAL_KEYS.indexOf(b.mk)));
       openMealCheckSheet(due[0].weekKey, due[0].dk, due[0].mk);
     }
   }
