@@ -5186,7 +5186,7 @@
 
     const inp = document.createElement('input');
     inp.type = 'text';
-    inp.enterKeyHint = 'done';
+    inp.enterKeyHint = 'next';
     inp.autocomplete = 'off';
     inp.setAttribute('autocorrect', 'off');
     inp.setAttribute('autocapitalize', 'off');
@@ -5248,7 +5248,18 @@
     inp.onkeydown = (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
-        inp.blur();
+        if (!inp.value.trim()) {
+          inp.blur();
+          return;
+        }
+        promoteIfNeeded();
+        const nextRow = row.nextElementSibling;
+        const nextInp = nextRow ? nextRow.querySelector('input[type="text"]') : null;
+        if (nextInp) {
+          nextInp.focus();
+        } else {
+          inp.blur();
+        }
       }
     };
 
