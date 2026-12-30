@@ -4223,7 +4223,6 @@
           saveWeekPlan(weekKey, cur);
           if (restoredCount > 0) render();
           renderMealPlan();
-          showToast(restoredCount > 0 ? `${labelText} 칸을 비우고 재고를 복구했어요` : `${labelText} 칸을 비웠어요`);
         };
         inpWrap.append(inp, clearBtn);
         wrap.append(topRow, inpWrap);
@@ -4477,7 +4476,6 @@
     saveWeekPlan(weekKey, cur);
     closeMealPickSheet();
     renderMealPlan();
-    showToast(list.length > 0 ? `재료 ${list.length}개를 예약했어요` : '예약 재료를 비웠어요');
   }
 
   function renderMealCheckBody() {
@@ -4545,6 +4543,7 @@
     const mealLabel = mealKey === 'lunch' ? '점심' : '저녁';
     const prevChecked = !!dayEntry[mealKey + 'Checked'];
     const prevUsed = (dayEntry[mealKey + 'Used'] && typeof dayEntry[mealKey + 'Used'] === 'object') ? dayEntry[mealKey + 'Used'] : null;
+    const hasAnyPrevUsed = !!(prevChecked && prevUsed && Object.values(prevUsed).some(v => Number(v) > 0));
 
     mpCheckState.weekKey = weekKey;
     mpCheckState.dk = dk;
@@ -4552,7 +4551,7 @@
     mpCheckState.items = reserved.map(r => {
       const hasPrev = prevChecked && prevUsed && Object.prototype.hasOwnProperty.call(prevUsed, r.itemId);
       const prevQty = hasPrev ? (Number(prevUsed[r.itemId]) || 0) : 0;
-      const defaultUsed = (prevChecked && prevUsed && Object.keys(prevUsed).length > 0) ? prevQty : (Number(r.qty) || 0);
+      const defaultUsed = hasAnyPrevUsed ? prevQty : (Number(r.qty) || 0);
       return { ...r, usedQty: defaultUsed, prevDeducted: prevQty };
     });
 
@@ -4659,20 +4658,6 @@
     if ($('mealPlanBackdrop') && $('mealPlanBackdrop').classList.contains('open')) {
       renderMealPlan();
     }
-    if (!deduct) {
-      if (restoredNames.length > 0) showToast(`안 먹었어요 · ${restoredNames.join(', ')} 복구했어요`);
-      else showToast('건너뛰었어요 (재고 그대로)');
-    } else if (deductedNames.length === 0 && restoredNames.length === 0) {
-      showToast('변경된 수량이 없어요');
-    } else if (emptiedNames.length > 0) {
-      showToast(`${deductedNames.join(', ')} 차감 · ${emptiedNames.join(', ')} 다 썼어요!`);
-    } else if (deductedNames.length > 0 && restoredNames.length > 0) {
-      showToast(`${deductedNames.join(', ')} 차감 · ${restoredNames.join(', ')} 복구했어요`);
-    } else if (restoredNames.length > 0) {
-      showToast(`${restoredNames.join(', ')} 재고에 복구했어요`);
-    } else {
-      showToast(`${deductedNames.join(', ')} 차감했어요!`);
-    }
     setTimeout(autoCheckDueMeals, 250);
   }
 
@@ -4772,7 +4757,6 @@
     localStorage.removeItem(MEAL_PLAN_PREFIX + weekKey);
     resetMpClearBtn();
     renderMealPlan();
-    showToast('이번 주 식단을 비웠어요');
   };
 
   if ($('backupCopyBtn')) $('backupCopyBtn').onclick = () => {
