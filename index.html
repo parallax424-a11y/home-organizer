@@ -1814,7 +1814,7 @@
           <p id="mealPlanSub" style="margin:2px 0 0;font-size:12px;color:var(--quiet);">월~일 아침·점심·간식·저녁을 적으면 바로 저장돼요</p>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-          <button type="button" id="mpShopBtn" aria-label="장보기 리스트" title="장보기 리스트" style="position:relative;width:38px;height:38px;border-radius:13px;border:1.5px solid #FDA4AF;background:linear-gradient(155deg,#FFF7ED 0%,#FFE4E6 55%,#FEF9C3 100%);display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 2px 7px rgba(244,63,94,0.18);flex-shrink:0;">
+          <button type="button" id="mpShopBtn" aria-label="장보기 리스트" title="장보기 리스트" style="position:relative;width:38px;height:38px;border-radius:13px;border:1.5px solid #E2E8F0;background:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,0.08);flex-shrink:0;">
             <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
               <!-- 바게트 -->
               <path d="M18.2 12.2L21.4 6.2C22 5.1 23.6 5.4 23.5 6.8L21.2 12.4" fill="#FDE68A" stroke="#D97706" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -4463,6 +4463,9 @@
         inp.value = dayEntry[meta.key] || '';
         inp.placeholder = meta.ph;
         inp.style.cssText = 'width:100%;box-sizing:border-box;padding:8px 28px 8px 10px;border-radius:8px;border:1px solid rgba(15,23,42,0.12);background:#FFFFFF;font-size:13px;color:#0F172A;outline:none;';
+        inp.setAttribute('data-mp-menu-inp', '1');
+        inp.setAttribute('data-mp-dk', dk);
+        inp.setAttribute('data-mp-meal', meta.key);
         inp.addEventListener('keydown', e => {
           if (e.key === 'Enter' && !e.isComposing) {
             e.preventDefault();
@@ -5444,8 +5447,39 @@
     }
   };
 
+  // 안드로이드 키보드 내리기(▼) 감지: blur가 안 불려도 화면 높이가 다시 커지면 메뉴 수정 모드 종료
+  (function initMealKeyboardDismissWatch() {
+    if (!window.visualViewport) return;
+    let lastH = window.visualViewport.height;
+    let maxH = window.visualViewport.height;
+    let kbOpen = false;
+    window.visualViewport.addEventListener('resize', () => {
+      const h = window.visualViewport.height;
+      if (h > maxH) maxH = h;
+      const shrunk = maxH - h;
+      if (shrunk > 120) {
+        kbOpen = true;
+      } else if (kbOpen && (h - lastH > 100 || shrunk < 60)) {
+        kbOpen = false;
+        const ae = document.activeElement;
+        if (ae && ae.getAttribute && ae.getAttribute('data-mp-menu-inp') === '1') {
+          if ($('mealPickBackdrop') && $('mealPickBackdrop').classList.contains('open')) return;
+          const dk = ae.getAttribute('data-mp-dk');
+          const meal = ae.getAttribute('data-mp-meal');
+          ae.blur();
+          if (dk && mpExpanded.get(dk) === meal) {
+            mpExpanded.delete(dk);
+            mpAutoFocusMeal = null;
+            renderMealPlan();
+          }
+        }
+      }
+      lastH = h;
+    });
+  })();
+
   // 자동 버전 업데이트 감지 팝업 (GitHub Pages PWA 전용)
-  const APP_VERSION_NUM = 125;
+  const APP_VERSION_NUM = 126;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     let dismissedVer = 0;
