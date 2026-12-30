@@ -1859,7 +1859,7 @@
         </button>
       </div>
       <div id="shopListBody" style="flex:1;min-height:0;overflow-y:auto;padding:8px 0 78px;display:flex;flex-direction:column;gap:2px;border-top:1px solid rgba(15,23,42,0.06);margin-top:6px;"></div>
-      <a id="shopCoupangBtn" href="https://m.coupang.com/" target="_blank" rel="noopener noreferrer" aria-label="쿠팡 열기"
+      <a id="shopCoupangBtn" href="https://m.coupang.com/" rel="noopener noreferrer" aria-label="쿠팡 열기"
          style="position:absolute;right:16px;bottom:calc(env(safe-area-inset-bottom, 0px) + 16px);height:42px;padding:0 14px;border-radius:999px;background:#FFFFFF;border:1px solid rgba(15,23,42,0.1);box-shadow:0 6px 18px rgba(15,23,42,0.13);display:inline-flex;align-items:center;gap:4px;text-decoration:none;z-index:5;">
         <span style="font-size:14.5px;font-weight:900;letter-spacing:-0.03em;line-height:1;display:inline-flex;align-items:baseline;">
           <span style="color:#E52528;">c</span><span style="color:#E52528;">o</span><span style="color:#E52528;">u</span><span style="color:#F58220;">p</span><span style="color:#F2C200;">a</span><span style="color:#78BE20;">n</span><span style="color:#0099DC;">g</span>
@@ -5318,14 +5318,20 @@
     }
     const cpBtn = $('shopCoupangBtn');
     if (cpBtn) {
+      const isAndroid = /Android/i.test(navigator.userAgent || '');
       const firstUnchecked = data.find(x => !x.done && String(x.text || '').trim());
-      if (firstUnchecked) {
-        cpBtn.setAttribute('href', 'https://m.coupang.com/nm/search?q=' + encodeURIComponent(String(firstUnchecked.text).trim()));
-        cpBtn.setAttribute('aria-label', '쿠팡에서 ' + String(firstUnchecked.text).trim() + ' 검색');
+      const q = firstUnchecked ? String(firstUnchecked.text).trim() : '';
+      const webUrl = q
+        ? ('https://m.coupang.com/nm/search?q=' + encodeURIComponent(q))
+        : 'https://m.coupang.com/';
+      if (isAndroid) {
+        const intentPath = q ? ('search?q=' + encodeURIComponent(q)) : 'home';
+        const intentUrl = `intent://${intentPath}#Intent;scheme=coupang;package=com.coupang.mobile;S.browser_fallback_url=${encodeURIComponent(webUrl)};end`;
+        cpBtn.setAttribute('href', intentUrl);
       } else {
-        cpBtn.setAttribute('href', 'https://m.coupang.com/');
-        cpBtn.setAttribute('aria-label', '쿠팡 열기');
+        cpBtn.setAttribute('href', webUrl);
       }
+      cpBtn.setAttribute('aria-label', q ? ('쿠팡 앱에서 ' + q + ' 검색') : '쿠팡 앱 열기');
     }
   }
   function makeShopCheckStyle(done) {
@@ -5569,7 +5575,7 @@
   })();
 
   // 자동 버전 업데이트 감지 팝업 (GitHub Pages PWA 전용)
-  const APP_VERSION_NUM = 139;
+  const APP_VERSION_NUM = 140;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     let dismissedVer = 0;
