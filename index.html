@@ -1897,7 +1897,7 @@
       </div>
       <div style="flex-shrink:0;display:flex;flex-direction:column;gap:8px;padding:4px 0 10px;border-bottom:1px solid rgba(15,23,42,0.06);">
         <div id="mpPickTabs" style="display:flex;gap:6px;"></div>
-        <div style="position:relative;display:inline-flex;align-items:center;width:210px;max-width:100%;">
+        <div style="position:relative;display:inline-flex;align-items:center;width:255px;max-width:100%;">
           <svg class="glyph" aria-hidden="true" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--quiet);pointer-events:none;"><use href="#glyph-search"></use></svg>
           <input type="text" id="mpPickSearch" name="salimjang_pick_q" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" placeholder="재료 이름 검색" style="width:100%;box-sizing:border-box;padding:8px 34px 8px 32px;border-radius:10px;border:1px solid rgba(15,23,42,0.12);background:#F8FAFC;font-size:13px;color:#0F172A;outline:none;">
           <button type="button" id="mpPickSearchClear" aria-label="검색어 지우기" title="지우기" style="position:absolute;right:7px;top:50%;transform:translateY(-50%);width:20px;height:20px;border-radius:999px;border:none;background:#CBD5E1;color:#FFFFFF;display:none;align-items:center;justify-content:center;padding:0;cursor:pointer;line-height:1;">
@@ -5745,7 +5745,7 @@
     }, { passive: true });
   })();
 
-  const APP_VERSION_NUM = 167;
+  const APP_VERSION_NUM = 168;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     if ('serviceWorker' in navigator) {
