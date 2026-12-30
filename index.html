@@ -1848,7 +1848,7 @@
 
   <!-- 장보기 리스트 시트 -->
   <div class="backdrop" id="shopBackdrop" aria-hidden="true" style="z-index:115;">
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shopTitle" style="height:82vh;max-height:82vh;display:flex;flex-direction:column;">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shopTitle" style="position:relative;height:82vh;max-height:82vh;display:flex;flex-direction:column;">
       <div class="sheet-head" style="align-items:center;">
         <div style="min-width:0;">
           <h2 id="shopTitle" style="margin:0;font-size:18px;">장보기 리스트</h2>
@@ -1858,7 +1858,14 @@
           <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
         </button>
       </div>
-      <div id="shopListBody" style="flex:1;min-height:0;overflow-y:auto;padding:8px 0 24px;display:flex;flex-direction:column;gap:2px;border-top:1px solid rgba(15,23,42,0.06);margin-top:6px;"></div>
+      <div id="shopListBody" style="flex:1;min-height:0;overflow-y:auto;padding:8px 0 78px;display:flex;flex-direction:column;gap:2px;border-top:1px solid rgba(15,23,42,0.06);margin-top:6px;"></div>
+      <a id="shopCoupangBtn" href="https://m.coupang.com/" target="_blank" rel="noopener noreferrer" aria-label="쿠팡 열기"
+         style="position:absolute;right:16px;bottom:calc(env(safe-area-inset-bottom, 0px) + 16px);height:42px;padding:0 14px;border-radius:999px;background:#FFFFFF;border:1px solid rgba(15,23,42,0.1);box-shadow:0 6px 18px rgba(15,23,42,0.13);display:inline-flex;align-items:center;gap:4px;text-decoration:none;z-index:5;">
+        <span style="font-size:14.5px;font-weight:900;letter-spacing:-0.03em;line-height:1;display:inline-flex;align-items:baseline;">
+          <span style="color:#E52528;">c</span><span style="color:#E52528;">o</span><span style="color:#E52528;">u</span><span style="color:#F58220;">p</span><span style="color:#F2C200;">a</span><span style="color:#78BE20;">n</span><span style="color:#0099DC;">g</span>
+        </span>
+        <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" style="stroke:#64748B;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round;margin-left:1px;"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg>
+      </a>
     </div>
   </div>
 
@@ -5309,6 +5316,17 @@
     if (sub) {
       sub.textContent = remain > 0 ? `살 것 ${remain}개` : '한 줄씩 적으면 다음 줄이 자동으로 생겨요';
     }
+    const cpBtn = $('shopCoupangBtn');
+    if (cpBtn) {
+      const firstUnchecked = data.find(x => !x.done && String(x.text || '').trim());
+      if (firstUnchecked) {
+        cpBtn.setAttribute('href', 'https://m.coupang.com/nm/search?q=' + encodeURIComponent(String(firstUnchecked.text).trim()));
+        cpBtn.setAttribute('aria-label', '쿠팡에서 ' + String(firstUnchecked.text).trim() + ' 검색');
+      } else {
+        cpBtn.setAttribute('href', 'https://m.coupang.com/');
+        cpBtn.setAttribute('aria-label', '쿠팡 열기');
+      }
+    }
   }
   function makeShopCheckStyle(done) {
     return done
@@ -5551,7 +5569,7 @@
   })();
 
   // 자동 버전 업데이트 감지 팝업 (GitHub Pages PWA 전용)
-  const APP_VERSION_NUM = 138;
+  const APP_VERSION_NUM = 139;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     let dismissedVer = 0;
