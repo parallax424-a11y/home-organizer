@@ -893,7 +893,12 @@
     min-height: 42px;
     font-size: 14px;
     background: transparent;
+    outline: none;
+    border: none;
+    box-shadow: none;
   }
+
+  .search-input:focus, .search-input:focus-visible { outline: none; box-shadow: none; }
 
   .search-input::placeholder { color: var(--faint); }
 
@@ -1556,7 +1561,7 @@
         </div>
         <p class="summary-line" id="summaryLine"></p>
       </div>
-      <button type="button" id="backupCopyBtn" aria-label="데이터 복사" style="flex-shrink:0;width:56px;height:36px;margin-right:92px;padding:0;border:none;background:transparent;color:transparent;font-size:0;cursor:pointer;opacity:0;-webkit-tap-highlight-color:transparent;"></button>
+      <button type="button" id="backupCopyBtn" aria-label="데이터 복사" style="flex-shrink:0;width:76px;height:36px;padding:0;border:none;background:transparent;color:transparent;font-size:0;cursor:pointer;opacity:0;-webkit-tap-highlight-color:transparent;"></button>
       <button type="button" class="top-add-btn hidden" id="topAddBtn" aria-hidden="true">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
         <span id="topAddLabel">재료 담기</span>
@@ -1612,7 +1617,7 @@
     <div id="boardControls" style="display:flex;align-items:center;gap:6px;width:100%;margin-top:2px;box-sizing:border-box;">
       <div class="search-wrap" style="flex:1;min-width:0;height:36px;min-height:36px;">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg>
-        <input class="search-input" id="searchInput" type="search" placeholder="품목 이름이나 메모 검색" autocomplete="off">
+        <input class="search-input" id="searchInput" name="salimjang_main_q" type="text" enterkeyhint="search" placeholder="품목 이름이나 메모 검색" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none">
         <button type="button" class="search-clear hidden" id="searchClear" aria-label="검색어 지우기">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </button>
@@ -1863,7 +1868,7 @@
     </div>
   </div>
 
-  <div id="fixedFoodBtns" style="position:fixed;top:calc(env(safe-area-inset-top, 0px) + 12px);right:16px;z-index:45;display:none;align-items:center;gap:6px;">
+  <div id="fixedFoodBtns" style="position:fixed;top:calc(env(safe-area-inset-top, 0px) + 10px);right:16px;z-index:45;display:none;align-items:center;gap:6px;">
     <button type="button" id="fixedRecipeBtn" aria-label="냉털 메뉴 추천" title="냉털 메뉴 추천" style="width:38px;height:38px;border-radius:12px;border:1px solid rgba(15,23,42,0.12);background:rgba(255,255,255,0.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(15,23,42,0.14);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;">
       <svg width="23" height="23" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M9.5 6.8c0-1.2 1-1.6 1-2.8M14 6.4c0-1.2 1-1.6 1-2.8M18.5 6.8c0-1.2 1-1.6 1-2.8" stroke="#94A3B8" stroke-width="1.5" stroke-linecap="round"/><path d="M3.8 13.5h2.2M22 13.5h2.2" stroke="#475569" stroke-width="2.4" stroke-linecap="round"/><path d="M6 12h16v6.2a4.8 4.8 0 0 1-4.8 4.8H10.8A4.8 4.8 0 0 1 6 18.2V12z" fill="#64748B" stroke="#334155" stroke-width="1.2"/><ellipse cx="14" cy="12" rx="8" ry="2.6" fill="#FDE68A" stroke="#334155" stroke-width="1.2"/><circle cx="11.2" cy="11.6" r="1.45" fill="#FFFFFF"/><circle cx="14.5" cy="12.1" r="1.05" fill="#FB923C"/><circle cx="16.9" cy="11.4" r="0.9" fill="#FFFFFF"/><circle cx="12.8" cy="8.9" r="0.9" fill="#FED7AA"/><circle cx="16.2" cy="8.3" r="0.7" fill="#FDE68A"/></svg>
     </button>
@@ -2485,9 +2490,34 @@
     card.style.position = 'relative';
 
     const ffb = $('fixedFoodBtns');
-    if (ffb) {
-      ffb.style.display = (currentTab === 'fridge' || currentTab === 'pantry') ? 'inline-flex' : 'none';
+    if (ffb) ffb.style.display = 'none';
+    if (currentTab === 'fridge' || currentTab === 'pantry') {
+      const inCardBtns = document.createElement('div');
+      inCardBtns.id = 'inCardFoodBtns';
+      inCardBtns.style.cssText = 'position:absolute;top:6px;right:6px;z-index:25;display:inline-flex;align-items:center;gap:6px;';
+      const rBtn = document.createElement('button');
+      rBtn.type = 'button';
+      rBtn.setAttribute('aria-label', '냉털 메뉴 추천');
+      rBtn.title = '냉털 메뉴 추천';
+      rBtn.style.cssText = 'width:34px;height:34px;border-radius:10px;border:1px solid rgba(15,23,42,0.10);background:rgba(255,255,255,0.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(15,23,42,0.08);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;';
+      rBtn.innerHTML = '<svg width="22" height="22" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M9.5 6.8c0-1.2 1-1.6 1-2.8M14 6.4c0-1.2 1-1.6 1-2.8M18.5 6.8c0-1.2 1-1.6 1-2.8" stroke="#94A3B8" stroke-width="1.5" stroke-linecap="round"/><path d="M3.8 13.5h2.2M22 13.5h2.2" stroke="#475569" stroke-width="2.4" stroke-linecap="round"/><path d="M6 12h16v6.2a4.8 4.8 0 0 1-4.8 4.8H10.8A4.8 4.8 0 0 1 6 18.2V12z" fill="#64748B" stroke="#334155" stroke-width="1.2"/><ellipse cx="14" cy="12" rx="8" ry="2.6" fill="#FDE68A" stroke="#334155" stroke-width="1.2"/><circle cx="11.2" cy="11.6" r="1.45" fill="#FFFFFF"/><circle cx="14.5" cy="12.1" r="1.05" fill="#FB923C"/><circle cx="16.9" cy="11.4" r="0.9" fill="#FFFFFF"/><circle cx="12.8" cy="8.9" r="0.9" fill="#FED7AA"/><circle cx="16.2" cy="8.3" r="0.7" fill="#FDE68A"/></svg>';
+      rBtn.onclick = (e) => { e.stopPropagation(); openRecipeSheet(); };
+
+      const mBtn = document.createElement('button');
+      mBtn.type = 'button';
+      mBtn.setAttribute('aria-label', '주간 식단 기록');
+      mBtn.title = '주간 식단 기록';
+      mBtn.style.cssText = 'width:34px;height:34px;border-radius:10px;border:1px solid rgba(15,23,42,0.10);background:rgba(255,255,255,0.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(15,23,42,0.08);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;';
+      mBtn.innerHTML = '<svg width="21" height="21" viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect x="4" y="6.5" width="20" height="17.5" rx="3.5" fill="#FFFFFF" stroke="#334155" stroke-width="1.5"/><path d="M4 10.5c0-2.2 1.8-4 4-4h12c2.2 0 4 1.8 4 4v1.8H4v-1.8z" fill="#60A5FA" stroke="#334155" stroke-width="1.5"/><path d="M9.5 4.2v4M18.5 4.2v4" stroke="#334155" stroke-width="2" stroke-linecap="round"/><circle cx="9.2" cy="16.2" r="1.15" fill="#CBD5E1"/><circle cx="14" cy="16.2" r="1.15" fill="#CBD5E1"/><circle cx="18.8" cy="16.2" r="1.15" fill="#CBD5E1"/><circle cx="9.2" cy="20" r="1.15" fill="#CBD5E1"/><path d="M13.2 20l1.6 1.6 3.5-3.4" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      mBtn.onclick = (e) => { e.stopPropagation(); openMealPlanSheet(); };
+
+      inCardBtns.append(rBtn, mBtn);
+      card.appendChild(inCardBtns);
+      window._salimjangFoodCard = card;
+    } else {
+      window._salimjangFoodCard = null;
     }
+    if (typeof window._syncFixedFoodBtns === 'function') window._syncFixedFoodBtns();
 
     // Swipe left/right on illustration card to switch tabs
     let swX = 0, swY = 0;
@@ -3483,6 +3513,12 @@
     searchQuery = e.target.value;
     $('searchClear').classList.toggle('hidden', !searchQuery);
     renderBoard(loadAllItems());
+  });
+  $('searchInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      $('searchInput').blur();
+    }
   });
   $('searchClear').onclick = () => {
     searchQuery = '';
@@ -4967,6 +5003,23 @@
   if ($('listMealPlanBtn')) $('listMealPlanBtn').onclick = openMealPlanSheet;
   if ($('fixedRecipeBtn')) $('fixedRecipeBtn').onclick = () => openRecipeSheet();
   if ($('fixedMealBtn')) $('fixedMealBtn').onclick = () => openMealPlanSheet();
+  window._syncFixedFoodBtns = () => {
+    const ffb = $('fixedFoodBtns');
+    const icb = $('inCardFoodBtns');
+    const cardEl = window._salimjangFoodCard;
+    if (!ffb) return;
+    if ((currentTab !== 'fridge' && currentTab !== 'pantry') || !cardEl || !document.body.contains(cardEl)) {
+      ffb.style.display = 'none';
+      if (icb) icb.style.visibility = 'visible';
+      return;
+    }
+    const rect = cardEl.getBoundingClientRect();
+    const pin = (rect.top + 6) <= 10;
+    ffb.style.display = pin ? 'inline-flex' : 'none';
+    if (icb) icb.style.visibility = pin ? 'hidden' : 'visible';
+  };
+  window.addEventListener('scroll', window._syncFixedFoodBtns, { passive: true });
+  window.addEventListener('resize', window._syncFixedFoodBtns, { passive: true });
   if ($('mealPlanClose')) $('mealPlanClose').onclick = closeMealPlanSheet;
   if ($('mealPlanBackdrop')) $('mealPlanBackdrop').onclick = e => { if (e.target === $('mealPlanBackdrop')) closeMealPlanSheet(); };
   if ($('mpPrevWeek')) $('mpPrevWeek').onclick = () => { mpWeekOffset -= 1; renderMealPlan(); };
