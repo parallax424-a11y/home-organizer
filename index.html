@@ -2507,7 +2507,7 @@
       const isSplitFreeze = (locId === 'fridge-freeze' && (shelfId === 1 || shelfId === 2));
       const isCoolDoor = (locId === 'fridge-cool' && shelfId === 6);
       const isFreezeDoor = (locId === 'fridge-freeze' && shelfId === 5);
-      const maxVisible = (tab === 'living' || tab === 'pantry' || isCoolDoor) ? 6 : (tab === 'vanity' ? 5 : (isSplitFreeze ? 2 : (isFreezeDoor ? 4 : 4)));
+      const maxVisible = (tab === 'living' || tab === 'pantry' || isCoolDoor) ? 6 : (tab === 'vanity' ? 5 : (isSplitFreeze ? 2 : (isFreezeDoor ? 2 : 4)));
       const shown = items.slice(0, maxVisible);
       const hiddenCount = items.length - shown.length;
       shown.forEach(item => div.appendChild(makeSticker(item, tab, small)));
@@ -5500,7 +5500,7 @@
   })();
 
   // 자동 버전 업데이트 감지 팝업 (GitHub Pages PWA 전용)
-  const APP_VERSION_NUM = 128;
+  const APP_VERSION_NUM = 129;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     let dismissedVer = 0;
