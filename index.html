@@ -1619,11 +1619,8 @@
       <button type="button" class="sample-clear-btn" id="clearSamplesBtn">예시 지우기</button>
     </div>
 
-    <!-- Visual Scene Container -->
-    <div id="visualWrap"></div>
-
-    <!-- Persistent Search & Date Sort Bar above Board -->
-    <div id="boardControls" style="display:flex;align-items:center;gap:6px;width:100%;margin-top:2px;box-sizing:border-box;">
+    <!-- Persistent Search & Date Sort Bar above Visual Scene -->
+    <div id="boardControls" style="display:flex;align-items:center;gap:6px;width:100%;margin-top:0;margin-bottom:2px;box-sizing:border-box;">
       <div class="search-wrap" style="flex:1;min-width:0;height:36px;min-height:36px;">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg>
         <input class="search-input" id="searchInput" name="salimjang_main_q" type="text" enterkeyhint="search" placeholder="품목 이름이나 메모 검색" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none">
@@ -1633,6 +1630,9 @@
       </div>
       <button type="button" id="boardSortBtn" aria-label="날짜순 정렬 전환" style="flex:0 0 auto;height:36px;padding:0 11px;border-radius:11px;border:1px solid rgba(15,23,42,0.10);background:#FFFFFF;color:#334155;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:3px;cursor:pointer;white-space:nowrap;box-shadow:0 1px 3px rgba(15,23,42,0.04);">날짜 ↑</button>
     </div>
+
+    <!-- Visual Scene Container -->
+    <div id="visualWrap"></div>
 
     <!-- Item Board Container -->
     <div id="boardWrap"></div>
@@ -5711,7 +5711,7 @@
     }, { passive: true });
   })();
 
-  const APP_VERSION_NUM = 146;
+  const APP_VERSION_NUM = 147;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     let dismissedVer = 0;
