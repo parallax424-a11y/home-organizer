@@ -1654,80 +1654,90 @@
         </button>
       </div>
 
-      <form id="itemForm" novalidate style="display:flex;flex-direction:column;gap:9px;">
-        <div class="field">
-          <span class="field-label">보관 위치</span>
-          <div class="seg-row" id="locationSeg" style="flex-wrap:nowrap;gap:4px;"></div>
-        </div>
-
-        <div class="field" id="shelfField">
-          <span class="field-label">선반 / 칸 위치</span>
-          <div class="seg-row" id="shelfSeg"></div>
-        </div>
-
-        <div class="field">
-          <label for="fName">품목 이름</label>
-          <div style="display:flex;align-items:center;gap:6px;width:100%;">
-            <input class="input" id="fName" type="text" placeholder="예: 계란, 김치, 라면, 선크림" required maxlength="40" style="flex:1;min-width:0;height:38px;">
-            <button type="button" id="openIconModalBtn" aria-label="아이콘 선택" style="flex:0 0 auto;height:38px;padding:0 10px 0 7px;border-radius:10px;border:1.5px solid #CBD5E1;background:#FFFFFF;color:#334155;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;">
-              <img id="iconTriggerImg" src="icons/green-onion.png" alt="" style="width:22px;height:22px;object-fit:contain;flex-shrink:0;">
-              <span id="iconTriggerText">아이콘</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="fQty">수량 / 양</label>
-          <div style="display:flex;align-items:center;gap:4px;width:100%;">
-            <div style="display:inline-flex;align-items:center;gap:2px;flex-shrink:0;">
-              <button type="button" class="step-btn" id="modalQtyMinus" aria-label="수량 1 줄이기" style="width:28px;min-width:28px;height:36px;min-height:36px;padding:0;border-radius:9px;font-size:16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;">−</button>
-              <input class="input" id="fQty" type="number" inputmode="decimal" min="0" step="any" value="1" required style="width:44px;height:36px;padding:0 2px;text-align:center;flex-shrink:0;font-size:14px;font-weight:600;">
-              <button type="button" class="step-btn" id="modalQtyPlus" aria-label="수량 1 늘리기" style="width:28px;min-width:28px;height:36px;min-height:36px;padding:0;border-radius:9px;font-size:16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;">+</button>
+      <form id="itemForm" novalidate style="display:flex;flex-direction:column;gap:8px;">
+        <!-- 1. 기본 정보 (품목 · 수량) -->
+        <div style="display:flex;flex-direction:column;gap:7px;padding:10px;border-radius:14px;background:#F8FAFC;border:1px solid #E2E8F0;">
+          <div class="field" style="gap:4px;">
+            <label for="fName">품목 이름</label>
+            <div style="display:flex;align-items:center;gap:6px;width:100%;">
+              <input class="input" id="fName" type="text" placeholder="예: 계란, 김치, 라면, 선크림" required maxlength="40" style="flex:1;min-width:0;height:38px;">
+              <button type="button" id="openIconModalBtn" aria-label="아이콘 선택" style="flex:0 0 auto;height:38px;padding:0 10px 0 7px;border-radius:10px;border:1.5px solid #CBD5E1;background:#FFFFFF;color:#334155;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;">
+                <img id="iconTriggerImg" src="icons/green-onion.png" alt="" style="width:22px;height:22px;object-fit:contain;flex-shrink:0;">
+                <span id="iconTriggerText">아이콘</span>
+              </button>
             </div>
-            <div class="unit-row" id="unitRow" style="flex:1;min-width:0;flex-wrap:nowrap;gap:3px;"></div>
           </div>
-        </div>
 
-        <div class="field hidden" id="iconPickerField">
-          <span class="field-label" id="iconPickerLabel">아이콘 / 용기 모양</span>
-          <div class="icon-picker-row" id="iconPickerRow"></div>
-        </div>
-
-        <div class="field" style="gap:6px;">
-          <div style="display:flex;align-items:center;gap:5px;width:100%;">
-            <div class="seg-row" id="dateTypeSeg" style="flex-wrap:nowrap;gap:2px;flex-shrink:0;">
-              <button type="button" class="seg-btn" data-datetype="expiry" aria-pressed="true" style="min-height:38px;height:38px;padding:0 7px;font-size:11.5px;white-space:nowrap;">유통기한</button>
-              <button type="button" class="seg-btn" data-datetype="mfg" aria-pressed="false" style="min-height:38px;height:38px;padding:0 7px;font-size:11.5px;white-space:nowrap;">제조일자</button>
+          <div class="field" style="gap:4px;">
+            <label for="fQty">수량 / 양</label>
+            <div style="display:flex;align-items:center;gap:4px;width:100%;">
+              <div style="display:inline-flex;align-items:center;gap:2px;flex-shrink:0;">
+                <button type="button" class="step-btn" id="modalQtyMinus" aria-label="수량 1 줄이기" style="width:28px;min-width:28px;height:36px;min-height:36px;padding:0;border-radius:9px;font-size:16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;">−</button>
+                <input class="input" id="fQty" type="number" inputmode="decimal" min="0" step="any" value="1" required style="width:44px;height:36px;padding:0 2px;text-align:center;flex-shrink:0;font-size:14px;font-weight:600;">
+                <button type="button" class="step-btn" id="modalQtyPlus" aria-label="수량 1 늘리기" style="width:28px;min-width:28px;height:36px;min-height:36px;padding:0;border-radius:9px;font-size:16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;">+</button>
+              </div>
+              <div class="unit-row" id="unitRow" style="flex:1;min-width:0;flex-wrap:nowrap;gap:3px;"></div>
             </div>
-            <input class="input" id="fExpiry" type="date" style="flex:1;min-width:0;height:38px;padding:0 6px;font-size:12.5px;">
-            <button type="button" id="openedBtn" aria-pressed="false" title="개봉 표시 (연노랑)" aria-label="개봉 표시" style="flex:0 0 38px;width:38px;height:38px;border-radius:10px;border:1.5px solid #CBD5E1;background:#FFFFFF;color:#94A3B8;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:all .15s;">
-              <svg id="openedIcon" viewBox="0 0 28 28" width="21" height="21" fill="none" aria-hidden="true">
-                <path d="M5.5 11.5L14 15.5l8.5-4v9.2a1.2 1.2 0 0 1-.7 1.1L14.5 25a1.2 1.2 0 0 1-1 0l-7.3-3.2a1.2 1.2 0 0 1-.7-1.1v-9.2z" id="openedBoxBody" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-                <path d="M14 15.5v9.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-                <path d="M5.5 11.5L2.8 8.3l8.1-3.8 3.1 3.5-8.5 3.5z" fill="currentColor" opacity="0.18" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-                <path d="M22.5 11.5l2.7-3.2-8.1-3.8L14 8l8.5 3.5z" fill="currentColor" opacity="0.18" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-              </svg>
-            </button>
-            <button type="button" id="alertUrgentBtn" aria-pressed="false" title="유통기한 임박(비상등)에 표시" aria-label="유통기한 임박에 표시" style="flex:0 0 38px;width:38px;height:38px;border-radius:10px;border:1.5px solid #CBD5E1;background:#FFFFFF;color:#94A3B8;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:all .15s;">
-              <svg id="alertUrgentIcon" viewBox="0 0 28 28" width="21" height="21" fill="none" aria-hidden="true">
-                <path d="M14 3.5v2.6M6.8 6.8l1.9 1.9M21.2 6.8l-1.9 1.9M4.2 13.2h2.2M21.6 13.2h2.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.45"/>
-                <path id="sirenDome" d="M8.5 18.5v-3.8a5.5 5.5 0 0 1 11 0v3.8H8.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-                <path d="M11.5 13.2a2.8 2.8 0 0 1 2.2-1.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
-                <rect x="6.5" y="18.5" width="15" height="3.8" rx="1.6" fill="currentColor" opacity="0.2" stroke="currentColor" stroke-width="1.8"/>
-              </svg>
-            </button>
           </div>
-          <div class="preset-row" style="flex-wrap:nowrap;gap:4px;">
-            <button type="button" class="preset-btn" id="todayDateBtn" style="flex:1;min-width:0;min-height:32px;height:32px;padding:0 4px;font-size:11.5px;white-space:nowrap;">오늘</button>
-            <button type="button" class="preset-btn" data-days="1" style="flex:1;min-width:0;min-height:32px;height:32px;padding:0 4px;font-size:11.5px;white-space:nowrap;">+1일</button>
-            <button type="button" class="preset-btn" data-days="7" style="flex:1;min-width:0;min-height:32px;height:32px;padding:0 4px;font-size:11.5px;white-space:nowrap;">+1주</button>
-            <button type="button" class="preset-btn" data-months="1" style="flex:1;min-width:0;min-height:32px;height:32px;padding:0 4px;font-size:11.5px;white-space:nowrap;">+1달</button>
-            <button type="button" class="preset-btn" data-years="1" style="flex:1;min-width:0;min-height:32px;height:32px;padding:0 4px;font-size:11.5px;white-space:nowrap;">+1년</button>
-            <button type="button" class="preset-btn" id="clearDateBtn" style="flex:1.15;min-width:0;min-height:32px;height:32px;padding:0 4px;font-size:11.5px;white-space:nowrap;color:#64748B;">지우기</button>
+
+          <div class="field hidden" id="iconPickerField">
+            <span class="field-label" id="iconPickerLabel">아이콘 / 용기 모양</span>
+            <div class="icon-picker-row" id="iconPickerRow"></div>
           </div>
         </div>
 
-        <div class="field" id="memoField" style="gap:4px;">
+        <!-- 2. 보관 위치 (공간 · 층/칸) -->
+        <div style="display:flex;flex-direction:column;gap:7px;padding:10px;border-radius:14px;background:#F4F9FF;border:1px solid #DBEAFE;">
+          <div class="field" style="gap:4px;">
+            <span class="field-label">보관 위치</span>
+            <div class="seg-row" id="locationSeg" style="flex-wrap:nowrap;gap:4px;"></div>
+          </div>
+
+          <div class="field" id="shelfField" style="gap:4px;">
+            <span class="field-label">선반 / 칸 위치</span>
+            <div class="seg-row" id="shelfSeg"></div>
+          </div>
+        </div>
+
+        <!-- 3. 기한 · 상태 (날짜 · 개봉 · 임박) -->
+        <div style="display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:14px;background:#FFFBEB;border:1px solid #FDE68A;">
+          <div class="field" style="gap:6px;">
+            <div style="display:flex;align-items:center;gap:5px;width:100%;">
+              <div class="seg-row" id="dateTypeSeg" style="flex-wrap:nowrap;gap:2px;flex-shrink:0;">
+                <button type="button" class="seg-btn" data-datetype="expiry" aria-pressed="true" style="min-height:38px;height:38px;padding:0 7px;font-size:11.5px;white-space:nowrap;">유통기한</button>
+                <button type="button" class="seg-btn" data-datetype="mfg" aria-pressed="false" style="min-height:38px;height:38px;padding:0 7px;font-size:11.5px;white-space:nowrap;">제조일자</button>
+              </div>
+              <input class="input" id="fExpiry" type="date" style="flex:1;min-width:0;height:38px;padding:0 6px;font-size:12.5px;">
+              <button type="button" id="openedBtn" aria-pressed="false" title="개봉 표시 (연노랑)" aria-label="개봉 표시" style="flex:0 0 38px;width:38px;height:38px;border-radius:10px;border:1.5px solid #CBD5E1;background:#FFFFFF;color:#94A3B8;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:all .15s;">
+                <svg id="openedIcon" viewBox="0 0 28 28" width="21" height="21" fill="none" aria-hidden="true">
+                  <path d="M5.5 11.5L14 15.5l8.5-4v9.2a1.2 1.2 0 0 1-.7 1.1L14.5 25a1.2 1.2 0 0 1-1 0l-7.3-3.2a1.2 1.2 0 0 1-.7-1.1v-9.2z" id="openedBoxBody" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                  <path d="M14 15.5v9.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                  <path d="M5.5 11.5L2.8 8.3l8.1-3.8 3.1 3.5-8.5 3.5z" fill="currentColor" opacity="0.18" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                  <path d="M22.5 11.5l2.7-3.2-8.1-3.8L14 8l8.5 3.5z" fill="currentColor" opacity="0.18" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                </svg>
+              </button>
+              <button type="button" id="alertUrgentBtn" aria-pressed="false" title="유통기한 임박(비상등)에 표시" aria-label="유통기한 임박에 표시" style="flex:0 0 38px;width:38px;height:38px;border-radius:10px;border:1.5px solid #CBD5E1;background:#FFFFFF;color:#94A3B8;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:all .15s;">
+                <svg id="alertUrgentIcon" viewBox="0 0 28 28" width="21" height="21" fill="none" aria-hidden="true">
+                  <path d="M14 3.5v2.6M6.8 6.8l1.9 1.9M21.2 6.8l-1.9 1.9M4.2 13.2h2.2M21.6 13.2h2.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.45"/>
+                  <path id="sirenDome" d="M8.5 18.5v-3.8a5.5 5.5 0 0 1 11 0v3.8H8.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M11.5 13.2a2.8 2.8 0 0 1 2.2-1.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+                  <rect x="6.5" y="18.5" width="15" height="3.8" rx="1.6" fill="currentColor" opacity="0.2" stroke="currentColor" stroke-width="1.8"/>
+                </svg>
+              </button>
+            </div>
+            <div class="preset-row" style="flex-wrap:nowrap;gap:4px;">
+              <button type="button" class="preset-btn" id="todayDateBtn" style="flex:1;min-width:0;min-height:32px;height:32px;padding:0 4px;font-size:11.5px;white-space:nowrap;">오늘</button>
+              <button type="button" class="preset-btn" data-days="1" style="flex:1;min-width:0;min-height:32px;height:32px;padding:0 4px;font-size:11.5px;white-space:nowrap;">+1일</button>
+              <button type="button" class="preset-btn" data-days="7" style="flex:1;min-width:0;min-height:32px;height:32px;padding:0 4px;font-size:11.5px;white-space:nowrap;">+1주</button>
+              <button type="button" class="preset-btn" data-months="1" style="flex:1;min-width:0;min-height:32px;height:32px;padding:0 4px;font-size:11.5px;white-space:nowrap;">+1달</button>
+              <button type="button" class="preset-btn" data-years="1" style="flex:1;min-width:0;min-height:32px;height:32px;padding:0 4px;font-size:11.5px;white-space:nowrap;">+1년</button>
+              <button type="button" class="preset-btn" id="clearDateBtn" style="flex:1.15;min-width:0;min-height:32px;height:32px;padding:0 4px;font-size:11.5px;white-space:nowrap;color:#64748B;">지우기</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. 메모 -->
+        <div class="field" id="memoField" style="gap:4px;padding:0 2px;">
           <label for="fMemo">메모 (선택)</label>
           <input class="input" id="fMemo" type="text" placeholder="예: 개봉 26.12, 미개봉 여분" maxlength="60" style="height:36px;padding:0 10px;font-size:13px;">
         </div>
