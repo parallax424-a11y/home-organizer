@@ -2886,7 +2886,8 @@
           if (shItems.length === 0 && q) return;
 
           const shLabel = document.createElement('div');
-          shLabel.style.cssText = `display:flex;align-items:center;gap:6px;margin:${visibleShelfIdx === 0 ? '2px' : '14px'} 0 6px;padding:0 4px;font-size:12px;font-weight:700;`;
+          const shDivColor = tabLocs.length > 1 ? zoneBorder : '#E2E8F0';
+          shLabel.style.cssText = `display:flex;align-items:center;gap:6px;margin:${visibleShelfIdx === 0 ? '2px' : '12px'} 0 6px;padding:${visibleShelfIdx === 0 ? '0' : '11px'} 4px 0;${visibleShelfIdx === 0 ? '' : `border-top:1px solid ${shDivColor};`}font-size:12px;font-weight:700;`;
           visibleShelfIdx += 1;
 
           const shName = document.createElement('span');
@@ -5681,7 +5682,7 @@
     }, { passive: true });
   })();
 
-  const APP_VERSION_NUM = 152;
+  const APP_VERSION_NUM = 153;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     const DISMISS_KEY = 'salimjang_upd_dismissed_ver';
