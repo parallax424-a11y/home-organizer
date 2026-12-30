@@ -4389,8 +4389,14 @@
           st.reserved.forEach(r => {
             const eaten = st.isChecked && (st.usedMap ? (Number(st.usedMap[r.itemId]) || 0) > 0 : true);
             const chip = document.createElement('span');
-            chip.style.cssText = `font-size:10px;font-weight:600;padding:1.5px 5px;border-radius:5px;line-height:1.25;white-space:nowrap;${eaten ? 'background:#F1F5F9;color:#64748B;text-decoration:line-through;' : 'background:#FEF9C3;color:#854D0E;border:1px solid rgba(202,138,4,0.18);'}`;
+            chip.style.cssText = `font-size:10px;font-weight:600;padding:1.5px 5px;border-radius:5px;line-height:1.25;white-space:nowrap;cursor:pointer;${eaten ? 'background:#F1F5F9;color:#64748B;text-decoration:line-through;' : 'background:#FEF9C3;color:#854D0E;border:1px solid rgba(202,138,4,0.18);'}`;
             chip.textContent = `${r.name} ${formatQty(r.qty)}${r.unit || ''}`;
+            chip.onclick = e => {
+              e.stopPropagation();
+              mpExpanded.set(dk, m.key);
+              mpAutoFocusMeal = null;
+              renderMealPlan();
+            };
             sMain.appendChild(chip);
           });
           if (st.hasMenu || st.reserved.length > 0) {
@@ -5512,7 +5518,7 @@
   })();
 
   // 자동 버전 업데이트 감지 팝업 (GitHub Pages PWA 전용)
-  const APP_VERSION_NUM = 133;
+  const APP_VERSION_NUM = 134;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     let dismissedVer = 0;
