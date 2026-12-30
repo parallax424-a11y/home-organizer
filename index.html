@@ -4156,18 +4156,77 @@
 
         topRow.append(cap, actions);
 
+        const inpWrap = document.createElement('div');
+        inpWrap.style.cssText = 'position:relative;display:flex;align-items:center;min-width:0;';
         const inp = document.createElement('input');
         inp.type = 'text';
         inp.value = dayEntry[mealKey] || '';
         inp.placeholder = placeholder;
-        inp.style.cssText = 'width:100%;box-sizing:border-box;padding:7px 9px;border-radius:8px;border:1px solid rgba(15,23,42,0.12);background:#FFFFFF;font-size:13px;color:#0F172A;outline:none;';
+        inp.style.cssText = 'width:100%;box-sizing:border-box;padding:7px 26px 7px 9px;border-radius:8px;border:1px solid rgba(15,23,42,0.12);background:#FFFFFF;font-size:13px;color:#0F172A;outline:none;';
+        const clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.setAttribute('aria-label', `${labelText} 비우기`);
+        clearBtn.title = `${labelText} 비우기`;
+        const syncClearVis = () => {
+          clearBtn.style.display = (inp.value.length > 0 || reserved.length > 0) ? 'inline-flex' : 'none';
+        };
+        clearBtn.style.cssText = 'position:absolute;right:5px;top:50%;transform:translateY(-50%);width:18px;height:18px;border-radius:999px;border:none;background:#E2E8F0;color:#64748B;display:none;align-items:center;justify-content:center;padding:0;cursor:pointer;line-height:1;';
+        clearBtn.innerHTML = '<svg width="10" height="10" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.2 4.2L11.8 11.8M11.8 4.2L4.2 11.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+        syncClearVis();
         inp.addEventListener('input', () => {
           const cur = loadWeekPlan(weekKey);
           if (!cur[dk] || typeof cur[dk] !== 'object') cur[dk] = { lunch: '', dinner: '' };
           cur[dk][mealKey] = inp.value;
           saveWeekPlan(weekKey, cur);
+          syncClearVis();
         });
-        wrap.append(topRow, inp);
+        clearBtn.onclick = () => {
+          const cur = loadWeekPlan(weekKey);
+          const entry = (cur[dk] && typeof cur[dk] === 'object') ? cur[dk] : { lunch: '', dinner: '' };
+          const prevItems = Array.isArray(entry[itemsKey]) ? entry[itemsKey] : [];
+          const prevUsed = (entry[mealKey + 'Used'] && typeof entry[mealKey + 'Used'] === 'object') ? entry[mealKey + 'Used'] : null;
+          let restoredCount = 0;
+          if (entry[checkedKey] && prevUsed) {
+            const allItems = loadAllItems();
+            const itemMap = new Map(allItems.map(x => [x.id, x]));
+            prevItems.forEach(r => {
+              const addBack = Number(prevUsed[r.itemId]) || 0;
+              if (addBack <= 0) return;
+              const live = itemMap.get(r.itemId);
+              if (live) {
+                live.qty = Number(((Number(live.qty) || 0) + addBack).toFixed(2));
+                saveItem(live);
+              } else {
+                saveItem({
+                  id: r.itemId,
+                  location: r.loc || 'fridge-cool',
+                  shelf: 1,
+                  icon: r.icon || '',
+                  name: r.name,
+                  qty: addBack,
+                  unit: r.unit || '개',
+                  expiry: '',
+                  dateType: 'expiry',
+                  alertUrgent: false,
+                  opened: false,
+                  memo: ''
+                });
+              }
+              restoredCount += 1;
+            });
+          }
+          entry[mealKey] = '';
+          delete entry[itemsKey];
+          delete entry[checkedKey];
+          delete entry[mealKey + 'Used'];
+          cur[dk] = entry;
+          saveWeekPlan(weekKey, cur);
+          if (restoredCount > 0) render();
+          renderMealPlan();
+          showToast(restoredCount > 0 ? `${labelText} 칸을 비우고 재고를 복구했어요` : `${labelText} 칸을 비웠어요`);
+        };
+        inpWrap.append(inp, clearBtn);
+        wrap.append(topRow, inpWrap);
 
         if (reserved.length > 0) {
           const chipBox = document.createElement('div');
