@@ -3641,10 +3641,32 @@
   if ($('iconModalBackdrop')) $('iconModalBackdrop').onclick = e => { if (e.target === $('iconModalBackdrop')) closeIconModal(); };
   if ($('fName')) $('fName').addEventListener('input', updateIconTriggerPreview);
 
+  let mainSearchFocused = false;
+  function keepMainViewTop() {
+    if (window.scrollY !== 0) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }
+  $('searchInput').addEventListener('focus', () => {
+    mainSearchFocused = true;
+    keepMainViewTop();
+    requestAnimationFrame(keepMainViewTop);
+    setTimeout(keepMainViewTop, 60);
+    setTimeout(keepMainViewTop, 180);
+    setTimeout(keepMainViewTop, 320);
+  });
+  $('searchInput').addEventListener('blur', () => {
+    mainSearchFocused = false;
+    keepMainViewTop();
+    setTimeout(keepMainViewTop, 80);
+    setTimeout(keepMainViewTop, 220);
+  });
   $('searchInput').addEventListener('input', e => {
     searchQuery = e.target.value;
     $('searchClear').classList.toggle('hidden', !searchQuery);
     renderBoard(loadAllItems());
+    keepMainViewTop();
+    requestAnimationFrame(keepMainViewTop);
   });
   $('searchInput').addEventListener('keydown', e => {
     if (e.key === 'Enter') {
@@ -3657,7 +3679,20 @@
     $('searchInput').value = '';
     $('searchClear').classList.add('hidden');
     renderBoard(loadAllItems());
+    keepMainViewTop();
+    requestAnimationFrame(keepMainViewTop);
   };
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', () => {
+      if (mainSearchFocused) {
+        keepMainViewTop();
+        requestAnimationFrame(keepMainViewTop);
+      }
+    }, { passive: true });
+    window.visualViewport.addEventListener('scroll', () => {
+      if (mainSearchFocused) keepMainViewTop();
+    }, { passive: true });
+  }
   if ($('boardSortBtn')) {
     $('boardSortBtn').onclick = () => {
       sortOrder = sortOrder === 'desc' ? 'asc' : 'desc';
@@ -5676,7 +5711,7 @@
     }, { passive: true });
   })();
 
-  const APP_VERSION_NUM = 145;
+  const APP_VERSION_NUM = 146;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     let dismissedVer = 0;
