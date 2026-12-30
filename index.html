@@ -4367,6 +4367,8 @@
           delete entry[meta.key + 'Used'];
           cur[dk] = entry;
           saveWeekPlan(weekKey, cur);
+          mpExpanded.delete(dk);
+          mpAutoFocusMeal = null;
           if (restoredCount > 0) render();
           renderMealPlan();
         };
