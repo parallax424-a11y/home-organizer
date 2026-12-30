@@ -1845,9 +1845,10 @@
         </button>
       </div>
       <div id="mealCheckBody" style="overflow-y:auto;padding:12px 0 14px;display:grid;grid-template-columns:1fr 1fr;gap:9px;"></div>
-      <div style="padding:10px 0 14px;border-top:1px solid rgba(15,23,42,0.06);display:flex;gap:8px;">
-        <button type="button" id="mcSkipBtn" style="flex:1;padding:10px 12px;border-radius:11px;border:1px solid rgba(15,23,42,0.12);background:#F8FAFC;color:#475569;font-size:13.5px;font-weight:600;cursor:pointer;">안 먹었어요</button>
-        <button type="button" id="mcConfirmBtn" style="flex:1.4;padding:10px 14px;border-radius:11px;border:none;background:#1B74D4;color:#FFFFFF;font-size:13.5px;font-weight:700;cursor:pointer;">확인 · 재고 차감</button>
+      <div style="padding:10px 0 14px;border-top:1px solid rgba(15,23,42,0.06);display:flex;gap:7px;">
+        <button type="button" id="mcResetBtn" style="flex:0.95;padding:10px 8px;border-radius:11px;border:1px solid rgba(15,23,42,0.14);background:#FFFFFF;color:#64748B;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;">되돌리기</button>
+        <button type="button" id="mcSkipBtn" style="flex:1;padding:10px 8px;border-radius:11px;border:1px solid rgba(244,63,94,0.22);background:#FFF1F2;color:#E11D48;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;">안 먹었어요</button>
+        <button type="button" id="mcConfirmBtn" style="flex:1.25;padding:10px 10px;border-radius:11px;border:none;background:#1B74D4;color:#FFFFFF;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;">확인 · 재고 차감</button>
       </div>
     </div>
   </div>
@@ -4688,6 +4689,12 @@
         subEl.textContent = '사용한 수량만큼 재고에서 차감돼요';
       }
     }
+    const resetBtn = $('mcResetBtn');
+    if (resetBtn) {
+      resetBtn.disabled = !prevChecked;
+      resetBtn.style.opacity = prevChecked ? '1' : '0.45';
+      resetBtn.style.cursor = prevChecked ? 'pointer' : 'default';
+    }
     renderMealCheckBody();
 
     const bd = $('mealCheckBackdrop');
@@ -4775,6 +4782,49 @@
     setTimeout(autoCheckDueMeals, 250);
   }
 
+  function resetMealCheck() {
+    const { weekKey, dk, mealKey, items } = mpCheckState;
+    const cur = loadWeekPlan(weekKey);
+    if (!cur[dk] || typeof cur[dk] !== 'object') {
+      closeMealCheckSheet();
+      return;
+    }
+    const allItems = loadAllItems();
+    const itemMap = new Map(allItems.map(x => [x.id, x]));
+    items.forEach(r => {
+      const addBack = Number(r.prevDeducted) || 0;
+      if (addBack <= 0) return;
+      const live = itemMap.get(r.itemId);
+      if (live) {
+        live.qty = Number(((Number(live.qty) || 0) + addBack).toFixed(2));
+        saveItem(live);
+      } else {
+        saveItem({
+          id: r.itemId,
+          location: r.loc || 'fridge-cool',
+          shelf: 1,
+          icon: r.icon || '',
+          name: r.name,
+          qty: addBack,
+          unit: r.unit || '개',
+          expiry: '',
+          dateType: 'expiry',
+          alertUrgent: false,
+          opened: false,
+          memo: ''
+        });
+      }
+    });
+    delete cur[dk][mealKey + 'Checked'];
+    delete cur[dk][mealKey + 'Used'];
+    saveWeekPlan(weekKey, cur);
+    closeMealCheckSheet();
+    render();
+    if ($('mealPlanBackdrop') && $('mealPlanBackdrop').classList.contains('open')) {
+      renderMealPlan();
+    }
+  }
+
   function autoCheckDueMeals() {
     if ($('mealCheckBackdrop') && $('mealCheckBackdrop').classList.contains('open')) return;
     if ($('mealPickBackdrop') && $('mealPickBackdrop').classList.contains('open')) return;
@@ -4821,6 +4871,7 @@
 
   if ($('mealCheckClose')) $('mealCheckClose').onclick = closeMealCheckSheet;
   if ($('mealCheckBackdrop')) $('mealCheckBackdrop').onclick = e => { if (e.target === $('mealCheckBackdrop')) closeMealCheckSheet(); };
+  if ($('mcResetBtn')) $('mcResetBtn').onclick = () => resetMealCheck();
   if ($('mcSkipBtn')) $('mcSkipBtn').onclick = () => confirmMealCheck(false);
   if ($('mcConfirmBtn')) $('mcConfirmBtn').onclick = () => confirmMealCheck(true);
 
