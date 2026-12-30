@@ -2,7 +2,7 @@
 <html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>살림장</title>
 <style>
   :root {
@@ -1815,8 +1815,8 @@
   </div>
 
   <!-- 주간 식단 기록 시트 -->
-  <div class="backdrop" id="mealPlanBackdrop" aria-hidden="true">
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mealPlanTitle" style="height:calc(var(--app-h, 100vh) * 0.86);max-height:calc(var(--app-h, 100vh) * 0.86);display:flex;flex-direction:column;overflow:hidden;">
+  <div class="backdrop" id="mealPlanBackdrop" aria-hidden="true" style="align-items:flex-start;padding-top:calc(env(safe-area-inset-top, 0px) + 44px);">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mealPlanTitle" style="height:calc(var(--app-h, 100vh) * 0.86);max-height:calc(var(--app-h, 100vh) * 0.86);display:flex;flex-direction:column;overflow:hidden;border-radius:24px;">
       <div class="sheet-head" style="align-items:center;">
         <div>
           <h2 id="mealPlanTitle" style="margin:0;font-size:18px;">주간 식단</h2>
@@ -1856,8 +1856,8 @@
   </div>
 
   <!-- 장보기 리스트 시트 -->
-  <div class="backdrop" id="shopBackdrop" aria-hidden="true" style="z-index:115;">
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shopTitle" style="position:relative;height:calc(var(--app-h, 100vh) * 0.82);max-height:calc(var(--app-h, 100vh) * 0.82);display:flex;flex-direction:column;overflow:hidden;">
+  <div class="backdrop" id="shopBackdrop" aria-hidden="true" style="z-index:115;align-items:flex-start;padding-top:calc(env(safe-area-inset-top, 0px) + 54px);">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shopTitle" style="position:relative;height:calc(var(--app-h, 100vh) * 0.82);max-height:calc(var(--app-h, 100vh) * 0.82);display:flex;flex-direction:column;overflow:hidden;border-radius:24px;">
       <div class="sheet-head" style="align-items:center;">
         <div style="min-width:0;">
           <h2 id="shopTitle" style="margin:0;font-size:18px;">장보기 리스트</h2>
@@ -1879,8 +1879,8 @@
   </div>
 
   <!-- 식단 재료 선택 시트 -->
-  <div class="backdrop" id="mealPickBackdrop" aria-hidden="true" style="z-index:110;">
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mealPickTitle" style="height:calc(var(--app-h, 100vh) * 0.82);max-height:calc(var(--app-h, 100vh) * 0.82);display:flex;flex-direction:column;overflow:hidden;overflow-anchor:none;">
+  <div class="backdrop" id="mealPickBackdrop" aria-hidden="true" style="z-index:110;align-items:flex-start;padding-top:calc(env(safe-area-inset-top, 0px) + 54px);">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mealPickTitle" style="height:calc(var(--app-h, 100vh) * 0.82);max-height:calc(var(--app-h, 100vh) * 0.82);display:flex;flex-direction:column;overflow:hidden;overflow-anchor:none;border-radius:24px;">
       <div class="sheet-head" style="align-items:center;flex-shrink:0;">
         <div style="min-width:0;">
           <h2 id="mealPickTitle" style="margin:0;font-size:17px;">재료 선택</h2>
@@ -5676,7 +5676,7 @@
     }, { passive: true });
   })();
 
-  const APP_VERSION_NUM = 144;
+  const APP_VERSION_NUM = 145;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     let dismissedVer = 0;
