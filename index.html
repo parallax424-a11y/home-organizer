@@ -4581,6 +4581,11 @@
     if (!bd.classList.contains('open')) pushModalHistory('mealPick');
     bd.classList.add('open');
     bd.setAttribute('aria-hidden', 'false');
+    const sEl = $('mpPickSearch');
+    if (sEl) {
+      sEl.focus();
+      setTimeout(() => { try { sEl.focus(); } catch (_) {} }, 60);
+    }
   }
 
   function closeMealPickSheet(skipHistory) {
@@ -4891,6 +4896,12 @@
       mpPickState.query = e.target.value;
       syncPickClear();
       renderMealPickList();
+    });
+    $('mpPickSearch').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.isComposing) {
+        e.preventDefault();
+        $('mpPickSearch').blur();
+      }
     });
     if ($('mpPickSearchClear')) {
       $('mpPickSearchClear').addEventListener('click', () => {
