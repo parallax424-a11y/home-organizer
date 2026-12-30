@@ -4854,9 +4854,11 @@
         };
         ctrl.appendChild(partialBtn);
 
-        if (!sel.partial) {
+        const stepWrap = document.createElement('div');
+        stepWrap.style.cssText = `display:flex;align-items:center;gap:4px;${sel.partial ? 'opacity:0.32;pointer-events:none;' : ''}`;
         const minus = document.createElement('button');
         minus.type = 'button';
+        minus.disabled = !!sel.partial;
         minus.style.cssText = 'width:28px;height:28px;border-radius:8px;border:1px solid rgba(15,23,42,0.14);background:#FFFFFF;font-size:15px;font-weight:700;color:#334155;cursor:pointer;padding:0;line-height:1;';
         minus.textContent = '−';
         minus.onclick = e => {
@@ -4869,9 +4871,9 @@
 
         const qtyLbl = document.createElement('span');
         qtyLbl.style.cssText = 'min-width:34px;text-align:center;font-size:12.5px;font-weight:700;color:#1D4ED8;';
-        qtyLbl.textContent = `${formatQty(sel.qty)}${sel.unit || ''}`;
+        qtyLbl.textContent = sel.partial ? `—` : `${formatQty(sel.qty)}${sel.unit || ''}`;
 
-        const atMax = sel.qty >= maxQty;
+        const atMax = !!sel.partial || sel.qty >= maxQty;
         const plus = document.createElement('button');
         plus.type = 'button';
         plus.disabled = atMax;
@@ -4888,8 +4890,8 @@
           sel.qty = Math.min(maxQty, Number((sel.qty + 1).toFixed(2)));
           renderMealPickList();
         };
-        ctrl.append(minus, qtyLbl, plus);
-        }
+        stepWrap.append(minus, qtyLbl, plus);
+        ctrl.appendChild(stepWrap);
       }
 
       row.append(img, info, ctrl);
@@ -5715,7 +5717,7 @@
     }, { passive: true });
   })();
 
-  const APP_VERSION_NUM = 160;
+  const APP_VERSION_NUM = 161;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     if ('serviceWorker' in navigator) {
