@@ -5683,9 +5683,12 @@
     }, { passive: true });
   })();
 
-  const APP_VERSION_NUM = 156;
+  const APP_VERSION_NUM = 157;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
+    }
     const DISMISS_KEY = 'salimjang_upd_dismissed_ver';
     const getDismissed = () => {
       try { return Number(localStorage.getItem(DISMISS_KEY) || 0) || 0; } catch (_) { return 0; }
@@ -5693,6 +5696,10 @@
     const setDismissed = v => {
       try { localStorage.setItem(DISMISS_KEY, String(v)); } catch (_) {}
     };
+    // 현재 앱이 이미 dismissed 버전 이상으로 정상 로드됐으면 기록 정리
+    if (getDismissed() > 0 && APP_VERSION_NUM >= getDismissed()) {
+      try { localStorage.removeItem(DISMISS_KEY); } catch (_) {}
+    }
     let bannerEl = null;
 
     function showUpdatePopup(newVer) {
@@ -5711,7 +5718,6 @@
         if (bannerEl) { bannerEl.remove(); bannerEl = null; }
       };
       bannerEl.querySelector('[data-upd-go]').onclick = async () => {
-        setDismissed(newVer);
         const btn = bannerEl.querySelector('[data-upd-go]');
         btn.disabled = true;
         btn.textContent = '적용 중…';
@@ -5722,11 +5728,12 @@
           }
           if ('serviceWorker' in navigator) {
             const regs = await navigator.serviceWorker.getRegistrations();
-            await Promise.all(regs.map(r => r.update().catch(() => {})));
+            await Promise.all(regs.map(r => r.unregister().catch(() => {})));
           }
         } catch (_) {}
         const u = new URL(location.href);
         u.searchParams.set('v', String(newVer));
+        u.searchParams.set('_', String(Date.now()));
         location.replace(u.toString());
       };
       document.body.appendChild(bannerEl);
