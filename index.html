@@ -1682,7 +1682,10 @@
           </div>
 
           <div class="field" style="gap:4px;">
-            <label for="fQty">수량 / 양</label>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <label for="fQty" style="margin:0;">수량 / 양</label>
+              <span id="sheetReservedBadge" style="display:none;font-size:11px;font-weight:700;padding:1.5px 7px;border-radius:999px;background:#EEF2FF;color:#4338CA;border:1px solid #C7D2FE;line-height:1.35;"></span>
+            </div>
             <div style="display:flex;align-items:center;gap:4px;width:100%;">
               <div style="display:inline-flex;align-items:center;gap:2px;flex-shrink:0;">
                 <button type="button" class="step-btn" id="modalQtyMinus" aria-label="수량 1 줄이기" style="width:28px;min-width:28px;height:36px;min-height:36px;padding:0;border-radius:9px;font-size:16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;">−</button>
@@ -1697,11 +1700,8 @@
             <span class="field-label" id="iconPickerLabel">아이콘 / 용기 모양</span>
             <div class="icon-picker-row" id="iconPickerRow"></div>
           </div>
-        </div>
 
-        <!-- 3. 기한 · 상태 (날짜 · 개봉 · 임박) -->
-        <div style="display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:14px;background:#F8FAFC;border:1px solid #E2E8F0;">
-          <div class="field" style="gap:6px;">
+          <div class="field" style="gap:6px;margin-top:2px;">
             <div style="display:flex;align-items:center;gap:5px;width:100%;">
               <div class="seg-row" id="dateTypeSeg" style="flex-wrap:nowrap;gap:2px;flex-shrink:0;">
                 <button type="button" class="seg-btn" data-datetype="expiry" aria-pressed="true" style="min-height:38px;height:38px;padding:0 7px;font-size:11.5px;white-space:nowrap;">유통기한</button>
@@ -3510,6 +3510,16 @@
     renderOpenedBtn();
 
     $('sheetTitle').textContent = item ? '품목 수정' : '품목 담기';
+    const resBadge = $('sheetReservedBadge');
+    if (resBadge) {
+      const rQty = item ? (getReservedQtyByItemId()[item.id] || 0) : 0;
+      if (rQty > 0) {
+        resBadge.textContent = `예정 ${formatQty(rQty)}${item.unit || ''}`;
+        resBadge.style.display = 'inline-flex';
+      } else {
+        resBadge.style.display = 'none';
+      }
+    }
     $('fName').value = item ? item.name : '';
     $('fQty').value = item ? formatQty(item.qty) : '1';
     $('fExpiry').value = item ? (item.expiry || '') : '';
@@ -4028,19 +4038,21 @@
     { name: '채소 버섯볶음밥', core: ['밥', '버섯'], opt: ['양파', '당근', '애호박', '대파', '달걀', '간장', '햄/스팸'], tip: '자투리 채소를 모두 다져 볶다가 밥과 달걀을 합쳐 깔끔하게 털어 버려요.' },
   ];
 
-  function getReservedQtyByItemId() {
+  function getReservedQtyByItemId(exclude) {
     const map = {};
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
         if (!k || !k.startsWith(MEAL_PLAN_PREFIX)) continue;
+        const wk = k.slice(MEAL_PLAN_PREFIX.length);
         const raw = localStorage.getItem(k);
         if (!raw) continue;
         const plan = JSON.parse(raw);
         if (!plan || typeof plan !== 'object') continue;
-        Object.values(plan).forEach(entry => {
+        Object.entries(plan).forEach(([dk, entry]) => {
           if (!entry || typeof entry !== 'object') return;
           MEAL_KEYS.forEach(mk => {
+            if (exclude && exclude.weekKey === wk && exclude.dayKey === dk && exclude.mealKey === mk) return;
             if (entry[mk + 'Checked']) return;
             const arr = entry[mk + 'Items'];
             if (!Array.isArray(arr)) return;
@@ -4627,12 +4639,21 @@
       return;
     }
 
+    const reservedOtherMap = getReservedQtyByItemId({
+      weekKey: mpPickState.weekKey,
+      dayKey: mpPickState.dayKey,
+      mealKey: mpPickState.mealKey
+    });
+
     filtered.forEach(it => {
-      const maxQty = Math.max(0, Number(it.qty) || 0);
+      const stockQty = Math.max(0, Number(it.qty) || 0);
+      const reservedOther = reservedOtherMap[it.id] || 0;
+      const maxQty = Math.max(0, Number((stockQty - reservedOther).toFixed(2)));
       const sel = mpPickState.selected.get(it.id);
       const locInfo = LOC_MAP[it.location];
       const shelfInfo = locInfo && locInfo.shelves.find(s => s.id === Number(it.shelf));
-      const locText = `${locInfo ? locInfo.label : ''}${shelfInfo ? ' · ' + shelfInfo.label : ''} · 재고 ${formatQty(maxQty)}${it.unit || ''}`;
+      const reservedTxt = reservedOther > 0 ? ` · 예정 ${formatQty(reservedOther)}${it.unit || ''}` : '';
+      const locText = `${locInfo ? locInfo.label : ''}${shelfInfo ? ' · ' + shelfInfo.label : ''} · 재고 ${formatQty(stockQty)}${it.unit || ''}${reservedTxt}`;
 
       const row = document.createElement('div');
       row.style.cssText = `display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;border:1px solid ${sel ? 'rgba(27,116,212,0.38)' : 'rgba(15,23,42,0.08)'};background:${sel ? '#F0F7FF' : '#FFFFFF'};cursor:pointer;`;
@@ -4682,7 +4703,7 @@
         addBtn.style.cssText = maxQty <= 0
           ? 'padding:6px 11px;border-radius:9px;border:1px solid rgba(15,23,42,0.1);background:#F1F5F9;color:#94A3B8;font-size:12px;font-weight:700;cursor:default;'
           : 'padding:6px 11px;border-radius:9px;border:1px solid rgba(27,116,212,0.28);background:#EFF6FF;color:#1D4ED8;font-size:12px;font-weight:700;cursor:pointer;';
-        addBtn.textContent = maxQty <= 0 ? '재고 0' : '+ 담기';
+        addBtn.textContent = maxQty <= 0 ? (stockQty > 0 && reservedOther > 0 ? '예약 마감' : '재고 0') : '+ 담기';
         addBtn.onclick = e => {
           e.stopPropagation();
           if (maxQty <= 0) return;
@@ -5479,7 +5500,7 @@
   })();
 
   // 자동 버전 업데이트 감지 팝업 (GitHub Pages PWA 전용)
-  const APP_VERSION_NUM = 127;
+  const APP_VERSION_NUM = 128;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     let dismissedVer = 0;
