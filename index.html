@@ -4998,8 +4998,11 @@
       if (icb) icb.style.visibility = 'visible';
       return;
     }
+    const tabsEl = document.querySelector('.space-tabs');
+    const safeTop = tabsEl ? Math.max(10, Math.round(tabsEl.getBoundingClientRect().bottom) + 8) : 66;
     const rect = cardEl.getBoundingClientRect();
-    const pin = (rect.top + 6) <= 10;
+    const pin = (rect.top + 6) <= safeTop;
+    ffb.style.top = safeTop + 'px';
     ffb.style.display = pin ? 'inline-flex' : 'none';
     if (icb) icb.style.visibility = pin ? 'hidden' : 'visible';
   };
