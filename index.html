@@ -4389,9 +4389,8 @@
           st.reserved.forEach(r => {
             const eaten = st.isChecked && (st.usedMap ? (Number(st.usedMap[r.itemId]) || 0) > 0 : true);
             const chip = document.createElement('span');
-            chip.style.cssText = `font-size:10px;font-weight:600;padding:1.5px 5px;border-radius:5px;line-height:1.25;white-space:nowrap;cursor:pointer;${eaten ? 'background:#F1F5F9;color:#64748B;text-decoration:line-through;' : 'background:#FEF9C3;color:#854D0E;border:1px solid rgba(202,138,4,0.18);'}`;
+            chip.style.cssText = `font-size:10px;font-weight:600;padding:1.5px 5px;border-radius:5px;line-height:1.25;white-space:nowrap;${eaten ? 'background:#F1F5F9;color:#64748B;text-decoration:line-through;' : 'background:#FEF9C3;color:#854D0E;border:1px solid rgba(202,138,4,0.18);'}`;
             chip.textContent = `${r.name} ${formatQty(r.qty)}${r.unit || ''}`;
-            chip.onclick = e => { e.stopPropagation(); openMealPickSheet(weekKey, dk, dt, m.key, m.label); };
             sMain.appendChild(chip);
           });
           if (st.hasMenu || st.reserved.length > 0) {
@@ -4559,7 +4558,7 @@
             chip.style.cssText = `font-size:11px;font-weight:600;padding:2.5px 7px;border-radius:6px;line-height:1.25;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;${eaten ? 'background:#F1F5F9;color:#64748B;text-decoration:line-through;' : 'background:#FEF9C3;color:#854D0E;border:1px solid rgba(202,138,4,0.18);'}`;
             chip.textContent = `${r.name} ${formatQty(r.qty)}${r.unit || ''}`;
             chip.onpointerdown = () => { mpSkipBlurClose = true; };
-            chip.onclick = e => { e.stopPropagation(); mpSkipBlurClose = true; openMealPickSheet(weekKey, dk, dt, meta.key, meta.label); };
+            chip.onclick = e => { e.stopPropagation(); mpSkipBlurClose = true; openMealPickSheet(weekKey, dk, dt, meta.key, meta.label, false); };
             chipBox.appendChild(chip);
           });
           ed.appendChild(chipBox);
@@ -4764,7 +4763,7 @@
     updateMealPickCount();
   }
 
-  function openMealPickSheet(weekKey, dk, dt, mealKey, mealLabel) {
+  function openMealPickSheet(weekKey, dk, dt, mealKey, mealLabel, autoFocus = true) {
     const plan = loadWeekPlan(weekKey);
     const dayEntry = (plan[dk] && typeof plan[dk] === 'object') ? plan[dk] : {};
     const menuName = (dayEntry[mealKey] || '').trim();
@@ -4793,9 +4792,14 @@
     bd.classList.add('open');
     bd.setAttribute('aria-hidden', 'false');
     const sEl = $('mpPickSearch');
-    if (sEl) {
+    if (sEl && autoFocus) {
       sEl.focus();
       setTimeout(() => { try { sEl.focus(); } catch (_) {} }, 60);
+    } else if (sEl) {
+      try { sEl.blur(); } catch (_) {}
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        try { document.activeElement.blur(); } catch (_) {}
+      }
     }
   }
 
@@ -5508,7 +5512,7 @@
   })();
 
   // 자동 버전 업데이트 감지 팝업 (GitHub Pages PWA 전용)
-  const APP_VERSION_NUM = 132;
+  const APP_VERSION_NUM = 133;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     let dismissedVer = 0;
