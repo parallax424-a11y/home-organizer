@@ -1655,8 +1655,8 @@
       </div>
 
       <form id="itemForm" novalidate style="display:flex;flex-direction:column;gap:8px;">
-        <!-- 1. 보관 위치 (공간 · 층/칸) -->
-        <div style="display:flex;flex-direction:column;gap:7px;padding:10px;border-radius:14px;background:#F8FAFC;border:1px solid #E2E8F0;">
+        <!-- 1. 보관 위치 (공간 · 층/칸) - UI 숨김 (JS 호환 유지) -->
+        <div id="locationCardWrap" style="display:none;flex-direction:column;gap:7px;padding:10px;border-radius:14px;background:#F8FAFC;border:1px solid #E2E8F0;">
           <div class="field" style="gap:4px;">
             <span class="field-label">보관 위치</span>
             <div class="seg-row" id="locationSeg" style="flex-wrap:nowrap;gap:4px;"></div>
@@ -2636,7 +2636,7 @@
         { shelf: 2, wrap: false, style: 'left:43.2%;width:24.0%;top:63.8%;height:6.8%;' },
         { shelf: 3, wrap: false, style: 'left:18.0%;width:49.0%;top:72.0%;height:6.8%;' },
         { shelf: 4, wrap: false, style: 'left:18.0%;width:49.0%;top:79.0%;height:6.8%;' },
-        { shelf: 5, wrap: true, style: 'left:71.0%;width:18.0%;top:63.0%;height:25.0%;gap:4px 2px;padding:4px 2px;align-content:flex-start;justify-content:center;' },
+        { shelf: 5, wrap: true, style: 'left:71.0%;width:18.0%;top:67.5%;height:20.5%;gap:4px 2px;padding:4px 2px;align-content:flex-start;justify-content:center;' },
       ];
       freezeSlots.forEach(sl => {
         const div = document.createElement('div');
@@ -5508,7 +5508,7 @@
   })();
 
   // 자동 버전 업데이트 감지 팝업 (GitHub Pages PWA 전용)
-  const APP_VERSION_NUM = 131;
+  const APP_VERSION_NUM = 132;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     let dismissedVer = 0;
