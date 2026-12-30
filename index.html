@@ -1684,7 +1684,7 @@
           <div class="field" style="gap:4px;">
             <div style="display:flex;align-items:center;gap:6px;">
               <label for="fQty" style="margin:0;">수량 / 양</label>
-              <span id="sheetReservedBadge" style="display:none;font-size:11px;font-weight:700;padding:1.5px 7px;border-radius:999px;background:#EEF2FF;color:#4338CA;border:1px solid #C7D2FE;line-height:1.35;"></span>
+              <span id="sheetReservedBadge" style="display:none;font-size:11px;font-weight:700;padding:2px 7px;border-radius:7px;background:#EEF2FF;color:#4338CA;border:1px solid #C7D2FE;line-height:1.35;letter-spacing:-0.01em;"></span>
             </div>
             <div style="display:flex;align-items:center;gap:4px;width:100%;">
               <div style="display:inline-flex;align-items:center;gap:2px;flex-shrink:0;">
@@ -3514,7 +3514,7 @@
     if (resBadge) {
       const rQty = item ? (getReservedQtyByItemId()[item.id] || 0) : 0;
       if (rQty > 0) {
-        resBadge.textContent = `예정 ${formatQty(rQty)}${item.unit || ''}`;
+        resBadge.textContent = `사용예정 ${formatQty(rQty)}${item.unit || ''}`;
         resBadge.style.display = 'inline-flex';
       } else {
         resBadge.style.display = 'none';
@@ -4652,7 +4652,7 @@
       const sel = mpPickState.selected.get(it.id);
       const locInfo = LOC_MAP[it.location];
       const shelfInfo = locInfo && locInfo.shelves.find(s => s.id === Number(it.shelf));
-      const reservedTxt = reservedOther > 0 ? ` · 예정 ${formatQty(reservedOther)}${it.unit || ''}` : '';
+      const reservedTxt = reservedOther > 0 ? ` · 사용예정 ${formatQty(reservedOther)}${it.unit || ''}` : '';
       const locText = `${locInfo ? locInfo.label : ''}${shelfInfo ? ' · ' + shelfInfo.label : ''} · 재고 ${formatQty(stockQty)}${it.unit || ''}${reservedTxt}`;
 
       const row = document.createElement('div');
@@ -4703,7 +4703,7 @@
         addBtn.style.cssText = maxQty <= 0
           ? 'padding:6px 11px;border-radius:9px;border:1px solid rgba(15,23,42,0.1);background:#F1F5F9;color:#94A3B8;font-size:12px;font-weight:700;cursor:default;'
           : 'padding:6px 11px;border-radius:9px;border:1px solid rgba(27,116,212,0.28);background:#EFF6FF;color:#1D4ED8;font-size:12px;font-weight:700;cursor:pointer;';
-        addBtn.textContent = maxQty <= 0 ? (stockQty > 0 && reservedOther > 0 ? '예약 마감' : '재고 0') : '+ 담기';
+        addBtn.textContent = maxQty <= 0 ? '재고 없음' : '+ 담기';
         addBtn.onclick = e => {
           e.stopPropagation();
           if (maxQty <= 0) return;
@@ -4801,6 +4801,11 @@
     if (!bd || !bd.classList.contains('open')) return;
     bd.classList.remove('open');
     bd.setAttribute('aria-hidden', 'true');
+    if (mpPickState.dayKey && mpExpanded.get(mpPickState.dayKey) === mpPickState.mealKey) {
+      mpExpanded.delete(mpPickState.dayKey);
+      mpAutoFocusMeal = null;
+      renderMealPlan();
+    }
     if (skipHistory !== true) popModalHistory();
   }
 
@@ -5500,7 +5505,7 @@
   })();
 
   // 자동 버전 업데이트 감지 팝업 (GitHub Pages PWA 전용)
-  const APP_VERSION_NUM = 129;
+  const APP_VERSION_NUM = 130;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     let dismissedVer = 0;
