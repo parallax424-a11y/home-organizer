@@ -4485,8 +4485,8 @@
             const chipStyle = eaten
               ? 'background:#F1F5F9;color:#64748B;text-decoration:line-through;'
               : (r.partial
-                ? 'background:#DCFCE7;color:#166534;border:1px solid rgba(22,101,52,0.18);'
-                : 'background:#FEF9C3;color:#854D0E;border:1px solid rgba(202,138,4,0.18);');
+                ? 'background:#FEF9C3;color:#854D0E;border:1px solid rgba(202,138,4,0.22);'
+                : 'background:#DCFCE7;color:#166534;border:1px solid rgba(22,101,52,0.18);');
             chip.style.cssText = `font-size:10px;font-weight:600;padding:1.5px 5px;border-radius:5px;line-height:1.25;white-space:nowrap;cursor:pointer;${chipStyle}`;
             chip.textContent = r.partial ? `${r.name}` : `${r.name} ${formatQty(r.qty)}${r.unit || ''}`;
             chip.onclick = e => {
@@ -4667,8 +4667,8 @@
             const chipStyle = eaten
               ? 'background:#F1F5F9;color:#64748B;text-decoration:line-through;'
               : (r.partial
-                ? 'background:#DCFCE7;color:#166534;border:1px solid rgba(22,101,52,0.18);'
-                : 'background:#FEF9C3;color:#854D0E;border:1px solid rgba(202,138,4,0.18);');
+                ? 'background:#FEF9C3;color:#854D0E;border:1px solid rgba(202,138,4,0.22);'
+                : 'background:#DCFCE7;color:#166534;border:1px solid rgba(22,101,52,0.18);');
             chip.style.cssText = `font-size:11px;font-weight:600;padding:2.5px 7px;border-radius:6px;line-height:1.25;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;${chipStyle}`;
             chip.textContent = r.partial ? `${r.name}` : `${r.name} ${formatQty(r.qty)}${r.unit || ''}`;
             chip.onpointerdown = () => { mpSkipBlurClose = true; };
@@ -4837,7 +4837,7 @@
         partialBtn.title = '일부 사용 (재고 유지)';
         partialBtn.setAttribute('aria-label', '일부 사용 (재고 유지)');
         partialBtn.style.cssText = isPartial
-          ? 'width:28px;height:28px;border-radius:8px;border:1px solid rgba(22,101,52,0.32);background:#DCFCE7;color:#166534;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex-shrink:0;'
+          ? 'width:28px;height:28px;border-radius:8px;border:1px solid rgba(202,138,4,0.34);background:#FEF9C3;color:#854D0E;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex-shrink:0;'
           : 'width:28px;height:28px;border-radius:8px;border:1px solid rgba(15,23,42,0.14);background:#FFFFFF;color:#334155;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex-shrink:0;';
         partialBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.5 5.5c1.8 1.8 1.6 4.8-.4 6.8-1.4 1.4-3.3 2-4.8 1.3l-6.6 6.6a1.4 1.4 0 0 1-2-2l6.6-6.6c-.7-1.5-.1-3.4 1.3-4.8 2-2 5-2.2 6.8-.4z"/></svg>';
         partialBtn.onclick = e => {
@@ -5066,7 +5066,7 @@
 
       if (r.partial) {
         const badge = document.createElement('span');
-        badge.style.cssText = 'margin-top:4px;font-size:11px;font-weight:700;padding:4px 9px;border-radius:8px;background:#DCFCE7;color:#166534;border:1px solid rgba(22,101,52,0.2);';
+        badge.style.cssText = 'margin-top:4px;font-size:11px;font-weight:700;padding:4px 9px;border-radius:8px;background:#FEF9C3;color:#854D0E;border:1px solid rgba(202,138,4,0.24);';
         badge.textContent = '일부 사용 · 재고 유지';
         card.append(img, nm, badge);
         body.appendChild(card);
@@ -5757,7 +5757,7 @@
     }, { passive: true });
   })();
 
-  const APP_VERSION_NUM = 163;
+  const APP_VERSION_NUM = 164;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     if ('serviceWorker' in navigator) {
