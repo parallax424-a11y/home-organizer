@@ -4422,7 +4422,9 @@
         pickBtn.type = 'button';
         pickBtn.style.cssText = 'font-size:11px;font-weight:700;color:#1D4ED8;background:#EFF6FF;border:1px solid rgba(29,78,216,0.22);border-radius:999px;padding:2.5px 8px;cursor:pointer;line-height:1.35;white-space:nowrap;';
         pickBtn.textContent = st.reserved.length > 0 ? `재료 ${st.reserved.length}` : '+ 재료';
-        pickBtn.onclick = () => openMealPickSheet(weekKey, dk, dt, meta.key, meta.label);
+        let mpSkipBlurClose = false;
+        pickBtn.onpointerdown = () => { mpSkipBlurClose = true; };
+        pickBtn.onclick = () => { mpSkipBlurClose = true; openMealPickSheet(weekKey, dk, dt, meta.key, meta.label); };
         actions.appendChild(pickBtn);
 
         edTop.append(edCap, actions);
@@ -4438,13 +4440,27 @@
         inp.addEventListener('keydown', e => {
           if (e.key === 'Enter' && !e.isComposing) {
             e.preventDefault();
+            mpSkipBlurClose = true;
             inp.blur();
             mpExpanded.delete(dk);
+            mpAutoFocusMeal = null;
             renderMealPlan();
           }
         });
+        inp.addEventListener('blur', () => {
+          setTimeout(() => {
+            if (mpSkipBlurClose) { mpSkipBlurClose = false; return; }
+            if ($('mealPickBackdrop') && $('mealPickBackdrop').classList.contains('open')) return;
+            if (mpExpanded.get(dk) === meta.key) {
+              mpExpanded.delete(dk);
+              mpAutoFocusMeal = null;
+              renderMealPlan();
+            }
+          }, 140);
+        });
         const clearBtn = document.createElement('button');
         clearBtn.type = 'button';
+        clearBtn.onpointerdown = () => { mpSkipBlurClose = true; };
         clearBtn.setAttribute('aria-label', `${meta.label} 비우기`);
         clearBtn.title = `${meta.label} 비우기`;
         const syncClearVis = () => {
