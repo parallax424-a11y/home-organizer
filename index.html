@@ -4421,16 +4421,13 @@
 
       mealMeta.forEach(m => {
         const st = getMealState(m.key);
-        const isActive = activeKey === m.key;
         const tbtn = document.createElement('button');
         tbtn.type = 'button';
-        tbtn.style.cssText = isActive
-          ? 'padding:3px 7px;border-radius:8px;border:1px solid #3B82F6;background:#EFF6FF;color:#1D4ED8;font-size:11.5px;font-weight:700;cursor:pointer;line-height:1.35;white-space:nowrap;display:inline-flex;align-items:center;gap:3px;'
-          : (st.hasAny
-            ? 'padding:3px 7px;border-radius:8px;border:1px solid rgba(15,23,42,0.12);background:#FFFFFF;color:#334155;font-size:11.5px;font-weight:700;cursor:pointer;line-height:1.35;white-space:nowrap;display:inline-flex;align-items:center;gap:3px;'
-            : 'padding:3px 6px;border-radius:8px;border:1px solid transparent;background:transparent;color:#94A3B8;font-size:11.5px;font-weight:600;cursor:pointer;line-height:1.35;white-space:nowrap;');
+        tbtn.style.cssText = st.hasAny
+          ? 'padding:3px 7px;border-radius:8px;border:1px solid rgba(15,23,42,0.12);background:#FFFFFF;color:#334155;font-size:11.5px;font-weight:700;cursor:pointer;line-height:1.35;white-space:nowrap;display:inline-flex;align-items:center;gap:3px;'
+          : 'padding:3px 6px;border-radius:8px;border:1px solid transparent;background:transparent;color:#94A3B8;font-size:11.5px;font-weight:600;cursor:pointer;line-height:1.35;white-space:nowrap;';
         tbtn.textContent = m.label;
-        if (st.hasAny && !isActive) {
+        if (st.hasAny) {
           const dot = document.createElement('span');
           dot.style.cssText = `width:5px;height:5px;border-radius:999px;flex-shrink:0;background:${st.didEat ? '#4ADE80' : (st.isSkipped ? '#FB7185' : (st.reserved.length > 0 ? '#FACC15' : '#93C5FD'))};`;
           tbtn.appendChild(dot);
@@ -4459,9 +4456,10 @@
         sumList.style.cssText = 'display:flex;flex-direction:column;border-top:1px solid rgba(15,23,42,0.07);margin-top:2px;';
         filledOthers.forEach((m, mIdx) => {
           const st = getMealState(m.key);
+          const isLast = mIdx === filledOthers.length - 1;
           const srow = document.createElement('div');
           srow.className = 'mp-sum-row';
-          srow.style.cssText = `display:flex;align-items:flex-start;gap:10px;padding:7px 2px;cursor:pointer;${mIdx > 0 ? 'border-top:1px solid rgba(15,23,42,0.07);' : ''}`;
+          srow.style.cssText = `display:flex;align-items:flex-start;gap:10px;padding:8px 2px ${isLast ? '1px' : '8px'};cursor:pointer;${mIdx > 0 ? 'border-top:1px solid rgba(15,23,42,0.07);' : ''}`;
           srow.onclick = () => {
             mpExpanded.clear();
             mpExpanded.set(dk, m.key);
@@ -5685,7 +5683,7 @@
     }, { passive: true });
   })();
 
-  const APP_VERSION_NUM = 155;
+  const APP_VERSION_NUM = 156;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     const DISMISS_KEY = 'salimjang_upd_dismissed_ver';
