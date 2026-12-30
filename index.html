@@ -1684,7 +1684,7 @@
           <div class="field" style="gap:4px;">
             <div style="display:flex;align-items:center;gap:6px;">
               <label for="fQty" style="margin:0;">수량 / 양</label>
-              <span id="sheetReservedBadge" style="display:none;font-size:11px;font-weight:700;padding:2px 7px;border-radius:7px;background:#EEF2FF;color:#4338CA;border:1px solid #C7D2FE;line-height:1.35;letter-spacing:-0.01em;"></span>
+              <button type="button" id="sheetReservedBadge" style="display:none;font-size:11px;font-weight:700;padding:2px 8px;border-radius:7px;background:#EEF2FF;color:#4338CA;border:1px solid #C7D2FE;line-height:1.35;letter-spacing:-0.01em;cursor:pointer;align-items:center;gap:3px;"></button>
             </div>
             <div style="display:flex;align-items:center;gap:4px;width:100%;">
               <div style="display:inline-flex;align-items:center;gap:2px;flex-shrink:0;">
@@ -3530,8 +3530,18 @@
       if (rQty > 0) {
         resBadge.textContent = `사용예정 ${formatQty(rQty)}${item.unit || ''}`;
         resBadge.style.display = 'inline-flex';
+        resBadge.onclick = () => {
+          const hits = findMealReservationsForItem(item.id);
+          if (!hits.length) return;
+          const first = hits[0];
+          closeSheet();
+          setTimeout(() => {
+            openMealPickSheet(first.weekKey, first.dk, first.dt, first.mealKey, first.mealLabel, false);
+          }, 40);
+        };
       } else {
         resBadge.style.display = 'none';
+        resBadge.onclick = null;
       }
     }
     $('fName').value = item ? item.name : '';
@@ -4051,6 +4061,46 @@
     { name: '감자조림/감자채볶음', core: ['감자'], opt: ['양파', '당근', '햄/스팸', '간장', '대파', '고추'], tip: '감자채와 양파·햄을 소금에 볶거나 깍둑 썰어 간장 양념에 졸이면 밑반찬 완성!' },
     { name: '채소 버섯볶음밥', core: ['밥', '버섯'], opt: ['양파', '당근', '애호박', '대파', '달걀', '간장', '햄/스팸'], tip: '자투리 채소를 모두 다져 볶다가 밥과 달걀을 합쳐 깔끔하게 털어 버려요.' },
   ];
+
+  function findMealReservationsForItem(itemId) {
+    const hits = [];
+    const labels = { breakfast: '아침', lunch: '점심', snack: '간식', dinner: '저녁' };
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || !k.startsWith(MEAL_PLAN_PREFIX)) continue;
+        const wk = k.slice(MEAL_PLAN_PREFIX.length);
+        const raw = localStorage.getItem(k);
+        if (!raw) continue;
+        const plan = JSON.parse(raw);
+        if (!plan || typeof plan !== 'object') continue;
+        Object.entries(plan).forEach(([dk, entry]) => {
+          if (!entry || typeof entry !== 'object') return;
+          const parts = dk.split('-').map(Number);
+          const dt = (parts.length === 3) ? new Date(parts[0], parts[1] - 1, parts[2]) : new Date();
+          MEAL_KEYS.forEach(mk => {
+            if (entry[mk + 'Checked']) return;
+            const arr = entry[mk + 'Items'];
+            if (!Array.isArray(arr)) return;
+            const found = arr.find(r => r && r.itemId === itemId && (Number(r.qty) || 0) > 0);
+            if (found) {
+              hits.push({
+                weekKey: wk,
+                dk,
+                dt,
+                mealKey: mk,
+                mealLabel: labels[mk] || mk,
+                menuName: String(entry[mk] || '').trim(),
+                qty: Number(found.qty) || 0
+              });
+            }
+          });
+        });
+      }
+    } catch (_) {}
+    hits.sort((a, b) => a.dk.localeCompare(b.dk) || MEAL_KEYS.indexOf(a.mealKey) - MEAL_KEYS.indexOf(b.mealKey));
+    return hits;
+  }
 
   function getReservedQtyByItemId(exclude) {
     const map = {};
@@ -4736,7 +4786,7 @@
       if (reservedOther > 0) {
         const resMeta = document.createElement('div');
         resMeta.style.cssText = 'font-size:10.5px;font-weight:700;color:#B45309;margin-top:1px;line-height:1.25;';
-        resMeta.textContent = `사용예정 ${formatQty(reservedOther)}${it.unit || ''}`;
+        resMeta.textContent = `다른 끼니 사용예정 ${formatQty(reservedOther)}${it.unit || ''}`;
         info.appendChild(resMeta);
       }
 
@@ -5575,7 +5625,7 @@
   })();
 
   // 자동 버전 업데이트 감지 팝업 (GitHub Pages PWA 전용)
-  const APP_VERSION_NUM = 140;
+  const APP_VERSION_NUM = 141;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     let dismissedVer = 0;
