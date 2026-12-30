@@ -2109,13 +2109,7 @@
 
   const $ = id => document.getElementById(id);
 
-  function showToast(msg) {
-    const el = $('toast');
-    el.textContent = msg;
-    el.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
-  }
+  function showToast() {}
 
   function loadAllItems() {
     const storedMap = new Map();
@@ -4487,6 +4481,8 @@
 
     mpCheckState.items.forEach(r => {
       const live = itemMap.get(r.itemId);
+      const maxAvail = Math.max(0, Number((((live ? (Number(live.qty) || 0) : 0) + (Number(r.prevDeducted) || 0))).toFixed(2)));
+      if (r.usedQty > maxAvail) r.usedQty = maxAvail;
       const card = document.createElement('div');
       card.style.cssText = 'border:1px solid rgba(15,23,42,0.1);background:#F8FAFC;border-radius:14px;padding:11px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;';
 
@@ -4502,11 +4498,16 @@
       const stepper = document.createElement('div');
       stepper.style.cssText = 'display:flex;align-items:center;gap:6px;margin-top:2px;';
 
+      const atMin = r.usedQty <= 0;
       const minus = document.createElement('button');
       minus.type = 'button';
-      minus.style.cssText = 'width:28px;height:28px;border-radius:8px;border:1px solid rgba(15,23,42,0.14);background:#FFFFFF;font-size:16px;font-weight:700;color:#334155;cursor:pointer;padding:0;line-height:1;';
+      minus.disabled = atMin;
+      minus.style.cssText = atMin
+        ? 'width:28px;height:28px;border-radius:8px;border:1px solid rgba(15,23,42,0.08);background:#F1F5F9;font-size:16px;font-weight:700;color:#CBD5E1;cursor:default;padding:0;line-height:1;'
+        : 'width:28px;height:28px;border-radius:8px;border:1px solid rgba(15,23,42,0.14);background:#FFFFFF;font-size:16px;font-weight:700;color:#334155;cursor:pointer;padding:0;line-height:1;';
       minus.textContent = '−';
       minus.onclick = () => {
+        if (r.usedQty <= 0) return;
         r.usedQty = Math.max(0, Number((r.usedQty - 1).toFixed(2)));
         renderMealCheckBody();
       };
@@ -4515,19 +4516,24 @@
       qtyLbl.style.cssText = `min-width:38px;text-align:center;font-size:13.5px;font-weight:800;color:${r.usedQty > 0 ? '#1D4ED8' : '#94A3B8'};`;
       qtyLbl.textContent = `${formatQty(r.usedQty)}${r.unit || ''}`;
 
+      const atMax = r.usedQty >= maxAvail;
       const plus = document.createElement('button');
       plus.type = 'button';
-      plus.style.cssText = 'width:28px;height:28px;border-radius:8px;border:1px solid rgba(27,116,212,0.28);background:#EFF6FF;font-size:16px;font-weight:700;color:#1D4ED8;cursor:pointer;padding:0;line-height:1;';
+      plus.disabled = atMax;
+      plus.style.cssText = atMax
+        ? 'width:28px;height:28px;border-radius:8px;border:1px solid rgba(15,23,42,0.08);background:#F1F5F9;font-size:16px;font-weight:700;color:#CBD5E1;cursor:default;padding:0;line-height:1;'
+        : 'width:28px;height:28px;border-radius:8px;border:1px solid rgba(27,116,212,0.28);background:#EFF6FF;font-size:16px;font-weight:700;color:#1D4ED8;cursor:pointer;padding:0;line-height:1;';
       plus.textContent = '+';
       plus.onclick = () => {
-        r.usedQty = Number((r.usedQty + 1).toFixed(2));
+        if (r.usedQty >= maxAvail) return;
+        r.usedQty = Math.min(maxAvail, Number((r.usedQty + 1).toFixed(2)));
         renderMealCheckBody();
       };
       stepper.append(minus, qtyLbl, plus);
 
       const stock = document.createElement('div');
       stock.style.cssText = 'font-size:10.5px;color:#64748B;';
-      stock.textContent = live ? `재고 ${formatQty(live.qty)}${live.unit || ''}` : '재고에서 없음';
+      stock.textContent = maxAvail > 0 ? `재고 ${formatQty(maxAvail)}${r.unit || ''}` : '재고 없음';
 
       card.append(img, nm, stepper, stock);
       body.appendChild(card);
@@ -4601,16 +4607,13 @@
     cur[dk][mealKey + 'Checked'] = true;
 
     const usedMap = {};
-    const deductedNames = [];
-    const restoredNames = [];
-    const emptiedNames = [];
     const allItems = loadAllItems();
     const itemMap = new Map(allItems.map(x => [x.id, x]));
 
     items.forEach(r => {
       const prev = Number(r.prevDeducted) || 0;
       const target = deduct ? (Number(r.usedQty) || 0) : 0;
-      usedMap[r.itemId] = target;
+      if (deduct) usedMap[r.itemId] = target;
       const delta = Number((target - prev).toFixed(2));
       if (delta === 0) return;
 
@@ -4618,17 +4621,14 @@
       if (delta > 0) {
         if (!live) return;
         const left = Number(((Number(live.qty) || 0) - delta).toFixed(2));
-        deductedNames.push(`${r.name} ${formatQty(delta)}${r.unit || ''}`);
         if (left <= 0) {
           deleteItem(live);
-          emptiedNames.push(r.name);
         } else {
           live.qty = left;
           saveItem(live);
         }
       } else {
         const addBack = Math.abs(delta);
-        restoredNames.push(`${r.name} ${formatQty(addBack)}${r.unit || ''}`);
         if (live) {
           live.qty = Number(((Number(live.qty) || 0) + addBack).toFixed(2));
           saveItem(live);
@@ -4651,7 +4651,7 @@
       }
     });
 
-    cur[dk][mealKey + 'Used'] = usedMap;
+    cur[dk][mealKey + 'Used'] = deduct ? usedMap : {};
     saveWeekPlan(weekKey, cur);
     closeMealCheckSheet();
     render();
