@@ -3885,10 +3885,41 @@
     { name: '채소 버섯볶음밥', core: ['밥', '버섯'], opt: ['양파', '당근', '애호박', '대파', '달걀', '간장', '햄/스팸'], tip: '자투리 채소를 모두 다져 볶다가 밥과 달걀을 합쳐 깔끔하게 털어 버려요.' },
   ];
 
+  function getReservedQtyByItemId() {
+    const map = {};
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || !k.startsWith(MEAL_PLAN_PREFIX)) continue;
+        const raw = localStorage.getItem(k);
+        if (!raw) continue;
+        const plan = JSON.parse(raw);
+        if (!plan || typeof plan !== 'object') continue;
+        Object.values(plan).forEach(entry => {
+          if (!entry || typeof entry !== 'object') return;
+          MEAL_KEYS.forEach(mk => {
+            if (entry[mk + 'Checked']) return;
+            const arr = entry[mk + 'Items'];
+            if (!Array.isArray(arr)) return;
+            arr.forEach(r => {
+              if (!r || !r.itemId) return;
+              const q = Number(r.qty) || 0;
+              if (q > 0) map[r.itemId] = (map[r.itemId] || 0) + q;
+            });
+          });
+        });
+      }
+    } catch (_) {}
+    return map;
+  }
+
   function openRecipeSheet() {
+    const reservedMap = getReservedQtyByItemId();
     const items = loadAllItems().filter(i => {
       const loc = LOC_MAP[i.location];
-      return loc && (loc.tab === 'fridge' || loc.tab === 'pantry') && (Number(i.qty) || 0) > 0;
+      if (!loc || (loc.tab !== 'fridge' && loc.tab !== 'pantry')) return false;
+      const availQty = (Number(i.qty) || 0) - (reservedMap[i.id] || 0);
+      return availQty > 0;
     });
 
     // Map each matching ingredient tag -> list of user items (match item.name only; skip flavored sauces/spreads for raw cooking tags!)
