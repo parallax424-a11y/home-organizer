@@ -4110,6 +4110,8 @@
         const checkedKey = mealKey + 'Checked';
         const reserved = Array.isArray(dayEntry[itemsKey]) ? dayEntry[itemsKey] : [];
         const isChecked = !!dayEntry[checkedKey];
+        const usedMap = (dayEntry[mealKey + 'Used'] && typeof dayEntry[mealKey + 'Used'] === 'object') ? dayEntry[mealKey + 'Used'] : null;
+        const didEat = isChecked && (usedMap ? reserved.some(r => (Number(usedMap[r.itemId]) || 0) > 0) : true);
 
         const wrap = document.createElement('div');
         wrap.style.cssText = 'display:flex;flex-direction:column;gap:4px;min-width:0;';
@@ -4135,13 +4137,20 @@
           chkBtn.type = 'button';
           chkBtn.setAttribute('aria-label', isChecked ? '사용 완료' : '사용 체크');
           chkBtn.title = isChecked ? '사용 완료' : '사용 체크';
-          chkBtn.style.cssText = isChecked
-            ? 'width:21px;height:21px;border-radius:7px;border:1.5px solid #34D399;background:#6EE7B7;color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:default;flex-shrink:0;box-shadow:0 1px 2px rgba(16,185,129,0.22);'
-            : 'width:21px;height:21px;border-radius:7px;border:1.5px dashed #7DD3C0;background:#F0FDFA;color:#14B8A6;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;flex-shrink:0;';
-          chkBtn.innerHTML = isChecked
-            ? '<svg width="13" height="13" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.2 9.4C5.4 10.7 6.5 11.9 7.6 12.8C9.6 10.3 11.8 7.6 13.9 5.3" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-            : '<svg width="12" height="12" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.5 9.5C5.6 10.6 6.6 11.7 7.6 12.6C9.5 10.2 11.6 7.7 13.6 5.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/></svg>';
-          if (!isChecked) chkBtn.onclick = () => openMealCheckSheet(weekKey, dk, mealKey);
+          const isSkipped = isChecked && !didEat;
+          chkBtn.style.cssText = didEat
+            ? 'width:22px;height:22px;border-radius:8px;border:1.5px solid #34D399;background:linear-gradient(180deg,#86EFAC 0%,#4ADE80 100%);color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;flex-shrink:0;box-shadow:0 1.5px 3px rgba(34,197,94,0.28);'
+            : (isSkipped
+              ? 'width:22px;height:22px;border-radius:8px;border:1.5px solid #F87171;background:linear-gradient(180deg,#FECACA 0%,#FB7185 100%);color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;flex-shrink:0;box-shadow:0 1.5px 3px rgba(244,63,94,0.26);'
+              : 'width:22px;height:22px;border-radius:8px;border:1.5px dashed #86D9C4;background:#F0FDFA;color:#2DD4BF;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;flex-shrink:0;');
+          chkBtn.innerHTML = didEat
+            ? '<svg width="13" height="13" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.2 9.5C5.4 10.9 6.6 12.1 7.6 12.9C9.7 10.2 11.9 7.5 14 5.2" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+            : (isSkipped
+              ? '<svg width="12" height="12" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M5.4 5.4L12.6 12.6M12.6 5.4L5.4 12.6" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+              : '<svg width="12" height="12" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.6 9.6C5.6 10.7 6.6 11.8 7.6 12.6C9.5 10.2 11.6 7.7 13.6 5.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/></svg>');
+          chkBtn.setAttribute('aria-label', didEat ? '먹음 (눌러 수정)' : (isSkipped ? '안 먹음 (눌러 수정)' : '사용 체크'));
+          chkBtn.title = isChecked ? '다시 눌러 수정' : '사용 체크';
+          chkBtn.onclick = () => openMealCheckSheet(weekKey, dk, mealKey);
           actions.appendChild(chkBtn);
         }
 
@@ -4164,8 +4173,9 @@
           const chipBox = document.createElement('div');
           chipBox.style.cssText = 'display:flex;flex-wrap:wrap;gap:3px;align-items:center;';
           reserved.forEach(r => {
+            const eaten = isChecked && (usedMap ? (Number(usedMap[r.itemId]) || 0) > 0 : true);
             const chip = document.createElement('span');
-            chip.style.cssText = `font-size:10.5px;font-weight:600;padding:2px 6px;border-radius:6px;line-height:1.25;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;${isChecked ? 'background:#F1F5F9;color:#64748B;text-decoration:line-through;' : 'background:#FEF9C3;color:#854D0E;border:1px solid rgba(202,138,4,0.18);'}`;
+            chip.style.cssText = `font-size:10.5px;font-weight:600;padding:2px 6px;border-radius:6px;line-height:1.25;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;${eaten ? 'background:#F1F5F9;color:#64748B;text-decoration:line-through;' : 'background:#FEF9C3;color:#854D0E;border:1px solid rgba(202,138,4,0.18);'}`;
             chip.textContent = `${r.name} ${formatQty(r.qty)}${r.unit || ''}`;
             chipBox.appendChild(chip);
           });
@@ -4404,6 +4414,7 @@
     const list = Array.from(selected.values()).filter(r => r.qty > 0);
     cur[dk][mealKey + 'Items'] = list;
     cur[dk][mealKey + 'Checked'] = false;
+    cur[dk][mealKey + 'Used'] = null;
     saveWeekPlan(weekKey, cur);
     closeMealPickSheet();
     renderMealPlan();
@@ -4473,15 +4484,32 @@
     if (reserved.length === 0) return;
     const menuName = (dayEntry[mealKey] || '').trim();
     const mealLabel = mealKey === 'lunch' ? '점심' : '저녁';
+    const prevChecked = !!dayEntry[mealKey + 'Checked'];
+    const prevUsed = (dayEntry[mealKey + 'Used'] && typeof dayEntry[mealKey + 'Used'] === 'object') ? dayEntry[mealKey + 'Used'] : null;
 
     mpCheckState.weekKey = weekKey;
     mpCheckState.dk = dk;
     mpCheckState.mealKey = mealKey;
-    mpCheckState.items = reserved.map(r => ({ ...r, usedQty: Number(r.qty) || 0 }));
+    mpCheckState.items = reserved.map(r => {
+      const hasPrev = prevChecked && prevUsed && Object.prototype.hasOwnProperty.call(prevUsed, r.itemId);
+      const prevQty = hasPrev ? (Number(prevUsed[r.itemId]) || 0) : 0;
+      const defaultUsed = (prevChecked && prevUsed && Object.keys(prevUsed).length > 0) ? prevQty : (Number(r.qty) || 0);
+      return { ...r, usedQty: defaultUsed, prevDeducted: prevQty };
+    });
 
     $('mealCheckTitle').textContent = menuName
       ? `${formatKoreanMonthDay(dk)} ${mealLabel}에 ${menuName}${hasBatchim(menuName) ? '을' : '를'} 만들어 드셨나요?`
       : `${formatKoreanMonthDay(dk)} ${mealLabel} 재료를 사용하셨나요?`;
+    const subEl = $('mealCheckSub');
+    if (subEl) {
+      if (prevChecked && prevUsed && Object.values(prevUsed).some(v => Number(v) > 0)) {
+        subEl.textContent = '바꾼 수량만큼만 재고를 다시 맞춰요 (중복 차감 없음)';
+      } else if (prevChecked) {
+        subEl.textContent = '이전에 건너뛴 식단이에요. 지금 다시 체크할 수 있어요';
+      } else {
+        subEl.textContent = '사용한 수량만큼 재고에서 차감돼요';
+      }
+    }
     renderMealCheckBody();
 
     const bd = $('mealCheckBackdrop');
@@ -4514,18 +4542,25 @@
     if (!cur[dk] || typeof cur[dk] !== 'object') cur[dk] = { lunch: '', dinner: '' };
     cur[dk][mealKey + 'Checked'] = true;
 
+    const usedMap = {};
     const deductedNames = [];
+    const restoredNames = [];
     const emptiedNames = [];
-    if (deduct) {
-      const allItems = loadAllItems();
-      const itemMap = new Map(allItems.map(x => [x.id, x]));
-      items.forEach(r => {
-        const use = Number(r.usedQty) || 0;
-        if (use <= 0) return;
-        const live = itemMap.get(r.itemId);
+    const allItems = loadAllItems();
+    const itemMap = new Map(allItems.map(x => [x.id, x]));
+
+    items.forEach(r => {
+      const prev = Number(r.prevDeducted) || 0;
+      const target = deduct ? (Number(r.usedQty) || 0) : 0;
+      usedMap[r.itemId] = target;
+      const delta = Number((target - prev).toFixed(2));
+      if (delta === 0) return;
+
+      const live = itemMap.get(r.itemId);
+      if (delta > 0) {
         if (!live) return;
-        const left = Number(((Number(live.qty) || 0) - use).toFixed(2));
-        deductedNames.push(`${r.name} ${formatQty(use)}${r.unit || ''}`);
+        const left = Number(((Number(live.qty) || 0) - delta).toFixed(2));
+        deductedNames.push(`${r.name} ${formatQty(delta)}${r.unit || ''}`);
         if (left <= 0) {
           deleteItem(live);
           emptiedNames.push(r.name);
@@ -4533,9 +4568,32 @@
           live.qty = left;
           saveItem(live);
         }
-      });
-    }
+      } else {
+        const addBack = Math.abs(delta);
+        restoredNames.push(`${r.name} ${formatQty(addBack)}${r.unit || ''}`);
+        if (live) {
+          live.qty = Number(((Number(live.qty) || 0) + addBack).toFixed(2));
+          saveItem(live);
+        } else {
+          saveItem({
+            id: r.itemId,
+            location: r.loc || 'fridge-cool',
+            shelf: 1,
+            icon: r.icon || '',
+            name: r.name,
+            qty: addBack,
+            unit: r.unit || '개',
+            expiry: '',
+            dateType: 'expiry',
+            alertUrgent: false,
+            opened: false,
+            memo: ''
+          });
+        }
+      }
+    });
 
+    cur[dk][mealKey + 'Used'] = usedMap;
     saveWeekPlan(weekKey, cur);
     closeMealCheckSheet();
     render();
@@ -4543,11 +4601,16 @@
       renderMealPlan();
     }
     if (!deduct) {
-      showToast('건너뛰었어요 (재고 그대로)');
-    } else if (deductedNames.length === 0) {
-      showToast('차감할 수량이 없었어요');
+      if (restoredNames.length > 0) showToast(`안 먹었어요 · ${restoredNames.join(', ')} 복구했어요`);
+      else showToast('건너뛰었어요 (재고 그대로)');
+    } else if (deductedNames.length === 0 && restoredNames.length === 0) {
+      showToast('변경된 수량이 없어요');
     } else if (emptiedNames.length > 0) {
       showToast(`${deductedNames.join(', ')} 차감 · ${emptiedNames.join(', ')} 다 썼어요!`);
+    } else if (deductedNames.length > 0 && restoredNames.length > 0) {
+      showToast(`${deductedNames.join(', ')} 차감 · ${restoredNames.join(', ')} 복구했어요`);
+    } else if (restoredNames.length > 0) {
+      showToast(`${restoredNames.join(', ')} 재고에 복구했어요`);
     } else {
       showToast(`${deductedNames.join(', ')} 차감했어요!`);
     }
