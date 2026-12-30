@@ -1619,20 +1619,20 @@
       <button type="button" class="sample-clear-btn" id="clearSamplesBtn">예시 지우기</button>
     </div>
 
-    <!-- Persistent Search & Date Sort Bar above Visual Scene -->
-    <div id="boardControls" style="display:flex;align-items:center;gap:6px;width:100%;margin-top:0;margin-bottom:2px;box-sizing:border-box;">
+    <!-- Visual Scene Container -->
+    <div id="visualWrap"></div>
+
+    <!-- Persistent Search & Date Sort Bar above Board -->
+    <div id="boardControls" style="display:flex;align-items:center;gap:6px;width:100%;margin-top:2px;box-sizing:border-box;">
       <div class="search-wrap" style="flex:1;min-width:0;height:36px;min-height:36px;">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg>
-        <input class="search-input" id="searchInput" name="salimjang_main_q" type="text" enterkeyhint="search" placeholder="품목 이름이나 메모 검색" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none">
+        <input class="search-input" id="searchInput" name="salimjang_main_q" type="text" readonly inputmode="none" placeholder="품목 이름이나 메모 검색" autocomplete="off" style="cursor:pointer;">
         <button type="button" class="search-clear hidden" id="searchClear" aria-label="검색어 지우기">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </button>
       </div>
       <button type="button" id="boardSortBtn" aria-label="날짜순 정렬 전환" style="flex:0 0 auto;height:36px;padding:0 11px;border-radius:11px;border:1px solid rgba(15,23,42,0.10);background:#FFFFFF;color:#334155;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:3px;cursor:pointer;white-space:nowrap;box-shadow:0 1px 3px rgba(15,23,42,0.04);">날짜 ↑</button>
     </div>
-
-    <!-- Visual Scene Container -->
-    <div id="visualWrap"></div>
 
     <!-- Item Board Container -->
     <div id="boardWrap"></div>
@@ -1905,6 +1905,23 @@
         <button type="button" id="mpPickSave" style="padding:9px 18px;border-radius:10px;border:none;background:#1B74D4;color:#FFFFFF;font-size:13.5px;font-weight:700;cursor:pointer;">예약 저장</button>
       </div>
     </div>
+  </div>
+
+  <!-- 전용 상단 고정 검색 오버레이 -->
+  <div id="searchOverlay" aria-hidden="true" style="position:fixed;top:0;left:0;right:0;height:var(--app-h, 100vh);z-index:48;background:var(--ground);display:none;flex-direction:column;overflow:hidden;overflow-anchor:none;padding-top:env(safe-area-inset-top, 0px);">
+    <div style="flex-shrink:0;display:flex;align-items:center;gap:8px;padding:10px 14px;background:#FFFFFF;border-bottom:1px solid rgba(15,23,42,0.08);">
+      <button type="button" id="searchOverlayBack" aria-label="검색 닫기" style="width:36px;height:36px;flex:0 0 36px;border-radius:10px;border:none;background:transparent;color:#1E293B;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="search-wrap" style="flex:1;min-width:0;height:38px;min-height:38px;background:#F1F5F9;border:1px solid rgba(15,23,42,0.08);">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg>
+        <input class="search-input" id="modalSearchInput" name="salimjang_overlay_q" type="text" enterkeyhint="search" placeholder="품목 이름이나 메모 검색" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" style="background:transparent;">
+        <button type="button" class="search-clear hidden" id="modalSearchClear" aria-label="검색어 지우기">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="searchOverlayBody" style="flex:1;min-height:0;overflow-y:auto;overflow-anchor:none;overscroll-behavior:contain;padding:12px 14px calc(24px + env(safe-area-inset-bottom, 0px));display:flex;flex-direction:column;gap:8px;"></div>
   </div>
 
   <!-- 식사 재료 사용 체크 팝업 -->
@@ -3476,6 +3493,7 @@
     const iconBd = $('iconModalBackdrop');
     const moveBd = $('moveSheetBackdrop');
     const sheetBd = $('sheetBackdrop');
+    const searchOv = $('searchOverlay');
     const recipeBd = $('recipeBackdrop');
     const shopBd = $('shopBackdrop');
     const mealCheckBd = $('mealCheckBackdrop');
@@ -3490,6 +3508,9 @@
     } else if (sheetBd && sheetBd.classList.contains('open')) {
       modalHistoryDepth = Math.max(0, modalHistoryDepth - 1);
       closeSheet(true);
+    } else if (searchOv && searchOv.style.display === 'flex') {
+      modalHistoryDepth = Math.max(0, modalHistoryDepth - 1);
+      closeSearchOverlay(true);
     } else if (recipeBd && recipeBd.classList.contains('open')) {
       modalHistoryDepth = Math.max(0, modalHistoryDepth - 1);
       closeRecipeSheet(true);
@@ -3641,58 +3662,141 @@
   if ($('iconModalBackdrop')) $('iconModalBackdrop').onclick = e => { if (e.target === $('iconModalBackdrop')) closeIconModal(); };
   if ($('fName')) $('fName').addEventListener('input', updateIconTriggerPreview);
 
-  let mainSearchFocused = false;
-  function keepMainViewTop() {
-    if (window.scrollY !== 0) {
-      window.scrollTo({ top: 0, behavior: 'instant' });
+  function renderSearchOverlayList() {
+    const body = $('searchOverlayBody');
+    if (!body) return;
+    const q = (searchQuery || '').trim().toLowerCase();
+    const allItems = loadAllItems();
+    const locMap = new Map(LOCATIONS.map(l => [l.id, l]));
+    const filtered = q
+      ? allItems.filter(it => (it.name || '').toLowerCase().includes(q) || (it.memo || '').toLowerCase().includes(q))
+      : allItems.filter(it => {
+          const tab = TABS.find(t => t.id === activeTab);
+          return tab ? tab.locs.includes(it.location) : true;
+        });
+    filtered.sort((a, b) => {
+      const da = a.expiry || '9999-99-99';
+      const db = b.expiry || '9999-99-99';
+      const cmp = da.localeCompare(db);
+      return cmp !== 0 ? (sortOrder === 'desc' ? -cmp : cmp) : (a.name || '').localeCompare(b.name || '', 'ko');
+    });
+    const frag = document.createDocumentFragment();
+    const countBar = document.createElement('div');
+    countBar.style.cssText = 'font-size:12.5px;font-weight:700;color:#64748B;padding:2px 2px 4px;';
+    countBar.textContent = q ? `전체 검색 결과 · ${filtered.length}개` : `이 탭 품목 · ${filtered.length}개`;
+    frag.appendChild(countBar);
+    if (filtered.length === 0) {
+      const empty = document.createElement('div');
+      empty.style.cssText = 'text-align:center;padding:40px 12px;font-size:13.5px;color:#94A3B8;';
+      empty.textContent = '검색된 품목이 없어요';
+      frag.appendChild(empty);
+      body.replaceChildren(frag);
+      return;
     }
+    filtered.forEach(item => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#FFFFFF;border:1px solid rgba(15,23,42,0.08);cursor:pointer;';
+      const img = document.createElement('img');
+      img.src = pickItemPic(item);
+      img.alt = '';
+      img.style.cssText = 'width:38px;height:38px;object-fit:contain;flex:0 0 38px;';
+      const info = document.createElement('div');
+      info.style.cssText = 'flex:1;min-width:0;';
+      const nm = document.createElement('div');
+      nm.style.cssText = 'font-size:14.5px;font-weight:700;color:#0F172A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+      nm.textContent = item.name || '(이름 없음)';
+      const loc = locMap.get(item.location);
+      const shelfObj = loc ? (loc.shelves || []).find(s => s.id === item.shelf) : null;
+      const meta = document.createElement('div');
+      meta.style.cssText = 'font-size:12px;color:#64748B;margin-top:2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;';
+      meta.textContent = `${loc ? loc.label : ''}${shelfObj ? ' · ' + shelfObj.label : ''} · ${formatQty(item.qty)}${item.unit || ''}`;
+      info.append(nm, meta);
+      const right = document.createElement('div');
+      right.style.cssText = 'flex:0 0 auto;';
+      if (item.expiry) {
+        const d = daysLeft(item.expiry);
+        if (d !== null && !isNaN(d)) {
+          const badge = document.createElement('span');
+          const bg = d < 0 ? '#FEE2E2' : d <= 3 ? '#FFEDD5' : d <= 14 ? '#FEF9C3' : '#DCFCE7';
+          const fg = d < 0 ? '#B91C1C' : d <= 3 ? '#C2410C' : d <= 14 ? '#A16207' : '#15803D';
+          badge.style.cssText = `font-size:11.5px;padding:3px 7px;border-radius:999px;font-weight:700;background:${bg};color:${fg};`;
+          badge.textContent = d === 0 ? 'D-Day' : d > 0 ? `D-${d}` : `D+${Math.abs(d)}`;
+          right.appendChild(badge);
+        }
+      }
+      row.append(img, info, right);
+      row.onclick = () => openSheet(item);
+      frag.appendChild(row);
+    });
+    body.replaceChildren(frag);
   }
-  $('searchInput').addEventListener('focus', () => {
-    mainSearchFocused = true;
-    keepMainViewTop();
-    requestAnimationFrame(keepMainViewTop);
-    setTimeout(keepMainViewTop, 60);
-    setTimeout(keepMainViewTop, 180);
-    setTimeout(keepMainViewTop, 320);
-  });
-  $('searchInput').addEventListener('blur', () => {
-    mainSearchFocused = false;
-    keepMainViewTop();
-    setTimeout(keepMainViewTop, 80);
-    setTimeout(keepMainViewTop, 220);
-  });
-  $('searchInput').addEventListener('input', e => {
-    searchQuery = e.target.value;
+
+  function openSearchOverlay() {
+    const ov = $('searchOverlay');
+    if (!ov) return;
+    ov.style.display = 'flex';
+    ov.setAttribute('aria-hidden', 'false');
+    const inp = $('modalSearchInput');
+    if (inp) {
+      inp.value = searchQuery || '';
+      $('modalSearchClear').classList.toggle('hidden', !inp.value);
+    }
+    renderSearchOverlayList();
+    document.body.style.overflow = 'hidden';
+    if (!ov.dataset.histOpen) {
+      ov.dataset.histOpen = '1';
+      pushModalHistory('search');
+    }
+    setTimeout(() => { if (inp) inp.focus(); }, 40);
+  }
+
+  function closeSearchOverlay(skipHistory) {
+    const ov = $('searchOverlay');
+    if (!ov || ov.style.display === 'none') return;
+    const inp = $('modalSearchInput');
+    if (inp) inp.blur();
+    ov.style.display = 'none';
+    ov.setAttribute('aria-hidden', 'true');
+    delete ov.dataset.histOpen;
+    document.body.style.overflow = '';
+    $('searchInput').value = searchQuery || '';
     $('searchClear').classList.toggle('hidden', !searchQuery);
     renderBoard(loadAllItems());
-    keepMainViewTop();
-    requestAnimationFrame(keepMainViewTop);
-  });
-  $('searchInput').addEventListener('keydown', e => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      $('searchInput').blur();
-    }
-  });
-  $('searchClear').onclick = () => {
+    if (skipHistory !== true) popModalHistory();
+  }
+
+  $('searchInput').addEventListener('click', () => openSearchOverlay());
+  $('searchInput').addEventListener('focus', e => { e.target.blur(); openSearchOverlay(); });
+  if ($('searchOverlayBack')) $('searchOverlayBack').onclick = () => closeSearchOverlay();
+  if ($('modalSearchInput')) {
+    $('modalSearchInput').addEventListener('input', e => {
+      searchQuery = e.target.value;
+      $('modalSearchClear').classList.toggle('hidden', !searchQuery);
+      renderSearchOverlayList();
+    });
+    $('modalSearchInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        $('modalSearchInput').blur();
+      }
+    });
+  }
+  if ($('modalSearchClear')) {
+    $('modalSearchClear').onclick = () => {
+      searchQuery = '';
+      $('modalSearchInput').value = '';
+      $('modalSearchClear').classList.add('hidden');
+      renderSearchOverlayList();
+      $('modalSearchInput').focus();
+    };
+  }
+  $('searchClear').onclick = e => {
+    e.stopPropagation();
     searchQuery = '';
     $('searchInput').value = '';
     $('searchClear').classList.add('hidden');
     renderBoard(loadAllItems());
-    keepMainViewTop();
-    requestAnimationFrame(keepMainViewTop);
   };
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', () => {
-      if (mainSearchFocused) {
-        keepMainViewTop();
-        requestAnimationFrame(keepMainViewTop);
-      }
-    }, { passive: true });
-    window.visualViewport.addEventListener('scroll', () => {
-      if (mainSearchFocused) keepMainViewTop();
-    }, { passive: true });
-  }
   if ($('boardSortBtn')) {
     $('boardSortBtn').onclick = () => {
       sortOrder = sortOrder === 'desc' ? 'asc' : 'desc';
@@ -5711,7 +5815,7 @@
     }, { passive: true });
   })();
 
-  const APP_VERSION_NUM = 147;
+  const APP_VERSION_NUM = 148;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     let dismissedVer = 0;
