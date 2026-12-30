@@ -4061,6 +4061,7 @@
   const MEAL_PLAN_PREFIX = 'meal_plan:';
   const WEEK_DAYS = ['월', '화', '수', '목', '금', '토', '일'];
   let mpWeekOffset = 0;
+  let mpAutoFocusMeal = null; // { dk, mealKey }
   const mpExpanded = new Map(); // dk -> mealKey | null
 
   function pad2(n) { return String(n).padStart(2, '0'); }
@@ -4196,8 +4197,13 @@
           tbtn.appendChild(dot);
         }
         tbtn.onclick = () => {
-          if (mpExpanded.get(dk) === m.key) mpExpanded.delete(dk);
-          else mpExpanded.set(dk, m.key);
+          if (mpExpanded.get(dk) === m.key) {
+            mpExpanded.delete(dk);
+            mpAutoFocusMeal = null;
+          } else {
+            mpExpanded.set(dk, m.key);
+            mpAutoFocusMeal = { dk, mealKey: m.key };
+          }
           renderMealPlan();
         };
         tabRow.appendChild(tbtn);
@@ -4215,7 +4221,11 @@
           const st = getMealState(m.key);
           const srow = document.createElement('div');
           srow.style.cssText = 'display:flex;align-items:center;gap:7px;padding:3px 4px;border-radius:7px;cursor:pointer;';
-          srow.onclick = () => { mpExpanded.set(dk, m.key); renderMealPlan(); };
+          srow.onclick = () => {
+            mpExpanded.set(dk, m.key);
+            mpAutoFocusMeal = { dk, mealKey: m.key };
+            renderMealPlan();
+          };
 
           const sLabel = document.createElement('span');
           sLabel.style.cssText = 'font-size:11px;font-weight:700;color:#64748B;width:24px;flex-shrink:0;';
@@ -4368,6 +4378,11 @@
           ed.appendChild(chipBox);
         }
         row.appendChild(ed);
+        if (mpAutoFocusMeal && mpAutoFocusMeal.dk === dk && mpAutoFocusMeal.mealKey === activeKey) {
+          mpAutoFocusMeal = null;
+          inp.focus();
+          setTimeout(() => { try { inp.focus(); } catch (_) {} }, 50);
+        }
       }
 
       body.appendChild(row);
