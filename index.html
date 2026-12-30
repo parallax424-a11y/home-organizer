@@ -3487,8 +3487,15 @@
       modalHistoryDepth = Math.max(0, modalHistoryDepth - 1);
       closeMealPickSheet(true);
     } else if (mealBd && mealBd.classList.contains('open')) {
-      modalHistoryDepth = Math.max(0, modalHistoryDepth - 1);
-      closeMealPlanSheet(true);
+      if (mpExpanded.size > 0) {
+        mpExpanded.clear();
+        mpAutoFocusMeal = null;
+        renderMealPlan();
+        history.pushState({ modal: 'mealPlan' }, '');
+      } else {
+        modalHistoryDepth = Math.max(0, modalHistoryDepth - 1);
+        closeMealPlanSheet(true);
+      }
     } else {
       modalHistoryDepth = 0;
     }
@@ -5544,7 +5551,7 @@
   })();
 
   // 자동 버전 업데이트 감지 팝업 (GitHub Pages PWA 전용)
-  const APP_VERSION_NUM = 137;
+  const APP_VERSION_NUM = 138;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     let dismissedVer = 0;
