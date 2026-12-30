@@ -4290,6 +4290,41 @@
             chip.textContent = `${r.name} ${formatQty(r.qty)}${r.unit || ''}`;
             sMain.appendChild(chip);
           });
+          if (st.reserved.length > 0) {
+            const sClearIngsBtn = document.createElement('button');
+            sClearIngsBtn.type = 'button';
+            sClearIngsBtn.setAttribute('aria-label', `${m.label} 예약 재료 전체 삭제`);
+            sClearIngsBtn.title = '예약 재료 전체 삭제';
+            sClearIngsBtn.style.cssText = 'width:19px;height:19px;border-radius:5px;border:1px solid rgba(100,116,139,0.26);background:#F1F5F9;color:#64748B;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;flex-shrink:0;line-height:1;';
+            sClearIngsBtn.innerHTML = '<svg width="9" height="9" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.2 4.2L11.8 11.8M11.8 4.2L4.2 11.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+            sClearIngsBtn.onclick = (e) => {
+              e.stopPropagation();
+              const cur = loadWeekPlan(weekKey);
+              const entry = (cur[dk] && typeof cur[dk] === 'object') ? cur[dk] : { lunch: '', dinner: '' };
+              const prevItems = Array.isArray(entry[st.itemsKey]) ? entry[st.itemsKey] : [];
+              const prevUsed = (entry[m.key + 'Used'] && typeof entry[m.key + 'Used'] === 'object') ? entry[m.key + 'Used'] : null;
+              let restoredCount = 0;
+              if (entry[st.checkedKey] && prevUsed) {
+                const allItems = loadAllItems();
+                const itemMap = new Map(allItems.map(x => [x.id, x]));
+                prevItems.forEach(r => {
+                  const addBack = Number(prevUsed[r.itemId]) || 0;
+                  if (addBack <= 0) return;
+                  const live = itemMap.get(r.itemId);
+                  restoreItemFromReservation(r, addBack, live);
+                  restoredCount += 1;
+                });
+              }
+              delete entry[st.itemsKey];
+              delete entry[st.checkedKey];
+              delete entry[m.key + 'Used'];
+              cur[dk] = entry;
+              saveWeekPlan(weekKey, cur);
+              if (restoredCount > 0) render();
+              renderMealPlan();
+            };
+            sMain.appendChild(sClearIngsBtn);
+          }
 
           srow.append(sLabel, sMain);
           if (st.reserved.length > 0) {
@@ -4399,38 +4434,6 @@
             chip.textContent = `${r.name} ${formatQty(r.qty)}${r.unit || ''}`;
             chipBox.appendChild(chip);
           });
-          const clearIngsBtn = document.createElement('button');
-          clearIngsBtn.type = 'button';
-          clearIngsBtn.setAttribute('aria-label', `${meta.label} 예약 재료 전체 삭제`);
-          clearIngsBtn.title = '예약 재료 전체 삭제';
-          clearIngsBtn.style.cssText = 'width:21px;height:21px;border-radius:6px;border:1px solid rgba(220,38,38,0.22);background:#FEF2F2;color:#DC2626;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;flex-shrink:0;line-height:1;';
-          clearIngsBtn.innerHTML = '<svg width="10" height="10" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.2 4.2L11.8 11.8M11.8 4.2L4.2 11.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
-          clearIngsBtn.onclick = () => {
-            const cur = loadWeekPlan(weekKey);
-            const entry = (cur[dk] && typeof cur[dk] === 'object') ? cur[dk] : { lunch: '', dinner: '' };
-            const prevItems = Array.isArray(entry[st.itemsKey]) ? entry[st.itemsKey] : [];
-            const prevUsed = (entry[meta.key + 'Used'] && typeof entry[meta.key + 'Used'] === 'object') ? entry[meta.key + 'Used'] : null;
-            let restoredCount = 0;
-            if (entry[st.checkedKey] && prevUsed) {
-              const allItems = loadAllItems();
-              const itemMap = new Map(allItems.map(x => [x.id, x]));
-              prevItems.forEach(r => {
-                const addBack = Number(prevUsed[r.itemId]) || 0;
-                if (addBack <= 0) return;
-                const live = itemMap.get(r.itemId);
-                restoreItemFromReservation(r, addBack, live);
-                restoredCount += 1;
-              });
-            }
-            delete entry[st.itemsKey];
-            delete entry[st.checkedKey];
-            delete entry[meta.key + 'Used'];
-            cur[dk] = entry;
-            saveWeekPlan(weekKey, cur);
-            if (restoredCount > 0) render();
-            renderMealPlan();
-          };
-          chipBox.appendChild(clearIngsBtn);
           ed.appendChild(chipBox);
         }
         row.appendChild(ed);
