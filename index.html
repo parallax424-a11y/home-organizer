@@ -868,39 +868,9 @@
     text-align: center;
   }
 
-  /* Search-pinned unified layout (fixed position while searching — never shifts on keyboard/item count) */
-  body.is-searching .topbar,
-  body.is-searching #visualWrap,
-  body.is-searching #fixedFoodBtns {
-    display: none !important;
-  }
-  body.is-searching .space-tabs {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    max-width: 680px;
-    margin: 0 auto;
-    padding: 8px 14px 4px;
-    background: var(--ground);
-    z-index: 40;
-    box-sizing: border-box;
-  }
-  body.is-searching #boardControls {
-    position: fixed;
-    top: var(--pin-tabs-h, 54px);
-    left: 0;
-    right: 0;
-    max-width: 680px;
-    margin: 0 auto !important;
-    padding: 6px 14px 8px;
-    background: var(--ground);
-    z-index: 39;
-    box-sizing: border-box;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
-  }
-  body.is-searching #boardWrap {
-    padding-top: var(--pin-offset-h, 102px);
+  /* Keep board min-height fixed so filtering items never collapses document height or jumps scroll */
+  #boardWrap {
+    min-height: var(--app-h, 100vh);
   }
 
   /* List View (상세 목록) */
@@ -3547,8 +3517,6 @@
         modalHistoryDepth = Math.max(0, modalHistoryDepth - 1);
         closeMealPlanSheet(true);
       }
-    } else if (document.body.classList.contains('is-searching')) {
-      exitSearchPin(true);
     } else {
       modalHistoryDepth = 0;
     }
@@ -3623,9 +3591,6 @@
 
   document.querySelectorAll('.space-tab').forEach(btn => {
     btn.onclick = () => {
-      if (document.body.classList.contains('is-searching')) {
-        exitSearchPin(false);
-      }
       currentTab = btn.dataset.tab;
       sessionStorage.setItem('ui:tab', currentTab);
       render();
@@ -3681,56 +3646,9 @@
   if ($('iconModalBackdrop')) $('iconModalBackdrop').onclick = e => { if (e.target === $('iconModalBackdrop')) closeIconModal(); };
   if ($('fName')) $('fName').addEventListener('input', updateIconTriggerPreview);
 
-  let searchPinPushed = false;
-  function enterSearchPin() {
-    if (!document.body.classList.contains('is-searching')) {
-      document.body.classList.add('is-searching');
-      if (!searchPinPushed) {
-        try {
-          history.pushState({ searchPin: true }, '');
-          searchPinPushed = true;
-        } catch (e) {}
-      }
-      window.scrollTo({ top: 0, behavior: 'instant' });
-    }
-    const tabs = document.querySelector('.space-tabs');
-    const ctrl = $('boardControls');
-    const tabsH = tabs ? Math.ceil(tabs.getBoundingClientRect().height) : 54;
-    const ctrlH = ctrl ? Math.ceil(ctrl.getBoundingClientRect().height) : 50;
-    document.documentElement.style.setProperty('--pin-tabs-h', tabsH + 'px');
-    document.documentElement.style.setProperty('--pin-offset-h', (tabsH + ctrlH) + 'px');
-  }
-  function exitSearchPin(fromPopstate) {
-    if (!document.body.classList.contains('is-searching')) return;
-    document.body.classList.remove('is-searching');
-    searchQuery = '';
-    if ($('searchInput')) {
-      $('searchInput').value = '';
-      $('searchInput').blur();
-    }
-    if ($('searchClear')) $('searchClear').classList.add('hidden');
-    if (fromPopstate) {
-      searchPinPushed = false;
-    } else if (searchPinPushed) {
-      searchPinPushed = false;
-      try {
-        ignoreNextPopstates += 1;
-        history.back();
-      } catch (e) {
-        ignoreNextPopstates = Math.max(0, ignoreNextPopstates - 1);
-      }
-    }
-    renderBoard(loadAllItems());
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }
-  $('searchInput').addEventListener('focus', () => {
-    enterSearchPin();
-    requestAnimationFrame(enterSearchPin);
-  });
   $('searchInput').addEventListener('input', e => {
     searchQuery = e.target.value;
     $('searchClear').classList.toggle('hidden', !searchQuery);
-    enterSearchPin();
     renderBoard(loadAllItems());
   });
   $('searchInput').addEventListener('keydown', e => {
@@ -3744,7 +3662,6 @@
     $('searchInput').value = '';
     $('searchClear').classList.add('hidden');
     renderBoard(loadAllItems());
-    enterSearchPin();
   };
   if ($('boardSortBtn')) {
     $('boardSortBtn').onclick = () => {
@@ -5764,7 +5681,7 @@
     }, { passive: true });
   })();
 
-  const APP_VERSION_NUM = 151;
+  const APP_VERSION_NUM = 152;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     const DISMISS_KEY = 'salimjang_upd_dismissed_ver';
