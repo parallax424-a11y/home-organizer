@@ -1789,7 +1789,7 @@
 
   <!-- 주간 식단 기록 시트 -->
   <div class="backdrop" id="mealPlanBackdrop" aria-hidden="true">
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mealPlanTitle" style="max-height:86vh;display:flex;flex-direction:column;">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mealPlanTitle" style="height:86vh;max-height:86vh;display:flex;flex-direction:column;">
       <div class="sheet-head" style="align-items:center;">
         <div>
           <h2 id="mealPlanTitle" style="margin:0;font-size:18px;">주간 식단</h2>
@@ -1804,7 +1804,7 @@
         <button type="button" id="mpThisWeek" style="padding:6px 12px;border-radius:9px;border:1px solid rgba(27,116,212,0.22);background:#EFF6FF;font-size:12.5px;font-weight:700;color:#1D4ED8;cursor:pointer;">이번 주</button>
         <button type="button" id="mpNextWeek" style="padding:6px 10px;border-radius:9px;border:1px solid rgba(15,23,42,0.1);background:#F8FAFC;font-size:12.5px;font-weight:600;color:#334155;cursor:pointer;">다음 주 ›</button>
       </div>
-      <div id="mealPlanBody" style="overflow-y:auto;padding:12px 0 18px;display:flex;flex-direction:column;gap:8px;"></div>
+      <div id="mealPlanBody" style="flex:1;min-height:0;overflow-y:auto;padding:12px 0 18px;display:flex;flex-direction:column;gap:8px;"></div>
     </div>
   </div>
 
