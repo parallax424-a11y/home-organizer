@@ -4389,8 +4389,9 @@
           st.reserved.forEach(r => {
             const eaten = st.isChecked && (st.usedMap ? (Number(st.usedMap[r.itemId]) || 0) > 0 : true);
             const chip = document.createElement('span');
-            chip.style.cssText = `font-size:10px;font-weight:600;padding:1.5px 5px;border-radius:5px;line-height:1.25;white-space:nowrap;${eaten ? 'background:#F1F5F9;color:#64748B;text-decoration:line-through;' : 'background:#FEF9C3;color:#854D0E;border:1px solid rgba(202,138,4,0.18);'}`;
+            chip.style.cssText = `font-size:10px;font-weight:600;padding:1.5px 5px;border-radius:5px;line-height:1.25;white-space:nowrap;cursor:pointer;${eaten ? 'background:#F1F5F9;color:#64748B;text-decoration:line-through;' : 'background:#FEF9C3;color:#854D0E;border:1px solid rgba(202,138,4,0.18);'}`;
             chip.textContent = `${r.name} ${formatQty(r.qty)}${r.unit || ''}`;
+            chip.onclick = e => { e.stopPropagation(); openMealPickSheet(weekKey, dk, dt, m.key, m.label); };
             sMain.appendChild(chip);
           });
           if (st.hasMenu || st.reserved.length > 0) {
@@ -4459,7 +4460,7 @@
         const pickBtn = document.createElement('button');
         pickBtn.type = 'button';
         pickBtn.style.cssText = 'font-size:11px;font-weight:700;color:#1D4ED8;background:#EFF6FF;border:1px solid rgba(29,78,216,0.22);border-radius:999px;padding:2.5px 8px;cursor:pointer;line-height:1.35;white-space:nowrap;';
-        pickBtn.textContent = st.reserved.length > 0 ? `재료 ${st.reserved.length}` : '+ 재료';
+        pickBtn.textContent = '재료 추가';
         let mpSkipBlurClose = false;
         pickBtn.onpointerdown = () => { mpSkipBlurClose = true; };
         pickBtn.onclick = () => { mpSkipBlurClose = true; openMealPickSheet(weekKey, dk, dt, meta.key, meta.label); };
@@ -4555,8 +4556,10 @@
           st.reserved.forEach(r => {
             const eaten = st.isChecked && (st.usedMap ? (Number(st.usedMap[r.itemId]) || 0) > 0 : true);
             const chip = document.createElement('span');
-            chip.style.cssText = `font-size:11px;font-weight:600;padding:2.5px 7px;border-radius:6px;line-height:1.25;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;${eaten ? 'background:#F1F5F9;color:#64748B;text-decoration:line-through;' : 'background:#FEF9C3;color:#854D0E;border:1px solid rgba(202,138,4,0.18);'}`;
+            chip.style.cssText = `font-size:11px;font-weight:600;padding:2.5px 7px;border-radius:6px;line-height:1.25;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;${eaten ? 'background:#F1F5F9;color:#64748B;text-decoration:line-through;' : 'background:#FEF9C3;color:#854D0E;border:1px solid rgba(202,138,4,0.18);'}`;
             chip.textContent = `${r.name} ${formatQty(r.qty)}${r.unit || ''}`;
+            chip.onpointerdown = () => { mpSkipBlurClose = true; };
+            chip.onclick = e => { e.stopPropagation(); mpSkipBlurClose = true; openMealPickSheet(weekKey, dk, dt, meta.key, meta.label); };
             chipBox.appendChild(chip);
           });
           ed.appendChild(chipBox);
@@ -4703,7 +4706,7 @@
         addBtn.style.cssText = maxQty <= 0
           ? 'padding:6px 11px;border-radius:9px;border:1px solid rgba(15,23,42,0.1);background:#F1F5F9;color:#94A3B8;font-size:12px;font-weight:700;cursor:default;'
           : 'padding:6px 11px;border-radius:9px;border:1px solid rgba(27,116,212,0.28);background:#EFF6FF;color:#1D4ED8;font-size:12px;font-weight:700;cursor:pointer;';
-        addBtn.textContent = maxQty <= 0 ? '재고 없음' : '+ 담기';
+        addBtn.textContent = maxQty <= 0 ? (stockQty > 0 && reservedOther > 0 ? '소진 예정' : '재고 0') : '+ 담기';
         addBtn.onclick = e => {
           e.stopPropagation();
           if (maxQty <= 0) return;
@@ -4801,8 +4804,8 @@
     if (!bd || !bd.classList.contains('open')) return;
     bd.classList.remove('open');
     bd.setAttribute('aria-hidden', 'true');
-    if (mpPickState.dayKey && mpExpanded.get(mpPickState.dayKey) === mpPickState.mealKey) {
-      mpExpanded.delete(mpPickState.dayKey);
+    if (mpExpanded.size > 0) {
+      mpExpanded.clear();
       mpAutoFocusMeal = null;
       renderMealPlan();
     }
@@ -5505,7 +5508,7 @@
   })();
 
   // 자동 버전 업데이트 감지 팝업 (GitHub Pages PWA 전용)
-  const APP_VERSION_NUM = 130;
+  const APP_VERSION_NUM = 131;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     let dismissedVer = 0;
