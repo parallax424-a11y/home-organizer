@@ -4247,6 +4247,21 @@
   }
 
   function renderMealPlan() {
+    if (!window._mpOutsideTapBound) {
+      window._mpOutsideTapBound = true;
+      const mpBodyEl = $('mealPlanBody');
+      if (mpBodyEl) {
+        mpBodyEl.addEventListener('click', e => {
+          if (mpExpanded.size === 0) return;
+          if (e.target.closest('.mp-edit-box')) return;
+          if (e.target.closest('.mp-sum-row')) return;
+          if (e.target.closest('button')) return;
+          mpExpanded.clear();
+          mpAutoFocusMeal = null;
+          renderMealPlan();
+        });
+      }
+    }
     const mon = getWeekMonday(mpWeekOffset);
     const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
     const weekKey = dateKey(mon);
@@ -4367,6 +4382,7 @@
         filledOthers.forEach(m => {
           const st = getMealState(m.key);
           const srow = document.createElement('div');
+          srow.className = 'mp-sum-row';
           srow.style.cssText = 'display:flex;align-items:center;gap:7px;padding:3px 4px;border-radius:7px;cursor:pointer;';
           srow.onclick = () => {
             mpExpanded.set(dk, m.key);
@@ -4451,6 +4467,7 @@
         const meta = mealMeta.find(m => m.key === activeKey);
         const st = getMealState(activeKey);
         const ed = document.createElement('div');
+        ed.className = 'mp-edit-box';
         ed.style.cssText = 'display:flex;flex-direction:column;gap:6px;padding:8px 9px;border-radius:10px;background:rgba(248,250,252,0.95);border:1px solid rgba(27,116,212,0.16);';
 
         const edTop = document.createElement('div');
@@ -5524,7 +5541,7 @@
   })();
 
   // 자동 버전 업데이트 감지 팝업 (GitHub Pages PWA 전용)
-  const APP_VERSION_NUM = 135;
+  const APP_VERSION_NUM = 136;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     let dismissedVer = 0;
