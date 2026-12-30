@@ -2152,6 +2152,14 @@
   const $ = id => document.getElementById(id);
 
   function showToast() {}
+  function showDeleteToast(msg) {
+    const el = $('toast');
+    if (!el) return;
+    el.textContent = msg || '삭제되었습니다';
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1900);
+  }
 
   function loadAllItems() {
     const storedMap = new Map();
@@ -4348,6 +4356,7 @@
               saveWeekPlan(weekKey, cur);
               if (restoredCount > 0) render();
               renderMealPlan();
+              showDeleteToast('삭제되었습니다');
             };
             sMain.appendChild(sClearMealBtn);
           }
@@ -4446,6 +4455,7 @@
           mpAutoFocusMeal = null;
           if (restoredCount > 0) render();
           renderMealPlan();
+          showDeleteToast('삭제되었습니다');
         };
         inpWrap.append(inp, clearBtn);
         ed.append(edTop, inpWrap);
@@ -5226,6 +5236,7 @@
       if (idx !== -1) shopDraft.splice(idx, 1);
       row.remove();
       syncShopFromDraft();
+      showDeleteToast('삭제되었습니다');
     };
 
     inp.oninput = () => {
