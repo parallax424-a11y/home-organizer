@@ -1750,8 +1750,8 @@
           </div>
         </div>
 
-        <!-- 4. 메모 -->
-        <div class="field" id="memoField" style="gap:4px;padding:0 2px;">
+        <!-- 4. 메모 - UI 숨김 (JS 호환 유지) -->
+        <div class="field" id="memoField" style="display:none;gap:4px;padding:0 2px;">
           <label for="fMemo">메모 (선택)</label>
           <input class="input" id="fMemo" type="text" placeholder="예: 개봉 26.12, 미개봉 여분" maxlength="60" style="height:36px;padding:0 10px;font-size:13px;">
         </div>
@@ -5745,7 +5745,7 @@
     }, { passive: true });
   })();
 
-  const APP_VERSION_NUM = 168;
+  const APP_VERSION_NUM = 169;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     if ('serviceWorker' in navigator) {
