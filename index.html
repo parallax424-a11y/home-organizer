@@ -4272,9 +4272,18 @@
         inpWrap.style.cssText = 'position:relative;display:flex;align-items:center;min-width:0;';
         const inp = document.createElement('input');
         inp.type = 'text';
+        inp.enterKeyHint = 'done';
         inp.value = dayEntry[meta.key] || '';
         inp.placeholder = meta.ph;
         inp.style.cssText = 'width:100%;box-sizing:border-box;padding:8px 28px 8px 10px;border-radius:8px;border:1px solid rgba(15,23,42,0.12);background:#FFFFFF;font-size:13px;color:#0F172A;outline:none;';
+        inp.addEventListener('keydown', e => {
+          if (e.key === 'Enter' && !e.isComposing) {
+            e.preventDefault();
+            inp.blur();
+            mpExpanded.delete(dk);
+            renderMealPlan();
+          }
+        });
         const clearBtn = document.createElement('button');
         clearBtn.type = 'button';
         clearBtn.setAttribute('aria-label', `${meta.label} 비우기`);
