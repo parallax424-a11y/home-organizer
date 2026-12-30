@@ -4345,6 +4345,9 @@
     const weekKey = dateKey(mon);
     const todayK = dateKey(new Date());
     const plan = loadWeekPlan(weekKey);
+    const liveById = new Map(loadAllItems().map(it => [it.id, it]));
+    const rDisplayName = r => (liveById.get(r.itemId)?.name || r.name);
+    const rDisplayUnit = r => (liveById.get(r.itemId)?.unit || r.unit || '');
 
     $('mealPlanSub').textContent = `${mon.getMonth() + 1}.${mon.getDate()} (월) ~ ${sun.getMonth() + 1}.${sun.getDate()} (일)`;
 
@@ -4489,7 +4492,7 @@
                 ? 'background:#FEF9C3;color:#854D0E;border:1px solid rgba(202,138,4,0.22);'
                 : 'background:#DCFCE7;color:#166534;border:1px solid rgba(22,101,52,0.18);');
             chip.style.cssText = `font-size:10px;font-weight:600;padding:1.5px 5px;border-radius:5px;line-height:1.25;white-space:nowrap;cursor:pointer;${chipStyle}`;
-            chip.textContent = r.partial ? `${r.name}` : `${r.name} ${formatQty(r.qty)}${r.unit || ''}`;
+            chip.textContent = r.partial ? `${rDisplayName(r)}` : `${rDisplayName(r)} ${formatQty(r.qty)}${rDisplayUnit(r)}`;
             chip.onclick = e => {
               e.stopPropagation();
               mpExpanded.clear();
@@ -4671,7 +4674,7 @@
                 ? 'background:#FEF9C3;color:#854D0E;border:1px solid rgba(202,138,4,0.22);'
                 : 'background:#DCFCE7;color:#166534;border:1px solid rgba(22,101,52,0.18);');
             chip.style.cssText = `font-size:11px;font-weight:600;padding:2.5px 7px;border-radius:6px;line-height:1.25;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;${chipStyle}`;
-            chip.textContent = r.partial ? `${r.name}` : `${r.name} ${formatQty(r.qty)}${r.unit || ''}`;
+            chip.textContent = r.partial ? `${rDisplayName(r)}` : `${rDisplayName(r)} ${formatQty(r.qty)}${rDisplayUnit(r)}`;
             chip.onpointerdown = () => { mpSkipBlurClose = true; };
             chip.onclick = e => { e.stopPropagation(); mpSkipBlurClose = true; openMealPickSheet(weekKey, dk, dt, meta.key, meta.label, false); };
             chipBox.appendChild(chip);
@@ -5063,7 +5066,7 @@
 
       const nm = document.createElement('div');
       nm.style.cssText = 'font-size:13.5px;font-weight:700;color:#0F172A;text-align:center;line-height:1.25;word-break:keep-all;';
-      nm.textContent = r.name;
+      nm.textContent = (live && live.name) ? live.name : r.name;
 
       if (r.partial) {
         const badge = document.createElement('span');
@@ -5745,7 +5748,7 @@
     }, { passive: true });
   })();
 
-  const APP_VERSION_NUM = 169;
+  const APP_VERSION_NUM = 170;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     if ('serviceWorker' in navigator) {
