@@ -1804,11 +1804,7 @@
         <button type="button" id="mpThisWeek" style="padding:6px 12px;border-radius:9px;border:1px solid rgba(27,116,212,0.22);background:#EFF6FF;font-size:12.5px;font-weight:700;color:#1D4ED8;cursor:pointer;">이번 주</button>
         <button type="button" id="mpNextWeek" style="padding:6px 10px;border-radius:9px;border:1px solid rgba(15,23,42,0.1);background:#F8FAFC;font-size:12.5px;font-weight:600;color:#334155;cursor:pointer;">다음 주 ›</button>
       </div>
-      <div id="mealPlanBody" style="overflow-y:auto;padding:12px 0 14px;display:flex;flex-direction:column;gap:9px;"></div>
-      <div style="padding:8px 0 14px;border-top:1px solid rgba(15,23,42,0.06);display:flex;align-items:center;justify-content:space-between;gap:10px;">
-        <span id="mpSaveHint" style="font-size:12px;color:#64748B;">입력하면 자동 저장돼요</span>
-        <button type="button" id="mpClearWeek" style="padding:6px 11px;border-radius:9px;border:1px solid rgba(220,38,38,0.22);background:#FEF2F2;font-size:12px;font-weight:600;color:#DC2626;cursor:pointer;">이번 주 비우기</button>
-      </div>
+      <div id="mealPlanBody" style="overflow-y:auto;padding:12px 0 18px;display:flex;flex-direction:column;gap:8px;"></div>
     </div>
   </div>
 
@@ -4026,6 +4022,7 @@
   const MEAL_PLAN_PREFIX = 'meal_plan:';
   const WEEK_DAYS = ['월', '화', '수', '목', '금', '토', '일'];
   let mpWeekOffset = 0;
+  const mpExpanded = new Map(); // dk -> mealKey | null
 
   function pad2(n) { return String(n).padStart(2, '0'); }
   function dateKey(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
@@ -4081,106 +4078,195 @@
       const dayEntry = (plan[dk] && typeof plan[dk] === 'object') ? plan[dk] : { lunch: '', dinner: '' };
 
       const row = document.createElement('div');
-      row.style.cssText = `border:1px solid ${isToday ? 'rgba(27,116,212,0.35)' : 'rgba(15,23,42,0.08)'};background:${isToday ? '#F0F7FF' : '#FFFFFF'};border-radius:12px;padding:9px 10px;display:flex;flex-direction:column;gap:7px;`;
+      row.style.cssText = `border:1px solid ${isToday ? 'rgba(27,116,212,0.35)' : 'rgba(15,23,42,0.08)'};background:${isToday ? '#F0F7FF' : '#FFFFFF'};border-radius:12px;padding:9px 10px;display:flex;flex-direction:column;gap:6px;`;
 
       const head = document.createElement('div');
-      head.style.cssText = 'display:flex;align-items:center;gap:6px;';
+      head.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:6px;';
+      const headLeft = document.createElement('div');
+      headLeft.style.cssText = 'display:flex;align-items:center;gap:6px;flex-shrink:0;';
       const lbl = document.createElement('span');
       lbl.style.cssText = `font-size:13px;font-weight:700;color:${i === 6 ? '#DC2626' : (i === 5 ? '#2563EB' : '#0F172A')};`;
       lbl.textContent = `${dt.getMonth() + 1}/${dt.getDate()} (${WEEK_DAYS[i]})`;
-      head.appendChild(lbl);
+      headLeft.appendChild(lbl);
       if (isToday) {
         const badge = document.createElement('span');
-        badge.style.cssText = 'font-size:10.5px;font-weight:700;color:#1D4ED8;background:#DBEAFE;padding:2px 6px;border-radius:999px;';
+        badge.style.cssText = 'font-size:10px;font-weight:700;color:#1D4ED8;background:#DBEAFE;padding:1.5px 6px;border-radius:999px;';
         badge.textContent = '오늘';
-        head.appendChild(badge);
+        headLeft.appendChild(badge);
       }
 
-      const grid = document.createElement('div');
-      grid.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;';
+      const activeKey = mpExpanded.get(dk) || null;
+      const tabRow = document.createElement('div');
+      tabRow.style.cssText = 'display:flex;align-items:center;gap:4px;flex-shrink:0;';
 
-      const makeInput = (mealKey, labelText, placeholder) => {
+      const getMealState = (mealKey) => {
         const itemsKey = mealKey + 'Items';
         const checkedKey = mealKey + 'Checked';
         const reserved = Array.isArray(dayEntry[itemsKey]) ? dayEntry[itemsKey] : [];
         const isChecked = !!dayEntry[checkedKey];
         const usedMap = (dayEntry[mealKey + 'Used'] && typeof dayEntry[mealKey + 'Used'] === 'object') ? dayEntry[mealKey + 'Used'] : null;
         const didEat = isChecked && (usedMap ? reserved.some(r => (Number(usedMap[r.itemId]) || 0) > 0) : true);
+        const isSkipped = isChecked && !didEat;
+        const hasMenu = !!(dayEntry[mealKey] && String(dayEntry[mealKey]).trim());
+        const hasAny = hasMenu || reserved.length > 0;
+        return { itemsKey, checkedKey, reserved, isChecked, usedMap, didEat, isSkipped, hasMenu, hasAny };
+      };
 
-        const wrap = document.createElement('div');
-        wrap.style.cssText = 'display:flex;flex-direction:column;gap:4px;min-width:0;';
+      const makeCheckBtn = (mealKey, st, size) => {
+        const sz = size || 22;
+        const chkBtn = document.createElement('button');
+        chkBtn.type = 'button';
+        chkBtn.style.cssText = st.didEat
+          ? `width:${sz}px;height:${sz}px;border-radius:${Math.round(sz * 0.36)}px;border:1.5px solid #34D399;background:linear-gradient(180deg,#86EFAC 0%,#4ADE80 100%);color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;flex-shrink:0;box-shadow:0 1.5px 3px rgba(34,197,94,0.28);`
+          : (st.isSkipped
+            ? `width:${sz}px;height:${sz}px;border-radius:${Math.round(sz * 0.36)}px;border:1.5px solid #F87171;background:linear-gradient(180deg,#FECACA 0%,#FB7185 100%);color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;flex-shrink:0;box-shadow:0 1.5px 3px rgba(244,63,94,0.26);`
+            : `width:${sz}px;height:${sz}px;border-radius:${Math.round(sz * 0.36)}px;border:1.5px dashed #86D9C4;background:#F0FDFA;color:#2DD4BF;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;flex-shrink:0;`);
+        const iconSz = Math.round(sz * 0.56);
+        chkBtn.innerHTML = st.didEat
+          ? `<svg width="${iconSz}" height="${iconSz}" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.2 9.5C5.4 10.9 6.6 12.1 7.6 12.9C9.7 10.2 11.9 7.5 14 5.2" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+          : (st.isSkipped
+            ? `<svg width="${iconSz - 1}" height="${iconSz - 1}" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M5.4 5.4L12.6 12.6M12.6 5.4L5.4 12.6" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+            : `<svg width="${iconSz - 1}" height="${iconSz - 1}" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.6 9.6C5.6 10.7 6.6 11.8 7.6 12.6C9.5 10.2 11.6 7.7 13.6 5.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/></svg>`);
+        chkBtn.setAttribute('aria-label', st.didEat ? '먹음 (눌러 수정)' : (st.isSkipped ? '안 먹음 (눌러 수정)' : '사용 체크'));
+        chkBtn.title = st.isChecked ? '다시 눌러 수정' : '사용 체크';
+        chkBtn.onclick = e => { e.stopPropagation(); openMealCheckSheet(weekKey, dk, mealKey); };
+        return chkBtn;
+      };
 
-        const topRow = document.createElement('div');
-        topRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:4px;';
-        const cap = document.createElement('span');
-        cap.style.cssText = 'font-size:11px;font-weight:600;color:#64748B;display:inline-flex;align-items:center;gap:4px;min-width:0;';
-        cap.textContent = labelText;
+      const mealMeta = [
+        { key: 'breakfast', label: '아침', ph: '아침 메뉴' },
+        { key: 'lunch', label: '점심', ph: '점심 메뉴' },
+        { key: 'snack', label: '간식', ph: '간식 메뉴' },
+        { key: 'dinner', label: '저녁', ph: '저녁 메뉴' },
+      ];
+
+      mealMeta.forEach(m => {
+        const st = getMealState(m.key);
+        const isActive = activeKey === m.key;
+        const tbtn = document.createElement('button');
+        tbtn.type = 'button';
+        tbtn.style.cssText = isActive
+          ? 'padding:3px 7px;border-radius:8px;border:1px solid #3B82F6;background:#EFF6FF;color:#1D4ED8;font-size:11.5px;font-weight:700;cursor:pointer;line-height:1.35;white-space:nowrap;display:inline-flex;align-items:center;gap:3px;'
+          : (st.hasAny
+            ? 'padding:3px 7px;border-radius:8px;border:1px solid rgba(15,23,42,0.12);background:#FFFFFF;color:#334155;font-size:11.5px;font-weight:700;cursor:pointer;line-height:1.35;white-space:nowrap;display:inline-flex;align-items:center;gap:3px;'
+            : 'padding:3px 6px;border-radius:8px;border:1px solid transparent;background:transparent;color:#94A3B8;font-size:11.5px;font-weight:600;cursor:pointer;line-height:1.35;white-space:nowrap;');
+        tbtn.textContent = m.label;
+        if (st.hasAny && !isActive) {
+          const dot = document.createElement('span');
+          dot.style.cssText = `width:5px;height:5px;border-radius:999px;flex-shrink:0;background:${st.didEat ? '#4ADE80' : (st.isSkipped ? '#FB7185' : (st.reserved.length > 0 ? '#FACC15' : '#93C5FD'))};`;
+          tbtn.appendChild(dot);
+        }
+        tbtn.onclick = () => {
+          if (mpExpanded.get(dk) === m.key) mpExpanded.delete(dk);
+          else mpExpanded.set(dk, m.key);
+          renderMealPlan();
+        };
+        tabRow.appendChild(tbtn);
+      });
+
+      head.append(headLeft, tabRow);
+      row.appendChild(head);
+
+      // 채워진 끼니만 한 줄 요약으로 깔끔하게 표시 (열린 끼니 제외)
+      const filledOthers = mealMeta.filter(m => m.key !== activeKey && getMealState(m.key).hasAny);
+      if (filledOthers.length > 0) {
+        const sumList = document.createElement('div');
+        sumList.style.cssText = 'display:flex;flex-direction:column;gap:4px;padding-top:2px;border-top:1px solid rgba(15,23,42,0.05);';
+        filledOthers.forEach(m => {
+          const st = getMealState(m.key);
+          const srow = document.createElement('div');
+          srow.style.cssText = 'display:flex;align-items:center;gap:7px;padding:3px 4px;border-radius:7px;cursor:pointer;';
+          srow.onclick = () => { mpExpanded.set(dk, m.key); renderMealPlan(); };
+
+          const sLabel = document.createElement('span');
+          sLabel.style.cssText = 'font-size:11px;font-weight:700;color:#64748B;width:24px;flex-shrink:0;';
+          sLabel.textContent = m.label;
+
+          const sMain = document.createElement('div');
+          sMain.style.cssText = 'flex:1;min-width:0;display:flex;align-items:center;gap:5px;flex-wrap:wrap;';
+          if (st.hasMenu) {
+            const sText = document.createElement('span');
+            sText.style.cssText = 'font-size:12.5px;font-weight:600;color:#0F172A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;';
+            sText.textContent = dayEntry[m.key];
+            sMain.appendChild(sText);
+          }
+          st.reserved.forEach(r => {
+            const eaten = st.isChecked && (st.usedMap ? (Number(st.usedMap[r.itemId]) || 0) > 0 : true);
+            const chip = document.createElement('span');
+            chip.style.cssText = `font-size:10px;font-weight:600;padding:1.5px 5px;border-radius:5px;line-height:1.25;white-space:nowrap;${eaten ? 'background:#F1F5F9;color:#64748B;text-decoration:line-through;' : 'background:#FEF9C3;color:#854D0E;border:1px solid rgba(202,138,4,0.18);'}`;
+            chip.textContent = `${r.name} ${formatQty(r.qty)}${r.unit || ''}`;
+            sMain.appendChild(chip);
+          });
+
+          srow.append(sLabel, sMain);
+          if (st.reserved.length > 0) {
+            srow.appendChild(makeCheckBtn(m.key, st, 20));
+          }
+          sumList.appendChild(srow);
+        });
+        row.appendChild(sumList);
+      }
+
+      // 선택된 끼니만 가로 꽉 차는 입력 영역으로 펼치기
+      if (activeKey) {
+        const meta = mealMeta.find(m => m.key === activeKey);
+        const st = getMealState(activeKey);
+        const ed = document.createElement('div');
+        ed.style.cssText = 'display:flex;flex-direction:column;gap:6px;padding:8px 9px;border-radius:10px;background:rgba(248,250,252,0.95);border:1px solid rgba(27,116,212,0.16);';
+
+        const edTop = document.createElement('div');
+        edTop.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:6px;';
+        const edCap = document.createElement('span');
+        edCap.style.cssText = 'font-size:11.5px;font-weight:700;color:#1D4ED8;';
+        edCap.textContent = meta.label;
 
         const actions = document.createElement('div');
-        actions.style.cssText = 'display:flex;align-items:center;gap:4px;flex-shrink:0;';
+        actions.style.cssText = 'display:flex;align-items:center;gap:5px;flex-shrink:0;';
 
         const pickBtn = document.createElement('button');
         pickBtn.type = 'button';
-        pickBtn.style.cssText = 'font-size:10.5px;font-weight:700;color:#1D4ED8;background:#EFF6FF;border:1px solid rgba(29,78,216,0.2);border-radius:999px;padding:2px 7px;cursor:pointer;line-height:1.35;white-space:nowrap;';
-        pickBtn.textContent = reserved.length > 0 ? `재료 ${reserved.length}` : '+ 재료';
-        pickBtn.onclick = () => openMealPickSheet(weekKey, dk, dt, mealKey, labelText);
+        pickBtn.style.cssText = 'font-size:11px;font-weight:700;color:#1D4ED8;background:#EFF6FF;border:1px solid rgba(29,78,216,0.22);border-radius:999px;padding:2.5px 8px;cursor:pointer;line-height:1.35;white-space:nowrap;';
+        pickBtn.textContent = st.reserved.length > 0 ? `재료 ${st.reserved.length}` : '+ 재료';
+        pickBtn.onclick = () => openMealPickSheet(weekKey, dk, dt, meta.key, meta.label);
         actions.appendChild(pickBtn);
 
-        if (reserved.length > 0) {
-          const chkBtn = document.createElement('button');
-          chkBtn.type = 'button';
-          chkBtn.setAttribute('aria-label', isChecked ? '사용 완료' : '사용 체크');
-          chkBtn.title = isChecked ? '사용 완료' : '사용 체크';
-          const isSkipped = isChecked && !didEat;
-          chkBtn.style.cssText = didEat
-            ? 'width:22px;height:22px;border-radius:8px;border:1.5px solid #34D399;background:linear-gradient(180deg,#86EFAC 0%,#4ADE80 100%);color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;flex-shrink:0;box-shadow:0 1.5px 3px rgba(34,197,94,0.28);'
-            : (isSkipped
-              ? 'width:22px;height:22px;border-radius:8px;border:1.5px solid #F87171;background:linear-gradient(180deg,#FECACA 0%,#FB7185 100%);color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;flex-shrink:0;box-shadow:0 1.5px 3px rgba(244,63,94,0.26);'
-              : 'width:22px;height:22px;border-radius:8px;border:1.5px dashed #86D9C4;background:#F0FDFA;color:#2DD4BF;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;flex-shrink:0;');
-          chkBtn.innerHTML = didEat
-            ? '<svg width="13" height="13" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.2 9.5C5.4 10.9 6.6 12.1 7.6 12.9C9.7 10.2 11.9 7.5 14 5.2" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-            : (isSkipped
-              ? '<svg width="12" height="12" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M5.4 5.4L12.6 12.6M12.6 5.4L5.4 12.6" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-              : '<svg width="12" height="12" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.6 9.6C5.6 10.7 6.6 11.8 7.6 12.6C9.5 10.2 11.6 7.7 13.6 5.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/></svg>');
-          chkBtn.setAttribute('aria-label', didEat ? '먹음 (눌러 수정)' : (isSkipped ? '안 먹음 (눌러 수정)' : '사용 체크'));
-          chkBtn.title = isChecked ? '다시 눌러 수정' : '사용 체크';
-          chkBtn.onclick = () => openMealCheckSheet(weekKey, dk, mealKey);
-          actions.appendChild(chkBtn);
+        if (st.reserved.length > 0) {
+          actions.appendChild(makeCheckBtn(meta.key, st, 22));
         }
 
-        topRow.append(cap, actions);
+        edTop.append(edCap, actions);
 
         const inpWrap = document.createElement('div');
         inpWrap.style.cssText = 'position:relative;display:flex;align-items:center;min-width:0;';
         const inp = document.createElement('input');
         inp.type = 'text';
-        inp.value = dayEntry[mealKey] || '';
-        inp.placeholder = placeholder;
-        inp.style.cssText = 'width:100%;box-sizing:border-box;padding:7px 26px 7px 9px;border-radius:8px;border:1px solid rgba(15,23,42,0.12);background:#FFFFFF;font-size:13px;color:#0F172A;outline:none;';
+        inp.value = dayEntry[meta.key] || '';
+        inp.placeholder = meta.ph;
+        inp.style.cssText = 'width:100%;box-sizing:border-box;padding:8px 28px 8px 10px;border-radius:8px;border:1px solid rgba(15,23,42,0.12);background:#FFFFFF;font-size:13px;color:#0F172A;outline:none;';
         const clearBtn = document.createElement('button');
         clearBtn.type = 'button';
-        clearBtn.setAttribute('aria-label', `${labelText} 비우기`);
-        clearBtn.title = `${labelText} 비우기`;
+        clearBtn.setAttribute('aria-label', `${meta.label} 비우기`);
+        clearBtn.title = `${meta.label} 비우기`;
         const syncClearVis = () => {
-          clearBtn.style.display = (inp.value.length > 0 || reserved.length > 0) ? 'inline-flex' : 'none';
+          clearBtn.style.display = (inp.value.length > 0 || st.reserved.length > 0) ? 'inline-flex' : 'none';
         };
-        clearBtn.style.cssText = 'position:absolute;right:5px;top:50%;transform:translateY(-50%);width:18px;height:18px;border-radius:999px;border:none;background:#E2E8F0;color:#64748B;display:none;align-items:center;justify-content:center;padding:0;cursor:pointer;line-height:1;';
+        clearBtn.style.cssText = 'position:absolute;right:6px;top:50%;transform:translateY(-50%);width:18px;height:18px;border-radius:999px;border:none;background:#E2E8F0;color:#64748B;display:none;align-items:center;justify-content:center;padding:0;cursor:pointer;line-height:1;';
         clearBtn.innerHTML = '<svg width="10" height="10" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.2 4.2L11.8 11.8M11.8 4.2L4.2 11.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
         syncClearVis();
         inp.addEventListener('input', () => {
           const cur = loadWeekPlan(weekKey);
           if (!cur[dk] || typeof cur[dk] !== 'object') cur[dk] = { lunch: '', dinner: '' };
-          cur[dk][mealKey] = inp.value;
+          cur[dk][meta.key] = inp.value;
           saveWeekPlan(weekKey, cur);
           syncClearVis();
         });
         clearBtn.onclick = () => {
           const cur = loadWeekPlan(weekKey);
           const entry = (cur[dk] && typeof cur[dk] === 'object') ? cur[dk] : { lunch: '', dinner: '' };
-          const prevItems = Array.isArray(entry[itemsKey]) ? entry[itemsKey] : [];
-          const prevUsed = (entry[mealKey + 'Used'] && typeof entry[mealKey + 'Used'] === 'object') ? entry[mealKey + 'Used'] : null;
+          const prevItems = Array.isArray(entry[st.itemsKey]) ? entry[st.itemsKey] : [];
+          const prevUsed = (entry[meta.key + 'Used'] && typeof entry[meta.key + 'Used'] === 'object') ? entry[meta.key + 'Used'] : null;
           let restoredCount = 0;
-          if (entry[checkedKey] && prevUsed) {
+          if (entry[st.checkedKey] && prevUsed) {
             const allItems = loadAllItems();
             const itemMap = new Map(allItems.map(x => [x.id, x]));
             prevItems.forEach(r => {
@@ -4209,40 +4295,33 @@
               restoredCount += 1;
             });
           }
-          entry[mealKey] = '';
-          delete entry[itemsKey];
-          delete entry[checkedKey];
-          delete entry[mealKey + 'Used'];
+          entry[meta.key] = '';
+          delete entry[st.itemsKey];
+          delete entry[st.checkedKey];
+          delete entry[meta.key + 'Used'];
           cur[dk] = entry;
           saveWeekPlan(weekKey, cur);
           if (restoredCount > 0) render();
           renderMealPlan();
         };
         inpWrap.append(inp, clearBtn);
-        wrap.append(topRow, inpWrap);
+        ed.append(edTop, inpWrap);
 
-        if (reserved.length > 0) {
+        if (st.reserved.length > 0) {
           const chipBox = document.createElement('div');
-          chipBox.style.cssText = 'display:flex;flex-wrap:wrap;gap:3px;align-items:center;';
-          reserved.forEach(r => {
-            const eaten = isChecked && (usedMap ? (Number(usedMap[r.itemId]) || 0) > 0 : true);
+          chipBox.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px;align-items:center;';
+          st.reserved.forEach(r => {
+            const eaten = st.isChecked && (st.usedMap ? (Number(st.usedMap[r.itemId]) || 0) > 0 : true);
             const chip = document.createElement('span');
-            chip.style.cssText = `font-size:10.5px;font-weight:600;padding:2px 6px;border-radius:6px;line-height:1.25;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;${eaten ? 'background:#F1F5F9;color:#64748B;text-decoration:line-through;' : 'background:#FEF9C3;color:#854D0E;border:1px solid rgba(202,138,4,0.18);'}`;
+            chip.style.cssText = `font-size:11px;font-weight:600;padding:2.5px 7px;border-radius:6px;line-height:1.25;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;${eaten ? 'background:#F1F5F9;color:#64748B;text-decoration:line-through;' : 'background:#FEF9C3;color:#854D0E;border:1px solid rgba(202,138,4,0.18);'}`;
             chip.textContent = `${r.name} ${formatQty(r.qty)}${r.unit || ''}`;
             chipBox.appendChild(chip);
           });
-          wrap.appendChild(chipBox);
+          ed.appendChild(chipBox);
         }
-        return wrap;
-      };
+        row.appendChild(ed);
+      }
 
-      grid.append(
-        makeInput('breakfast', '아침', '아침 메뉴'),
-        makeInput('lunch', '점심', '점심 메뉴'),
-        makeInput('snack', '간식', '간식 메뉴'),
-        makeInput('dinner', '저녁', '저녁 메뉴')
-      );
-      row.append(head, grid);
       body.appendChild(row);
     }
   }
