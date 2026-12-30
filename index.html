@@ -1845,10 +1845,12 @@
         </button>
       </div>
       <div id="mealCheckBody" style="overflow-y:auto;padding:12px 0 14px;display:grid;grid-template-columns:1fr 1fr;gap:9px;"></div>
-      <div style="padding:10px 0 14px;border-top:1px solid rgba(15,23,42,0.06);display:flex;gap:7px;">
-        <button type="button" id="mcResetBtn" style="flex:0.95;padding:10px 8px;border-radius:11px;border:1px solid rgba(15,23,42,0.14);background:#FFFFFF;color:#64748B;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;">되돌리기</button>
-        <button type="button" id="mcSkipBtn" style="flex:1;padding:10px 8px;border-radius:11px;border:1px solid rgba(244,63,94,0.22);background:#FFF1F2;color:#E11D48;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;">안 먹었어요</button>
-        <button type="button" id="mcConfirmBtn" style="flex:1.25;padding:10px 10px;border-radius:11px;border:none;background:#1B74D4;color:#FFFFFF;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;">확인 · 재고 차감</button>
+      <div style="padding:10px 0 14px;border-top:1px solid rgba(15,23,42,0.06);display:flex;align-items:center;gap:8px;">
+        <button type="button" id="mcSkipBtn" style="flex:1;height:42px;padding:0 12px;border-radius:11px;border:1px solid rgba(244,63,94,0.22);background:#FFF1F2;color:#E11D48;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap;">안 먹었어요</button>
+        <button type="button" id="mcConfirmBtn" style="flex:1.4;height:42px;padding:0 14px;border-radius:11px;border:none;background:#1B74D4;color:#FFFFFF;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap;">확인 · 재고 차감</button>
+        <button type="button" id="mcResetBtn" aria-label="되돌리기" title="미선택으로 되돌리기" style="width:42px;height:42px;flex-shrink:0;border-radius:11px;border:1px solid rgba(15,23,42,0.14);background:#F8FAFC;color:#64748B;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
       </div>
     </div>
   </div>
