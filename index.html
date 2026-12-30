@@ -4136,11 +4136,11 @@
           chkBtn.setAttribute('aria-label', isChecked ? '사용 완료' : '사용 체크');
           chkBtn.title = isChecked ? '사용 완료' : '사용 체크';
           chkBtn.style.cssText = isChecked
-            ? 'width:20px;height:20px;border-radius:999px;border:1px solid #16A34A;background:#DCFCE7;color:#16A34A;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:default;flex-shrink:0;'
-            : 'width:20px;height:20px;border-radius:999px;border:1.5px solid rgba(15,118,110,0.45);background:#FFFFFF;color:#0F766E;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;flex-shrink:0;';
+            ? 'width:21px;height:21px;border-radius:7px;border:1.5px solid #34D399;background:#6EE7B7;color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:default;flex-shrink:0;box-shadow:0 1px 2px rgba(16,185,129,0.22);'
+            : 'width:21px;height:21px;border-radius:7px;border:1.5px dashed #7DD3C0;background:#F0FDFA;color:#14B8A6;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;flex-shrink:0;';
           chkBtn.innerHTML = isChecked
-            ? '<svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.2 8.4l3 3 6.6-6.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-            : '<svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.2 8.4l3 3 6.6-6.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/></svg>';
+            ? '<svg width="13" height="13" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.2 9.4C5.4 10.7 6.5 11.9 7.6 12.8C9.6 10.3 11.8 7.6 13.9 5.3" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+            : '<svg width="12" height="12" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.5 9.5C5.6 10.6 6.6 11.7 7.6 12.6C9.5 10.2 11.6 7.7 13.6 5.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/></svg>';
           if (!isChecked) chkBtn.onclick = () => openMealCheckSheet(weekKey, dk, mealKey);
           actions.appendChild(chkBtn);
         }
@@ -4577,8 +4577,8 @@
           if (entry[mk + 'Checked']) return;
           if (mpDismissedSet.has(`${weekKey}|${dk}|${mk}`)) return;
           if (dk === todayK) {
-            if (mk === 'lunch' && hour < 11) return;
-            if (mk === 'dinner' && hour < 17) return;
+            if (mk === 'lunch' && hour < 14) return;
+            if (mk === 'dinner' && hour < 20) return;
           }
           due.push({ weekKey, dk, mk });
         });
