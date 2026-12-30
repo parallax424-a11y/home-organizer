@@ -1637,6 +1637,9 @@
     <!-- Item Board Container -->
     <div id="boardWrap"></div>
 
+    <!-- 검색 시 키보드 열고 닫아도 스크롤 위치가 내려오지 않도록 하단 여백 유지 -->
+    <div id="searchSpacer" aria-hidden="true" style="display:none;width:100%;height:calc(var(--app-h, 100vh) * 0.95);flex-shrink:0;"></div>
+
     <!-- Hidden legacy list container (removed from UI) -->
     <div id="listWrap" class="hidden" style="display:none;">
       <div id="sectionsContainer"></div>
@@ -3641,10 +3644,44 @@
   if ($('iconModalBackdrop')) $('iconModalBackdrop').onclick = e => { if (e.target === $('iconModalBackdrop')) closeIconModal(); };
   if ($('fName')) $('fName').addEventListener('input', updateIconTriggerPreview);
 
+  let lockedSearchScrollY = null;
+  function getSearchPinY() {
+    const ctrl = $('boardControls');
+    const tabs = document.querySelector('.space-tabs');
+    if (!ctrl) return 0;
+    const tabsH = tabs ? tabs.getBoundingClientRect().height : 56;
+    return Math.max(0, Math.round(ctrl.getBoundingClientRect().top + window.scrollY - tabsH - 8));
+  }
+  function pinSearchScroll(recompute) {
+    const sp = $('searchSpacer');
+    if (sp && sp.style.display !== 'block') sp.style.display = 'block';
+    if (recompute || lockedSearchScrollY === null) {
+      lockedSearchScrollY = getSearchPinY();
+    }
+    if (Math.abs(window.scrollY - lockedSearchScrollY) > 1) {
+      window.scrollTo({ top: lockedSearchScrollY, behavior: 'instant' });
+    }
+  }
+  $('searchInput').addEventListener('focus', () => {
+    pinSearchScroll(true);
+    requestAnimationFrame(() => pinSearchScroll(false));
+    setTimeout(() => pinSearchScroll(false), 60);
+    setTimeout(() => pinSearchScroll(false), 180);
+    setTimeout(() => pinSearchScroll(false), 320);
+  });
+  $('searchInput').addEventListener('blur', () => {
+    if (lockedSearchScrollY !== null) {
+      pinSearchScroll(false);
+      setTimeout(() => pinSearchScroll(false), 80);
+      setTimeout(() => pinSearchScroll(false), 220);
+    }
+  });
   $('searchInput').addEventListener('input', e => {
     searchQuery = e.target.value;
     $('searchClear').classList.toggle('hidden', !searchQuery);
     renderBoard(loadAllItems());
+    pinSearchScroll(false);
+    requestAnimationFrame(() => pinSearchScroll(false));
   });
   $('searchInput').addEventListener('keydown', e => {
     if (e.key === 'Enter') {
@@ -3657,7 +3694,16 @@
     $('searchInput').value = '';
     $('searchClear').classList.add('hidden');
     renderBoard(loadAllItems());
+    pinSearchScroll(false);
+    requestAnimationFrame(() => pinSearchScroll(false));
   };
+  window.addEventListener('scroll', () => {
+    if (!searchQuery && document.activeElement !== $('searchInput') && lockedSearchScrollY !== null && window.scrollY < 30) {
+      lockedSearchScrollY = null;
+      const sp = $('searchSpacer');
+      if (sp) sp.style.display = 'none';
+    }
+  }, { passive: true });
   if ($('boardSortBtn')) {
     $('boardSortBtn').onclick = () => {
       sortOrder = sortOrder === 'desc' ? 'asc' : 'desc';
@@ -5676,7 +5722,7 @@
     }, { passive: true });
   })();
 
-  const APP_VERSION_NUM = 149;
+  const APP_VERSION_NUM = 150;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     const DISMISS_KEY = 'salimjang_upd_dismissed_ver';
