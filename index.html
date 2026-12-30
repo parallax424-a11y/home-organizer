@@ -868,6 +868,41 @@
     text-align: center;
   }
 
+  /* Search-pinned unified layout (fixed position while searching — never shifts on keyboard/item count) */
+  body.is-searching .topbar,
+  body.is-searching #visualWrap,
+  body.is-searching #fixedFoodBtns {
+    display: none !important;
+  }
+  body.is-searching .space-tabs {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 8px 14px 4px;
+    background: var(--ground);
+    z-index: 40;
+    box-sizing: border-box;
+  }
+  body.is-searching #boardControls {
+    position: fixed;
+    top: var(--pin-tabs-h, 54px);
+    left: 0;
+    right: 0;
+    max-width: 680px;
+    margin: 0 auto !important;
+    padding: 6px 14px 8px;
+    background: var(--ground);
+    z-index: 39;
+    box-sizing: border-box;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  }
+  body.is-searching #boardWrap {
+    padding-top: var(--pin-offset-h, 102px);
+  }
+
   /* List View (상세 목록) */
   .controls {
     display: flex;
@@ -1636,9 +1671,6 @@
 
     <!-- Item Board Container -->
     <div id="boardWrap"></div>
-
-    <!-- 검색 시 키보드 열고 닫아도 스크롤 위치가 내려오지 않도록 하단 여백 유지 -->
-    <div id="searchSpacer" aria-hidden="true" style="display:none;width:100%;height:calc(var(--app-h, 100vh) * 0.95);flex-shrink:0;"></div>
 
     <!-- Hidden legacy list container (removed from UI) -->
     <div id="listWrap" class="hidden" style="display:none;">
@@ -3515,6 +3547,8 @@
         modalHistoryDepth = Math.max(0, modalHistoryDepth - 1);
         closeMealPlanSheet(true);
       }
+    } else if (document.body.classList.contains('is-searching')) {
+      exitSearchPin(true);
     } else {
       modalHistoryDepth = 0;
     }
@@ -3589,6 +3623,9 @@
 
   document.querySelectorAll('.space-tab').forEach(btn => {
     btn.onclick = () => {
+      if (document.body.classList.contains('is-searching')) {
+        exitSearchPin(false);
+      }
       currentTab = btn.dataset.tab;
       sessionStorage.setItem('ui:tab', currentTab);
       render();
@@ -3644,44 +3681,57 @@
   if ($('iconModalBackdrop')) $('iconModalBackdrop').onclick = e => { if (e.target === $('iconModalBackdrop')) closeIconModal(); };
   if ($('fName')) $('fName').addEventListener('input', updateIconTriggerPreview);
 
-  let lockedSearchScrollY = null;
-  function getSearchPinY() {
-    const ctrl = $('boardControls');
+  let searchPinPushed = false;
+  function enterSearchPin() {
+    if (!document.body.classList.contains('is-searching')) {
+      document.body.classList.add('is-searching');
+      if (!searchPinPushed) {
+        try {
+          history.pushState({ searchPin: true }, '');
+          searchPinPushed = true;
+        } catch (e) {}
+      }
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
     const tabs = document.querySelector('.space-tabs');
-    if (!ctrl) return 0;
-    const tabsH = tabs ? tabs.getBoundingClientRect().height : 56;
-    return Math.max(0, Math.round(ctrl.getBoundingClientRect().top + window.scrollY - tabsH - 8));
+    const ctrl = $('boardControls');
+    const tabsH = tabs ? Math.ceil(tabs.getBoundingClientRect().height) : 54;
+    const ctrlH = ctrl ? Math.ceil(ctrl.getBoundingClientRect().height) : 50;
+    document.documentElement.style.setProperty('--pin-tabs-h', tabsH + 'px');
+    document.documentElement.style.setProperty('--pin-offset-h', (tabsH + ctrlH) + 'px');
   }
-  function pinSearchScroll(recompute) {
-    const sp = $('searchSpacer');
-    if (sp && sp.style.display !== 'block') sp.style.display = 'block';
-    if (recompute || lockedSearchScrollY === null) {
-      lockedSearchScrollY = getSearchPinY();
+  function exitSearchPin(fromPopstate) {
+    if (!document.body.classList.contains('is-searching')) return;
+    document.body.classList.remove('is-searching');
+    searchQuery = '';
+    if ($('searchInput')) {
+      $('searchInput').value = '';
+      $('searchInput').blur();
     }
-    if (Math.abs(window.scrollY - lockedSearchScrollY) > 1) {
-      window.scrollTo({ top: lockedSearchScrollY, behavior: 'instant' });
+    if ($('searchClear')) $('searchClear').classList.add('hidden');
+    if (fromPopstate) {
+      searchPinPushed = false;
+    } else if (searchPinPushed) {
+      searchPinPushed = false;
+      try {
+        ignoreNextPopstates += 1;
+        history.back();
+      } catch (e) {
+        ignoreNextPopstates = Math.max(0, ignoreNextPopstates - 1);
+      }
     }
+    renderBoard(loadAllItems());
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }
   $('searchInput').addEventListener('focus', () => {
-    pinSearchScroll(true);
-    requestAnimationFrame(() => pinSearchScroll(false));
-    setTimeout(() => pinSearchScroll(false), 60);
-    setTimeout(() => pinSearchScroll(false), 180);
-    setTimeout(() => pinSearchScroll(false), 320);
-  });
-  $('searchInput').addEventListener('blur', () => {
-    if (lockedSearchScrollY !== null) {
-      pinSearchScroll(false);
-      setTimeout(() => pinSearchScroll(false), 80);
-      setTimeout(() => pinSearchScroll(false), 220);
-    }
+    enterSearchPin();
+    requestAnimationFrame(enterSearchPin);
   });
   $('searchInput').addEventListener('input', e => {
     searchQuery = e.target.value;
     $('searchClear').classList.toggle('hidden', !searchQuery);
+    enterSearchPin();
     renderBoard(loadAllItems());
-    pinSearchScroll(false);
-    requestAnimationFrame(() => pinSearchScroll(false));
   });
   $('searchInput').addEventListener('keydown', e => {
     if (e.key === 'Enter') {
@@ -3694,16 +3744,8 @@
     $('searchInput').value = '';
     $('searchClear').classList.add('hidden');
     renderBoard(loadAllItems());
-    pinSearchScroll(false);
-    requestAnimationFrame(() => pinSearchScroll(false));
+    enterSearchPin();
   };
-  window.addEventListener('scroll', () => {
-    if (!searchQuery && document.activeElement !== $('searchInput') && lockedSearchScrollY !== null && window.scrollY < 30) {
-      lockedSearchScrollY = null;
-      const sp = $('searchSpacer');
-      if (sp) sp.style.display = 'none';
-    }
-  }, { passive: true });
   if ($('boardSortBtn')) {
     $('boardSortBtn').onclick = () => {
       sortOrder = sortOrder === 'desc' ? 'asc' : 'desc';
@@ -5722,7 +5764,7 @@
     }, { passive: true });
   })();
 
-  const APP_VERSION_NUM = 150;
+  const APP_VERSION_NUM = 151;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     const DISMISS_KEY = 'salimjang_upd_dismissed_ver';
