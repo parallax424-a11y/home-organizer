@@ -1128,7 +1128,10 @@
   /* Bottom Sheet Modal */
   .backdrop {
     position: fixed;
-    inset: 0;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--app-h, 100vh);
     background: rgb(0 0 0 / .42);
     z-index: 50;
     display: flex;
@@ -1147,7 +1150,7 @@
   .sheet {
     width: 100%;
     max-width: 540px;
-    max-height: 90dvh;
+    max-height: calc(var(--app-h, 100vh) * 0.90);
     overflow-y: auto;
     background: var(--card);
     border-radius: 24px 24px 0 0;
@@ -1756,7 +1759,7 @@
 
   <!-- 칸 이동 시트 -->
   <div class="backdrop" id="moveSheetBackdrop" aria-hidden="true" style="z-index:115;">
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="moveSheetTitle" style="max-height:76vh;display:flex;flex-direction:column;">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="moveSheetTitle" style="max-height:calc(var(--app-h, 100vh) * 0.76);display:flex;flex-direction:column;">
       <div class="sheet-head" style="align-items:center;">
         <div style="display:flex;align-items:center;gap:10px;min-width:0;">
           <img id="moveItemPic" src="" alt="" style="width:36px;height:36px;object-fit:contain;flex-shrink:0;" />
@@ -1775,7 +1778,7 @@
 
   <!-- 아이콘 선택 시트 -->
   <div class="backdrop" id="iconModalBackdrop" aria-hidden="true" style="z-index:120;">
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="iconModalTitle" style="max-height:76vh;display:flex;flex-direction:column;">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="iconModalTitle" style="max-height:calc(var(--app-h, 100vh) * 0.76);display:flex;flex-direction:column;">
       <div class="sheet-head" style="align-items:center;">
         <div>
           <h2 id="iconModalTitle" style="margin:0;font-size:18px;">아이콘 선택</h2>
@@ -1807,7 +1810,7 @@
 
   <!-- 주간 식단 기록 시트 -->
   <div class="backdrop" id="mealPlanBackdrop" aria-hidden="true">
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mealPlanTitle" style="height:86vh;max-height:86vh;display:flex;flex-direction:column;">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mealPlanTitle" style="height:calc(var(--app-h, 100vh) * 0.86);max-height:calc(var(--app-h, 100vh) * 0.86);display:flex;flex-direction:column;">
       <div class="sheet-head" style="align-items:center;">
         <div>
           <h2 id="mealPlanTitle" style="margin:0;font-size:18px;">주간 식단</h2>
@@ -1848,7 +1851,7 @@
 
   <!-- 장보기 리스트 시트 -->
   <div class="backdrop" id="shopBackdrop" aria-hidden="true" style="z-index:115;">
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shopTitle" style="position:relative;height:82vh;max-height:82vh;display:flex;flex-direction:column;">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shopTitle" style="position:relative;height:calc(var(--app-h, 100vh) * 0.82);max-height:calc(var(--app-h, 100vh) * 0.82);display:flex;flex-direction:column;">
       <div class="sheet-head" style="align-items:center;">
         <div style="min-width:0;">
           <h2 id="shopTitle" style="margin:0;font-size:18px;">장보기 리스트</h2>
@@ -1871,7 +1874,7 @@
 
   <!-- 식단 재료 선택 시트 -->
   <div class="backdrop" id="mealPickBackdrop" aria-hidden="true" style="z-index:110;">
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mealPickTitle" style="height:82vh;max-height:82vh;display:flex;flex-direction:column;">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mealPickTitle" style="height:calc(var(--app-h, 100vh) * 0.82);max-height:calc(var(--app-h, 100vh) * 0.82);display:flex;flex-direction:column;">
       <div class="sheet-head" style="align-items:center;">
         <div style="min-width:0;">
           <h2 id="mealPickTitle" style="margin:0;font-size:17px;">재료 선택</h2>
@@ -1900,7 +1903,7 @@
 
   <!-- 식사 재료 사용 체크 팝업 -->
   <div class="backdrop" id="mealCheckBackdrop" aria-hidden="true" style="z-index:120;">
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mealCheckTitle" style="max-height:80vh;display:flex;flex-direction:column;">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mealCheckTitle" style="max-height:calc(var(--app-h, 100vh) * 0.80);display:flex;flex-direction:column;">
       <div class="sheet-head" style="align-items:flex-start;">
         <div style="min-width:0;padding-right:8px;">
           <h2 id="mealCheckTitle" style="margin:0;font-size:17px;line-height:1.35;">식사를 만들어 드셨나요?</h2>
@@ -3534,12 +3537,8 @@
           const hits = findMealReservationsForItem(item.id);
           if (!hits.length) return;
           const first = hits[0];
-          const savedItem = item;
-          closeSheet();
-          setTimeout(() => {
-            openMealPickSheet(first.weekKey, first.dk, first.dt, first.mealKey, first.mealLabel, false);
-            mpReturnToItem = savedItem;
-          }, 40);
+          openMealPickSheet(first.weekKey, first.dk, first.dt, first.mealKey, first.mealLabel, false);
+          mpReturnToItem = item;
         };
       } else {
         resBadge.style.display = 'none';
@@ -4908,20 +4907,14 @@
     if (!bd || !bd.classList.contains('open')) return;
     bd.classList.remove('open');
     bd.setAttribute('aria-hidden', 'true');
-    if (mpExpanded.size > 0) {
+    const wasOverItemSheet = Boolean(mpReturnToItem);
+    mpReturnToItem = null;
+    if (!wasOverItemSheet && mpExpanded.size > 0) {
       mpExpanded.clear();
       mpAutoFocusMeal = null;
       renderMealPlan();
     }
-    const retItem = mpReturnToItem;
-    mpReturnToItem = null;
     if (skipHistory !== true) popModalHistory();
-    if (retItem) {
-      setTimeout(() => {
-        const live = loadAllItems().find(i => i.id === retItem.id) || retItem;
-        openSheet(live);
-      }, 40);
-    }
   }
 
   function restoreItemFromReservation(r, addBack, live) {
@@ -4961,10 +4954,25 @@
     cur[dk][mealKey + 'Checked'] = false;
     cur[dk][mealKey + 'Used'] = null;
     saveWeekPlan(weekKey, cur);
+    const overItem = mpReturnToItem;
     mpExpanded.delete(dk);
     mpAutoFocusMeal = null;
     closeMealPickSheet();
     renderMealPlan();
+    if (overItem) {
+      const resBadge = $('sheetReservedBadge');
+      if (resBadge) {
+        const rMap = getReservedQtyByItemId();
+        const rQty = Number((rMap.get(overItem.id) || 0).toFixed(2));
+        if (rQty > 0) {
+          resBadge.textContent = `사용예정 ${formatQty(rQty)}${overItem.unit || ''}`;
+          resBadge.style.display = 'inline-flex';
+        } else {
+          resBadge.style.display = 'none';
+          resBadge.onclick = null;
+        }
+      }
+    }
   }
 
   function renderMealCheckBody() {
@@ -5637,7 +5645,27 @@
   })();
 
   // 자동 버전 업데이트 감지 팝업 (GitHub Pages PWA 전용)
-  const APP_VERSION_NUM = 142;
+  // 키보드 열림/닫힘 시 화면 높이 변동(vh)으로 모달·시트가 위아래로 흔들리지 않게 초기 전체 높이(px) 고정
+  (function lockViewportHeight() {
+    let lockedW = window.innerWidth;
+    let maxH = window.innerHeight;
+    function apply() {
+      document.documentElement.style.setProperty('--app-h', maxH + 'px');
+    }
+    apply();
+    window.addEventListener('resize', () => {
+      if (window.innerWidth !== lockedW) {
+        lockedW = window.innerWidth;
+        maxH = window.innerHeight;
+        apply();
+      } else if (window.innerHeight > maxH) {
+        maxH = window.innerHeight;
+        apply();
+      }
+    }, { passive: true });
+  })();
+
+  const APP_VERSION_NUM = 143;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     let dismissedVer = 0;
