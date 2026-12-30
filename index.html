@@ -3534,9 +3534,11 @@
           const hits = findMealReservationsForItem(item.id);
           if (!hits.length) return;
           const first = hits[0];
+          const savedItem = item;
           closeSheet();
           setTimeout(() => {
             openMealPickSheet(first.weekKey, first.dk, first.dt, first.mealKey, first.mealLabel, false);
+            mpReturnToItem = savedItem;
           }, 40);
         };
       } else {
@@ -4859,7 +4861,9 @@
     updateMealPickCount();
   }
 
+  let mpReturnToItem = null;
   function openMealPickSheet(weekKey, dk, dt, mealKey, mealLabel, autoFocus = true) {
+    mpReturnToItem = null;
     const plan = loadWeekPlan(weekKey);
     const dayEntry = (plan[dk] && typeof plan[dk] === 'object') ? plan[dk] : {};
     const menuName = (dayEntry[mealKey] || '').trim();
@@ -4909,7 +4913,15 @@
       mpAutoFocusMeal = null;
       renderMealPlan();
     }
+    const retItem = mpReturnToItem;
+    mpReturnToItem = null;
     if (skipHistory !== true) popModalHistory();
+    if (retItem) {
+      setTimeout(() => {
+        const live = loadAllItems().find(i => i.id === retItem.id) || retItem;
+        openSheet(live);
+      }, 40);
+    }
   }
 
   function restoreItemFromReservation(r, addBack, live) {
@@ -5625,7 +5637,7 @@
   })();
 
   // 자동 버전 업데이트 감지 팝업 (GitHub Pages PWA 전용)
-  const APP_VERSION_NUM = 141;
+  const APP_VERSION_NUM = 142;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     let dismissedVer = 0;
