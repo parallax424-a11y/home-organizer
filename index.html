@@ -4323,10 +4323,6 @@
         pickBtn.onclick = () => openMealPickSheet(weekKey, dk, dt, meta.key, meta.label);
         actions.appendChild(pickBtn);
 
-        if (st.reserved.length > 0) {
-          actions.appendChild(makeCheckBtn(meta.key, st, 22));
-        }
-
         edTop.append(edCap, actions);
 
         const inpWrap = document.createElement('div');
