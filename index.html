@@ -4117,21 +4117,35 @@
         const topRow = document.createElement('div');
         topRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:4px;';
         const cap = document.createElement('span');
-        cap.style.cssText = 'font-size:11px;font-weight:600;color:#64748B;display:inline-flex;align-items:center;gap:4px;';
+        cap.style.cssText = 'font-size:11px;font-weight:600;color:#64748B;display:inline-flex;align-items:center;gap:4px;min-width:0;';
         cap.textContent = labelText;
-        if (isChecked && reserved.length > 0) {
-          const doneTag = document.createElement('span');
-          doneTag.style.cssText = 'font-size:10px;font-weight:700;color:#16A34A;background:#DCFCE7;padding:1px 5px;border-radius:999px;';
-          doneTag.textContent = '완료';
-          cap.appendChild(doneTag);
-        }
+
+        const actions = document.createElement('div');
+        actions.style.cssText = 'display:flex;align-items:center;gap:4px;flex-shrink:0;';
 
         const pickBtn = document.createElement('button');
         pickBtn.type = 'button';
         pickBtn.style.cssText = 'font-size:10.5px;font-weight:700;color:#1D4ED8;background:#EFF6FF;border:1px solid rgba(29,78,216,0.2);border-radius:999px;padding:2px 7px;cursor:pointer;line-height:1.35;white-space:nowrap;';
         pickBtn.textContent = reserved.length > 0 ? `재료 ${reserved.length}` : '+ 재료';
         pickBtn.onclick = () => openMealPickSheet(weekKey, dk, dt, mealKey, labelText);
-        topRow.append(cap, pickBtn);
+        actions.appendChild(pickBtn);
+
+        if (reserved.length > 0) {
+          const chkBtn = document.createElement('button');
+          chkBtn.type = 'button';
+          chkBtn.setAttribute('aria-label', isChecked ? '사용 완료' : '사용 체크');
+          chkBtn.title = isChecked ? '사용 완료' : '사용 체크';
+          chkBtn.style.cssText = isChecked
+            ? 'width:20px;height:20px;border-radius:999px;border:1px solid #16A34A;background:#DCFCE7;color:#16A34A;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:default;flex-shrink:0;'
+            : 'width:20px;height:20px;border-radius:999px;border:1.5px solid rgba(15,118,110,0.45);background:#FFFFFF;color:#0F766E;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;flex-shrink:0;';
+          chkBtn.innerHTML = isChecked
+            ? '<svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.2 8.4l3 3 6.6-6.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+            : '<svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.2 8.4l3 3 6.6-6.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/></svg>';
+          if (!isChecked) chkBtn.onclick = () => openMealCheckSheet(weekKey, dk, mealKey);
+          actions.appendChild(chkBtn);
+        }
+
+        topRow.append(cap, actions);
 
         const inp = document.createElement('input');
         inp.type = 'text';
@@ -4155,14 +4169,6 @@
             chip.textContent = `${r.name} ${formatQty(r.qty)}${r.unit || ''}`;
             chipBox.appendChild(chip);
           });
-          if (!isChecked) {
-            const chkBtn = document.createElement('button');
-            chkBtn.type = 'button';
-            chkBtn.style.cssText = 'font-size:10.5px;font-weight:700;color:#0F766E;background:#CCFBF1;border:1px solid rgba(15,118,110,0.22);border-radius:6px;padding:2px 6px;cursor:pointer;line-height:1.25;';
-            chkBtn.textContent = '체크';
-            chkBtn.onclick = () => openMealCheckSheet(weekKey, dk, mealKey);
-            chipBox.appendChild(chkBtn);
-          }
           wrap.appendChild(chipBox);
         }
         return wrap;
@@ -4242,13 +4248,33 @@
     }
 
     filtered.forEach(it => {
+      const maxQty = Math.max(0, Number(it.qty) || 0);
       const sel = mpPickState.selected.get(it.id);
       const locInfo = LOC_MAP[it.location];
       const shelfInfo = locInfo && locInfo.shelves.find(s => s.id === Number(it.shelf));
-      const locText = `${locInfo ? locInfo.label : ''}${shelfInfo ? ' · ' + shelfInfo.label : ''} · 재고 ${formatQty(it.qty)}${it.unit || ''}`;
+      const locText = `${locInfo ? locInfo.label : ''}${shelfInfo ? ' · ' + shelfInfo.label : ''} · 재고 ${formatQty(maxQty)}${it.unit || ''}`;
 
       const row = document.createElement('div');
-      row.style.cssText = `display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;border:1px solid ${sel ? 'rgba(27,116,212,0.38)' : 'rgba(15,23,42,0.08)'};background:${sel ? '#F0F7FF' : '#FFFFFF'};`;
+      row.style.cssText = `display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;border:1px solid ${sel ? 'rgba(27,116,212,0.38)' : 'rgba(15,23,42,0.08)'};background:${sel ? '#F0F7FF' : '#FFFFFF'};cursor:pointer;`;
+      row.onclick = () => {
+        if (sel) {
+          mpPickState.selected.delete(it.id);
+        } else {
+          if (maxQty <= 0) {
+            showToast('재고가 없는 재료예요');
+            return;
+          }
+          mpPickState.selected.set(it.id, {
+            itemId: it.id,
+            name: it.name,
+            unit: it.unit || '개',
+            qty: Math.min(1, maxQty),
+            loc: it.location,
+            icon: it.icon || ''
+          });
+        }
+        renderMealPickList();
+      };
 
       const img = document.createElement('img');
       img.src = pickItemPic(it);
@@ -4267,18 +4293,24 @@
 
       const ctrl = document.createElement('div');
       ctrl.style.cssText = 'display:flex;align-items:center;gap:4px;flex-shrink:0;';
+      ctrl.onclick = e => e.stopPropagation();
 
       if (!sel) {
         const addBtn = document.createElement('button');
         addBtn.type = 'button';
-        addBtn.style.cssText = 'padding:6px 11px;border-radius:9px;border:1px solid rgba(27,116,212,0.28);background:#EFF6FF;color:#1D4ED8;font-size:12px;font-weight:700;cursor:pointer;';
-        addBtn.textContent = '+ 담기';
-        addBtn.onclick = () => {
+        addBtn.disabled = maxQty <= 0;
+        addBtn.style.cssText = maxQty <= 0
+          ? 'padding:6px 11px;border-radius:9px;border:1px solid rgba(15,23,42,0.1);background:#F1F5F9;color:#94A3B8;font-size:12px;font-weight:700;cursor:default;'
+          : 'padding:6px 11px;border-radius:9px;border:1px solid rgba(27,116,212,0.28);background:#EFF6FF;color:#1D4ED8;font-size:12px;font-weight:700;cursor:pointer;';
+        addBtn.textContent = maxQty <= 0 ? '재고 0' : '+ 담기';
+        addBtn.onclick = e => {
+          e.stopPropagation();
+          if (maxQty <= 0) return;
           mpPickState.selected.set(it.id, {
             itemId: it.id,
             name: it.name,
             unit: it.unit || '개',
-            qty: 1,
+            qty: Math.min(1, maxQty),
             loc: it.location,
             icon: it.icon || ''
           });
@@ -4290,7 +4322,8 @@
         minus.type = 'button';
         minus.style.cssText = 'width:28px;height:28px;border-radius:8px;border:1px solid rgba(15,23,42,0.14);background:#FFFFFF;font-size:15px;font-weight:700;color:#334155;cursor:pointer;padding:0;line-height:1;';
         minus.textContent = '−';
-        minus.onclick = () => {
+        minus.onclick = e => {
+          e.stopPropagation();
           const next = Math.max(0, Number((sel.qty - 1).toFixed(2)));
           if (next <= 0) mpPickState.selected.delete(it.id);
           else sel.qty = next;
@@ -4301,12 +4334,21 @@
         qtyLbl.style.cssText = 'min-width:34px;text-align:center;font-size:12.5px;font-weight:700;color:#1D4ED8;';
         qtyLbl.textContent = `${formatQty(sel.qty)}${sel.unit || ''}`;
 
+        const atMax = sel.qty >= maxQty;
         const plus = document.createElement('button');
         plus.type = 'button';
-        plus.style.cssText = 'width:28px;height:28px;border-radius:8px;border:1px solid rgba(27,116,212,0.28);background:#FFFFFF;font-size:15px;font-weight:700;color:#1D4ED8;cursor:pointer;padding:0;line-height:1;';
+        plus.disabled = atMax;
+        plus.style.cssText = atMax
+          ? 'width:28px;height:28px;border-radius:8px;border:1px solid rgba(15,23,42,0.1);background:#F1F5F9;font-size:15px;font-weight:700;color:#CBD5E1;cursor:default;padding:0;line-height:1;'
+          : 'width:28px;height:28px;border-radius:8px;border:1px solid rgba(27,116,212,0.28);background:#FFFFFF;font-size:15px;font-weight:700;color:#1D4ED8;cursor:pointer;padding:0;line-height:1;';
         plus.textContent = '+';
-        plus.onclick = () => {
-          sel.qty = Number((sel.qty + 1).toFixed(2));
+        plus.onclick = e => {
+          e.stopPropagation();
+          if (sel.qty >= maxQty) {
+            showToast(`재고는 최대 ${formatQty(maxQty)}${it.unit || ''}예요`);
+            return;
+          }
+          sel.qty = Math.min(maxQty, Number((sel.qty + 1).toFixed(2)));
           renderMealPickList();
         };
         ctrl.append(minus, qtyLbl, plus);
