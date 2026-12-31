@@ -2595,28 +2595,7 @@
     }
     if (typeof window._syncFixedFoodBtns === 'function') window._syncFixedFoodBtns();
 
-    // Swipe left/right on illustration card to switch tabs
-    let swX = 0, swY = 0;
-    card.addEventListener('touchstart', (e) => {
-      if (!e.touches || !e.touches[0]) return;
-      swX = e.touches[0].clientX;
-      swY = e.touches[0].clientY;
-    }, { passive: true });
-    card.addEventListener('touchend', (e) => {
-      if (!e.changedTouches || !e.changedTouches[0]) return;
-      const dx = e.changedTouches[0].clientX - swX;
-      const dy = e.changedTouches[0].clientY - swY;
-      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-        const order = ['fridge', 'pantry', 'vanity', 'living'];
-        const idx = order.indexOf(currentTab);
-        const nextIdx = dx < 0 ? idx + 1 : idx - 1;
-        if (nextIdx >= 0 && nextIdx < order.length) {
-          currentTab = order[nextIdx];
-          sessionStorage.setItem('ui:tab', currentTab);
-          render();
-        }
-      }
-    }, { passive: true });
+    // Main screen swipe handled globally in attachMainTabSwipe()
 
     const outerStage = document.createElement('div');
     outerStage.className = 'scene-stage ' + (currentTab === 'living' ? 'ratio-4-3' : 'ratio-3-4');
@@ -3600,23 +3579,26 @@
     };
   });
 
-  // Swipe left/right on detailed list view to switch tabs (ignore inputs)
-  (function attachListSwipe() {
-    const lw = $('listWrap');
-    if (!lw) return;
-    lw.style.touchAction = 'pan-y';
-    let lx = 0, ly = 0, skip = false;
-    lw.addEventListener('touchstart', (e) => {
-      if (!e.touches || !e.touches[0]) return;
-      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+  // Swipe left/right anywhere on main screen to switch tabs (ignore modals & inputs)
+  (function attachMainTabSwipe() {
+    let sx = 0, sy = 0, skip = false;
+    document.addEventListener('touchstart', (e) => {
+      if (!e.touches || !e.touches[0]) { skip = true; return; }
+      const t = e.target;
+      if (t && t.closest && t.closest('.backdrop.open, .sheet-backdrop.open, #sheetBackdrop.open, #mealPlanBackdrop.open, #mealPickBackdrop.open, #mealCheckBackdrop.open, #shopBackdrop.open, #recipeBackdrop.open, #iconModalBackdrop.open, #updBackdrop.open, #dataBackdrop.open')) {
+        skip = true;
+        return;
+      }
+      const tag = (t && t.tagName) ? t.tagName.toLowerCase() : '';
       skip = (tag === 'input' || tag === 'textarea' || tag === 'select');
-      lx = e.touches[0].clientX;
-      ly = e.touches[0].clientY;
+      sx = e.touches[0].clientX;
+      sy = e.touches[0].clientY;
     }, { passive: true });
-    lw.addEventListener('touchend', (e) => {
+    document.addEventListener('touchend', (e) => {
       if (skip || !e.changedTouches || !e.changedTouches[0]) return;
-      const dx = e.changedTouches[0].clientX - lx;
-      const dy = e.changedTouches[0].clientY - ly;
+      if (document.querySelector('.backdrop.open, .sheet-backdrop.open, #sheetBackdrop.open, #mealPlanBackdrop.open, #mealPickBackdrop.open, #mealCheckBackdrop.open, #shopBackdrop.open, #recipeBackdrop.open, #iconModalBackdrop.open, #updBackdrop.open, #dataBackdrop.open')) return;
+      const dx = e.changedTouches[0].clientX - sx;
+      const dy = e.changedTouches[0].clientY - sy;
       if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
         const order = ['fridge', 'pantry', 'vanity', 'living'];
         const idx = order.indexOf(currentTab);
@@ -4582,7 +4564,8 @@
                   ? 'background:#F1F5F9;color:#64748B;text-decoration:line-through;'
                   : 'background:#E0F2FE;color:#0369A1;border:1px solid #7DD3FC;';
                 chip.style.cssText = `font-size:11px;font-weight:600;padding:2.5px 9px;border-radius:999px;line-height:1.25;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;${chipStyle}`;
-                chip.textContent = r.partial ? `${rDisplayName(r)}` : `${rDisplayName(r)} ${formatQty(r.qty)}${rDisplayUnit(r)}`;
+                const shownQty = (eaten && !r.partial && st.usedMap && Object.prototype.hasOwnProperty.call(st.usedMap, r.itemId)) ? (Number(st.usedMap[r.itemId]) || 0) : r.qty;
+                chip.textContent = r.partial ? `${rDisplayName(r)}` : `${rDisplayName(r)} ${formatQty(shownQty)}${rDisplayUnit(r)}`;
                 chip.onpointerdown = () => { mpSkipBlurClose = true; };
                 chip.onclick = e => { e.stopPropagation(); mpSkipBlurClose = true; openMealPickSheet(weekKey, dk, dt, meta.key, meta.label, false); };
                 chipBox.appendChild(chip);
@@ -4627,7 +4610,8 @@
               ? 'background:#F1F5F9;color:#64748B;text-decoration:line-through;'
               : 'background:#E0F2FE;color:#0369A1;border:1px solid #7DD3FC;';
             chip.style.cssText = `font-size:10px;font-weight:600;padding:1.5px 7px;border-radius:999px;line-height:1.25;white-space:nowrap;cursor:pointer;${chipStyle}`;
-            chip.textContent = r.partial ? `${rDisplayName(r)}` : `${rDisplayName(r)} ${formatQty(r.qty)}${rDisplayUnit(r)}`;
+            const shownQty = (eaten && !r.partial && st.usedMap && Object.prototype.hasOwnProperty.call(st.usedMap, r.itemId)) ? (Number(st.usedMap[r.itemId]) || 0) : r.qty;
+            chip.textContent = r.partial ? `${rDisplayName(r)}` : `${rDisplayName(r)} ${formatQty(shownQty)}${rDisplayUnit(r)}`;
             chip.onclick = e => {
               e.stopPropagation();
               mpExpanded.clear();
@@ -5756,7 +5740,7 @@
     if (locId === 'pantry' && n === 1) return 2;
     return n;
   }
-  const APP_VERSION_NUM = 178;
+  const APP_VERSION_NUM = 179;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     if ('serviceWorker' in navigator) {
