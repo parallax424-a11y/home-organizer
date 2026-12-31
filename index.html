@@ -1960,7 +1960,7 @@
   };
 
   const LOCATIONS = [
-    { id: 'fridge-cool', tab: 'fridge', label: '냉장실', units: ['개', '팩', '통', '병', '캔'], shelves: [{ id: 1, label: '3층' }, { id: 2, label: '2층' }, { id: 3, label: '1층' }, { id: 4, label: '슬라이딩 도어' }, { id: 5, label: '아래 서랍' }, { id: 6, label: '문' }] },
+    { id: 'fridge-cool', tab: 'fridge', label: '냉장실', units: ['개', '팩', '통', '병', '캔'], shelves: [{ id: 1, label: '2층' }, { id: 2, label: '1층' }, { id: 4, label: '슬라이딩 도어' }, { id: 5, label: '아래 서랍' }, { id: 6, label: '문' }] },
     { id: 'fridge-freeze', tab: 'fridge', label: '냉동실', units: ['캔', '팩', '개', '통', '상자'], shelves: [{ id: 1, label: '3층 (좌)' }, { id: 2, label: '3층 (우)' }, { id: 3, label: '2층' }, { id: 4, label: '1층' }, { id: 5, label: '문' }] },
     { id: 'pantry', tab: 'pantry', label: '부엌선반', units: ['개', '통', '병', '캔', '팩', '상자'], shelves: [{ id: 1, label: '4층' }, { id: 2, label: '3층' }, { id: 3, label: '2층' }, { id: 4, label: '1층' }] },
     { id: 'vanity', tab: 'vanity', label: '화장대', units: ['개', '통', '병', '리필', '세트'], shelves: [{ id: 1, label: '4층' }, { id: 2, label: '3층' }, { id: 3, label: '2층' }, { id: 4, label: '1층' }, { id: 5, label: '서랍' }, { id: 6, label: '아래 서랍' }] },
@@ -2638,8 +2638,7 @@
 
       const coolSlots = [
         { shelf: 1, wrap: false, match: s => s === 1, style: 'left:17.5%;width:50.0%;top:18.6%;height:6.0%;' },
-        { shelf: 2, wrap: false, match: s => s === 2, style: 'left:17.5%;width:50.0%;top:25.1%;height:6.0%;' },
-        { shelf: 3, wrap: false, match: s => s === 3, style: 'left:17.5%;width:50.0%;top:31.6%;height:6.0%;' },
+        { shelf: 2, wrap: true, match: s => s === 2 || s === 3, style: 'left:17.5%;width:50.0%;top:25.1%;height:12.5%;gap:2px 2px;align-content:center;' },
         { shelf: 4, wrap: false, match: s => s === 4, style: 'left:17.5%;width:50.0%;top:41.2%;height:6.0%;' },
         { shelf: 5, wrap: false, match: s => s === 5, style: 'left:17.5%;width:50.0%;top:49.8%;height:6.2%;' },
         { shelf: 6, wrap: true, match: s => s >= 6, style: 'left:69.5%;width:19.0%;top:18.0%;height:38.5%;gap:4px 2px;padding:4px 2px;align-content:flex-start;justify-content:center;' },
@@ -2880,7 +2879,7 @@
         let visibleShelfIdx = 0;
         loc.shelves.forEach(sh => {
           const shItems = sortItemsByDate(locItems.filter(i => {
-            const sid = Number(i.shelf) || loc.shelves[0].id;
+            const sid = normalizeShelfId(loc.id, i.shelf || loc.shelves[0].id);
             if (loc.shelves.some(s => s.id === sid)) return sid === sh.id;
             return sh.id === loc.shelves[0].id;
           }));
@@ -3528,7 +3527,7 @@
     editingItem = item;
     formLocation = item ? item.location : (defaultLoc || defaultLocForTab());
     const shs = LOC_MAP[formLocation].shelves;
-    formShelf = item ? (Number(item.shelf) || shs[0].id) : (defaultShelf || shs[0].id);
+    formShelf = item ? normalizeShelfId(formLocation, item.shelf || shs[0].id) : normalizeShelfId(formLocation, defaultShelf || shs[0].id);
     if (!shs.some(s => s.id === formShelf)) formShelf = shs[0].id;
     formUnit = item ? item.unit : LOC_MAP[formLocation].units[0];
     formIcon = item ? (item.icon || '') : '';
@@ -5744,7 +5743,12 @@
     }, { passive: true });
   })();
 
-  const APP_VERSION_NUM = 175;
+  function normalizeShelfId(locId, shelfId) {
+    const n = Number(shelfId) || 1;
+    if (locId === 'fridge-cool' && n === 3) return 2;
+    return n;
+  }
+  const APP_VERSION_NUM = 176;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     if ('serviceWorker' in navigator) {
