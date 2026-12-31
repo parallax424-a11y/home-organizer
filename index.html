@@ -3532,6 +3532,10 @@
           const first = hits[0];
           openMealPickSheet(first.weekKey, first.dk, first.dt, first.mealKey, first.mealLabel, false);
           mpReturnToItem = item;
+          mpResCycle = hits.length > 1 ? { hits, idx: 0, item } : null;
+          if (mpResCycle) {
+            $('mealPickSub').textContent = `${$('mealPickSub').textContent} (1/${hits.length})`;
+          }
         };
       } else {
         resBadge.style.display = 'none';
@@ -4917,8 +4921,10 @@
   }
 
   let mpReturnToItem = null;
+  let mpResCycle = null;
   function openMealPickSheet(weekKey, dk, dt, mealKey, mealLabel, autoFocus = true) {
     mpReturnToItem = null;
+    mpResCycle = null;
     const plan = loadWeekPlan(weekKey);
     const dayEntry = (plan[dk] && typeof plan[dk] === 'object') ? plan[dk] : {};
     const menuName = (dayEntry[mealKey] || '').trim();
@@ -5019,7 +5025,7 @@
       const resBadge = $('sheetReservedBadge');
       if (resBadge) {
         const rMap = getReservedQtyByItemId();
-        const rQty = Number((rMap.get(overItem.id) || 0).toFixed(2));
+        const rQty = Number((rMap[overItem.id] || 0).toFixed(2));
         if (rQty > 0) {
           resBadge.textContent = `사용예정 ${formatQty(rQty)}${overItem.unit || ''}`;
           resBadge.style.display = 'inline-flex';
@@ -5294,7 +5300,36 @@
   }
 
   if ($('mealPickClose')) $('mealPickClose').onclick = closeMealPickSheet;
-  if ($('mealPickBackdrop')) $('mealPickBackdrop').onclick = e => { if (e.target === $('mealPickBackdrop')) closeMealPickSheet(); };
+  if ($('mealPickBackdrop')) {
+    $('mealPickBackdrop').onclick = e => { if (e.target === $('mealPickBackdrop')) closeMealPickSheet(); };
+    const mpPickSheet = $('mealPickBackdrop').querySelector('.sheet');
+    if (mpPickSheet) {
+      let mpPickSwX = 0, mpPickSwY = 0, mpPickSwSkip = false;
+      mpPickSheet.addEventListener('touchstart', e => {
+        if (!e.touches || !e.touches[0]) { mpPickSwSkip = true; return; }
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        mpPickSwSkip = (tag === 'input' || tag === 'textarea' || tag === 'select');
+        mpPickSwX = e.touches[0].clientX;
+        mpPickSwY = e.touches[0].clientY;
+      }, { passive: true });
+      mpPickSheet.addEventListener('touchend', e => {
+        if (mpPickSwSkip || !mpResCycle || !mpResCycle.hits || mpResCycle.hits.length <= 1) return;
+        if (!e.changedTouches || !e.changedTouches[0]) return;
+        const dx = e.changedTouches[0].clientX - mpPickSwX;
+        const dy = e.changedTouches[0].clientY - mpPickSwY;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          const cycle = mpResCycle;
+          const len = cycle.hits.length;
+          const nextIdx = (cycle.idx + (dx < 0 ? 1 : -1) + len) % len;
+          const h = cycle.hits[nextIdx];
+          openMealPickSheet(h.weekKey, h.dk, h.dt, h.mealKey, h.mealLabel, false);
+          mpReturnToItem = cycle.item;
+          mpResCycle = { hits: cycle.hits, idx: nextIdx, item: cycle.item };
+          $('mealPickSub').textContent = `${$('mealPickSub').textContent} (${nextIdx + 1}/${len})`;
+        }
+      }, { passive: true });
+    }
+  }
   if ($('mpPickSearch')) {
     const syncPickClear = () => {
       const btn = $('mpPickSearchClear');
@@ -5740,7 +5775,7 @@
     if (locId === 'pantry' && n === 1) return 2;
     return n;
   }
-  const APP_VERSION_NUM = 179;
+  const APP_VERSION_NUM = 180;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     if ('serviceWorker' in navigator) {
