@@ -1962,8 +1962,8 @@
   const LOCATIONS = [
     { id: 'fridge-cool', tab: 'fridge', label: '냉장실', units: ['개', '팩', '통', '병', '캔'], shelves: [{ id: 1, label: '3층' }, { id: 2, label: '2층' }, { id: 3, label: '1층' }, { id: 4, label: '슬라이딩 도어' }, { id: 5, label: '아래 서랍' }, { id: 6, label: '문' }] },
     { id: 'fridge-freeze', tab: 'fridge', label: '냉동실', units: ['캔', '팩', '개', '통', '상자'], shelves: [{ id: 1, label: '3층 (좌)' }, { id: 2, label: '3층 (우)' }, { id: 3, label: '2층' }, { id: 4, label: '1층' }, { id: 5, label: '문' }] },
-    { id: 'pantry', tab: 'pantry', label: '부엌선반', units: ['개', '통', '병', '캔', '팩', '상자'], shelves: [{ id: 1, label: '맨 위 선반' }, { id: 2, label: '전자레인지 칸' }, { id: 3, label: '중간 선반' }, { id: 4, label: '아래 선반' }] },
-    { id: 'vanity', tab: 'vanity', label: '화장대', units: ['개', '통', '병', '리필', '세트'], shelves: [{ id: 1, label: '거울장 1칸' }, { id: 2, label: '거울장 2칸' }, { id: 3, label: '거울장 3칸' }, { id: 4, label: '거울장 4칸' }, { id: 5, label: '오픈 선반' }, { id: 6, label: '아래 서랍' }] },
+    { id: 'pantry', tab: 'pantry', label: '부엌선반', units: ['개', '통', '병', '캔', '팩', '상자'], shelves: [{ id: 1, label: '4층' }, { id: 2, label: '3층' }, { id: 3, label: '2층' }, { id: 4, label: '1층' }] },
+    { id: 'vanity', tab: 'vanity', label: '화장대', units: ['개', '통', '병', '리필', '세트'], shelves: [{ id: 1, label: '4층' }, { id: 2, label: '3층' }, { id: 3, label: '2층' }, { id: 4, label: '1층' }, { id: 5, label: '서랍' }, { id: 6, label: '아래 서랍' }] },
     { id: 'supplies', tab: 'living', label: '리빙박스', units: ['개', '팩', '통', '매', '롤', '박스'], shelves: [{ id: 1, label: '리빙박스 안' }] },
   ];
 
@@ -2676,10 +2676,10 @@
       const pantryItems = allItems.filter(i => i.location === 'pantry');
 
       const slots = [
-        { shelf: 1, label: '위 선반', style: 'left:9.0%;width:82.0%;top:8.5%;height:9.2%;' },
-        { shelf: 2, label: '전자레인지 칸', style: 'left:9.0%;width:82.0%;top:25.0%;height:20.5%;' },
-        { shelf: 3, label: '중간 선반', style: 'left:9.0%;width:82.0%;top:48.0%;height:15.0%;' },
-        { shelf: 4, label: '아래 선반', style: 'left:9.0%;width:82.0%;top:65.5%;height:14.5%;' },
+        { shelf: 1, label: '4층', style: 'left:9.0%;width:82.0%;top:8.5%;height:9.2%;' },
+        { shelf: 2, label: '3층', style: 'left:9.0%;width:82.0%;top:25.0%;height:20.5%;' },
+        { shelf: 3, label: '2층', style: 'left:9.0%;width:82.0%;top:48.0%;height:15.0%;' },
+        { shelf: 4, label: '1층', style: 'left:9.0%;width:82.0%;top:65.5%;height:14.5%;' },
       ];
       slots.forEach(sl => {
         const div = document.createElement('div');
@@ -3134,7 +3134,7 @@
 
     const meta = TAB_META[currentTab];
     const activeItems = byTab[currentTab];
-    const urgentItems = allItems
+    const urgentItems = activeItems
       .filter(i => i.alertUrgent === true)
       .sort((a, b) => {
         const da = daysLeft(a.expiry); const db = daysLeft(b.expiry);
@@ -3403,7 +3403,7 @@
       .replace('아래 선반', '아래')
       .replace('거울장 ', '')
       .replace('오픈 선반', '오픈')
-      .replace('아래 서랍', '서랍')
+      .replace('아래 서랍', '아래서랍')
       .replace(' (가운데)', '')
       .replace(' (아래)', '')
       .replace('3층 (좌)', '3층좌')
@@ -5748,7 +5748,7 @@
     }, { passive: true });
   })();
 
-  const APP_VERSION_NUM = 170;
+  const APP_VERSION_NUM = 171;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     if ('serviceWorker' in navigator) {
