@@ -5922,8 +5922,11 @@
     const body = $('consumeLogBody');
     if (!body) return;
     body.innerHTML = '';
-    const liveById = new Map(loadAllItems().map(it => [it.id, it]));
-    const dayMap = new Map(); // dk -> Array<{ mealKey, menuName, items: Array<{ name, qty, unit, icon, loc, kept }> }>
+    const allItems = loadAllItems();
+    const liveById = new Map(allItems.map(it => [it.id, it]));
+    const isFridgeLoc = loc => loc === 'fridge-cool' || loc === 'fridge-freeze';
+    const fridgeTotalNow = allItems.filter(it => isFridgeLoc(it.location)).length;
+    const dayMap = new Map(); // dk -> Array<{ mealKey, menuName, items: Array<{ id, name, qty, unit, icon, loc, kept }> }>
     const wdNames = ['일', '월', '화', '수', '목', '금', '토'];
     const labels = { breakfast: '아침', lunch: '점심', snack: '간식', dinner: '저녁' };
 
@@ -5948,6 +5951,7 @@
               if (q <= 0 && !(r && r.partial)) return;
               const live = liveById.get(itemId);
               rowItems.push({
+                id: itemId,
                 name: (live && live.name) || (r && r.name) || '품목',
                 qty: q,
                 unit: (live && live.unit) || (r && r.unit) || '',
@@ -5961,6 +5965,7 @@
               if (Object.prototype.hasOwnProperty.call(usedObj, r.itemId)) return;
               const live = liveById.get(r.itemId);
               rowItems.push({
+                id: r.itemId,
                 name: (live && live.name) || r.name || '품목',
                 qty: 0,
                 unit: (live && live.unit) || r.unit || '',
@@ -5991,12 +5996,63 @@
       return;
     }
 
+    const fmtPct = (num, den) => {
+      if (num <= 0 || den <= 0) return '0';
+      const p = (num / den) * 100;
+      return p >= 10 ? String(Math.round(p)) : String(Number(p.toFixed(1)));
+    };
+
+    const allFridgeIds = new Set();
+    days.forEach(dk => {
+      dayMap.get(dk).forEach(m => {
+        m.items.forEach(it => {
+          if (!it.kept && isFridgeLoc(it.loc) && it.id) allFridgeIds.add(it.id);
+        });
+      });
+    });
+    if (allFridgeIds.size > 0) {
+      let vanishedAll = 0;
+      allFridgeIds.forEach(id => { if (!liveById.has(id)) vanishedAll += 1; });
+      const totalDen = Math.max(1, fridgeTotalNow + vanishedAll);
+      const totalPctNum = Math.min(100, (allFridgeIds.size / totalDen) * 100);
+      const totalPctTxt = fmtPct(allFridgeIds.size, totalDen);
+
+      const sumCard = document.createElement('div');
+      sumCard.style.cssText = 'border:1px solid #BAE6FD;background:#F0F9FF;border-radius:14px;padding:10px 13px;display:flex;flex-direction:column;gap:6px;';
+      const sumTop = document.createElement('div');
+      sumTop.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;';
+      const sumLbl = document.createElement('span');
+      sumLbl.style.cssText = 'font-weight:700;color:#0369A1;';
+      sumLbl.textContent = '냉장고 누적 소진';
+      const sumVal = document.createElement('span');
+      sumVal.style.cssText = 'font-weight:800;color:#0C4A6E;';
+      sumVal.textContent = `${totalPctTxt}% (${allFridgeIds.size}/${totalDen}종)`;
+      sumTop.append(sumLbl, sumVal);
+      const bar = document.createElement('div');
+      bar.style.cssText = 'height:7px;border-radius:999px;background:#E0F2FE;overflow:hidden;';
+      const fill = document.createElement('div');
+      fill.style.cssText = `height:100%;width:${totalPctNum.toFixed(1)}%;border-radius:999px;background:linear-gradient(90deg,#38BDF8,#0284C7);`;
+      bar.appendChild(fill);
+      sumCard.append(sumTop, bar);
+      body.appendChild(sumCard);
+    }
+
     days.forEach(dk => {
       const parts = dk.split('-').map(Number);
       const dt = (parts.length === 3) ? new Date(parts[0], parts[1] - 1, parts[2]) : null;
       const dateTitle = dt ? `${dt.getMonth() + 1}월 ${dt.getDate()}일 (${wdNames[dt.getDay()]})` : dk;
       const meals = dayMap.get(dk).sort((a, b) => MEAL_KEYS.indexOf(a.mealKey) - MEAL_KEYS.indexOf(b.mealKey));
       const deductedCount = meals.reduce((sum, m) => sum + m.items.filter(it => !it.kept).length, 0);
+      const dayFridgeIds = new Set();
+      meals.forEach(m => {
+        m.items.forEach(it => {
+          if (!it.kept && isFridgeLoc(it.loc) && it.id) dayFridgeIds.add(it.id);
+        });
+      });
+      let dayVanished = 0;
+      dayFridgeIds.forEach(id => { if (!liveById.has(id)) dayVanished += 1; });
+      const dayDen = Math.max(1, fridgeTotalNow + dayVanished);
+      const dayPctTxt = fmtPct(dayFridgeIds.size, dayDen);
 
       const card = document.createElement('div');
       card.style.cssText = 'border:1px solid rgba(15,23,42,0.08);background:#F8FAFC;border-radius:16px;padding:12px 13px;display:flex;flex-direction:column;gap:9px;';
@@ -6007,8 +6063,12 @@
       title.style.cssText = 'font-size:14.5px;font-weight:800;color:#0F172A;';
       title.textContent = dateTitle;
       const cnt = document.createElement('span');
-      cnt.style.cssText = 'font-size:11.5px;font-weight:700;color:#0369A1;background:#E0F2FE;border:1px solid #7DD3FC;border-radius:999px;padding:2px 8px;';
-      cnt.textContent = deductedCount > 0 ? `소진 ${deductedCount}종` : '재고 유지';
+      cnt.style.cssText = 'font-size:11.5px;font-weight:700;color:#0369A1;background:#E0F2FE;border:1px solid #7DD3FC;border-radius:999px;padding:2px 8px;white-space:nowrap;';
+      if (dayFridgeIds.size > 0) {
+        cnt.textContent = `냉장고 ${dayPctTxt}% · ${deductedCount}종`;
+      } else {
+        cnt.textContent = deductedCount > 0 ? `소진 ${deductedCount}종` : '재고 유지';
+      }
       head.append(title, cnt);
       card.appendChild(head);
 
@@ -6319,7 +6379,7 @@
     if (locId === 'pantry' && n === 1) return 2;
     return n;
   }
-  const APP_VERSION_NUM = 191;
+  const APP_VERSION_NUM = 192;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     if ('serviceWorker' in navigator) {
