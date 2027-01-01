@@ -2022,6 +2022,7 @@
     { id: 'dumpling', label: '만두', src: 'icons/dumpling.png' },
     { id: 'jujube-tea', label: '대추차/전통차', src: 'icons/jujube-tea.png' },
     { id: 'curry', label: '카레', src: 'icons/curry.png' },
+    { id: 'smoked-duck', label: '훈제오리고기', src: 'icons/smoked-duck.png' },
   ];
 
   const CONTAINER_ICONS = [
@@ -2111,7 +2112,8 @@
     if (/달걀|계란|에그|유정란|반숙란|구운계란|구운달걀|메추리알/.test(n)) return 'icons/egg.png';
     // User-requested custom food icons
     if (/닭가슴살|닭가슴|닭안심살|닭안심|치킨브레스트/.test(n)) return 'icons/chicken-breast.png';
-    if (/고기|삼겹|소고기|돼지|닭|한우|불고기|스테이크|제육|갈비|베이컨|햄|소시지|훈제오리|오리/.test(n)) return 'icons/meat.png';
+    if (/훈제오리|오리고기|오리/.test(n)) return 'icons/smoked-duck.png';
+    if (/고기|삼겹|소고기|돼지|닭|한우|불고기|스테이크|제육|갈비|베이컨|햄|소시지/.test(n)) return 'icons/meat.png';
     if (/참치|통조림|캔|스팸|리챔|골뱅이|옥수수캔/.test(n)) return 'icons/canned.png';
     if (/컵라면|사발면|큰사발|육개장사발면|컵누들/.test(n)) return 'icons/cup-ramen.png';
     if (/라면|진라면|신라면|불닭|짜파게티|봉지라면/.test(n)) return 'icons/ramen-pack.png';
@@ -5839,7 +5841,7 @@
     if (locId === 'pantry' && n === 1) return 2;
     return n;
   }
-  const APP_VERSION_NUM = 184;
+  const APP_VERSION_NUM = 185;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     if ('serviceWorker' in navigator) {
