@@ -1642,6 +1642,19 @@
     <!-- Item Board Container -->
     <div id="boardWrap"></div>
 
+    <!-- 재료 휴지통 진입 버튼 (2안: 보관함 목록 맨 아래) -->
+    <div style="display:flex;justify-content:center;margin:14px 0 6px;">
+      <button type="button" id="openTrashBtn" style="display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:999px;border:1px solid rgba(15,23,42,0.12);background:#FFFFFF;color:#475569;font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:0 1px 3px rgba(15,23,42,0.05);">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 6h18"/>
+          <path d="M8 6V4h8v2"/>
+          <path d="M19 6l-1 14H6L5 6"/>
+          <path d="M10 11v6M14 11v6"/>
+        </svg>
+        <span id="openTrashLabel">삭제된 재료 휴지통</span>
+      </button>
+    </div>
+
     <!-- Hidden legacy list container (removed from UI) -->
     <div id="listWrap" class="hidden" style="display:none;">
       <div id="sectionsContainer"></div>
@@ -1865,6 +1878,24 @@
         </div>
       </div>
       <div id="mealPlanBody" style="flex:1;min-height:0;overflow-y:auto;overflow-anchor:none;overscroll-behavior:contain;padding:12px 0 calc(var(--app-h, 100vh) * 0.52);display:flex;flex-direction:column;gap:8px;touch-action:pan-y;border-top:1px solid rgba(15,23,42,0.06);margin-top:6px;"></div>
+    </div>
+  </div>
+
+  <!-- 재료 휴지통 시트 -->
+  <div class="backdrop" id="trashBackdrop" aria-hidden="true" style="z-index:116;">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="trashTitle" style="position:relative;height:calc(var(--app-h, 100vh) * 0.85);max-height:calc(var(--app-h, 100vh) * 0.85);display:flex;flex-direction:column;overflow:hidden;border-radius:24px 24px 0 0;">
+      <div class="sheet-head" style="align-items:center;">
+        <div style="min-width:0;">
+          <h2 id="trashTitle" style="margin:0;font-size:18px;">재료 휴지통</h2>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+          <button type="button" id="trashEmptyAllBtn" style="font-size:12px;font-weight:700;color:#DC2626;background:#FEF2F2;border:1px solid #FECACA;border-radius:999px;padding:6px 11px;cursor:pointer;white-space:nowrap;">비우기</button>
+          <button type="button" class="icon-btn" id="trashClose" aria-label="닫기">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+          </button>
+        </div>
+      </div>
+      <div id="trashBody" style="flex:1;min-height:0;overflow-y:auto;padding:12px 0 calc(env(safe-area-inset-bottom, 0px) + 28px);display:flex;flex-direction:column;gap:8px;border-top:1px solid rgba(15,23,42,0.06);margin-top:6px;"></div>
     </div>
   </div>
 
@@ -2295,7 +2326,48 @@
     localStorage.setItem(ITEM_PREFIX + clean.id, JSON.stringify(clean));
   }
 
-  function deleteItem(item) {
+  const TRASH_PREFIX = 'trash:';
+  function loadTrashItems() {
+    const out = [];
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || !k.startsWith(TRASH_PREFIX)) continue;
+        const parsed = JSON.parse(localStorage.getItem(k) || 'null');
+        if (parsed && parsed.id) out.push(parsed);
+      }
+    } catch (_) {}
+    out.sort((a, b) => (Number(b.deletedAt) || 0) - (Number(a.deletedAt) || 0));
+    return out;
+  }
+  function updateTrashBtnLabel() {
+    const lbl = $('openTrashLabel');
+    if (!lbl) return;
+    const n = loadTrashItems().length;
+    lbl.textContent = n > 0 ? `삭제된 재료 휴지통 (${n})` : '삭제된 재료 휴지통';
+  }
+  function deleteItem(item, reason) {
+    try {
+      if (item && item.id) {
+        const snap = {
+          id: item.id,
+          location: item.location || 'fridge-cool',
+          shelf: Number(item.shelf) || 1,
+          icon: item.icon || '',
+          name: (item.name || '').trim() || '품목',
+          qty: Number(item.qty) || 0,
+          unit: item.unit || '개',
+          expiry: item.expiry || '',
+          dateType: item.dateType === 'mfg' ? 'mfg' : 'expiry',
+          alertUrgent: !!item.alertUrgent,
+          opened: !!item.opened,
+          memo: item.memo || '',
+          deletedAt: Date.now(),
+          reason: reason || 'delete'
+        };
+        localStorage.setItem(TRASH_PREFIX + snap.id, JSON.stringify(snap));
+      }
+    } catch (_) {}
     if (item.sample) {
       localStorage.setItem(HIDE_PREFIX + item.id, '1');
     } else {
@@ -2304,6 +2376,7 @@
         localStorage.setItem(HIDE_PREFIX + item.id, '1');
       }
     }
+    updateTrashBtnLabel();
   }
 
   function daysLeft(dateStr) {
@@ -2968,6 +3041,7 @@
     }
 
     bWrap.appendChild(board);
+    updateTrashBtnLabel();
   }
 
   function renderList(allItems) {
@@ -3537,6 +3611,7 @@
     const recipeBd = $('recipeBackdrop');
     const shopBd = $('shopBackdrop');
     const consumeBd = $('consumeLogBackdrop');
+    const trashBd = $('trashBackdrop');
     const mealCheckBd = $('mealCheckBackdrop');
     const mealPickBd = $('mealPickBackdrop');
     const mealBd = $('mealPlanBackdrop');
@@ -3552,6 +3627,9 @@
     } else if (recipeBd && recipeBd.classList.contains('open')) {
       modalHistoryDepth = Math.max(0, modalHistoryDepth - 1);
       closeRecipeSheet(true);
+    } else if (trashBd && trashBd.classList.contains('open')) {
+      modalHistoryDepth = Math.max(0, modalHistoryDepth - 1);
+      closeTrashSheet(true);
     } else if (consumeBd && consumeBd.classList.contains('open')) {
       modalHistoryDepth = Math.max(0, modalHistoryDepth - 1);
       closeConsumeLogSheet(true);
@@ -3664,7 +3742,7 @@
     document.addEventListener('touchstart', (e) => {
       if (!e.touches || !e.touches[0]) { skip = true; return; }
       const t = e.target;
-      if (t && t.closest && t.closest('.backdrop.open, .sheet-backdrop.open, #sheetBackdrop.open, #mealPlanBackdrop.open, #mealPickBackdrop.open, #mealCheckBackdrop.open, #shopBackdrop.open, #consumeLogBackdrop.open, #recipeBackdrop.open, #iconModalBackdrop.open, #updBackdrop.open, #dataBackdrop.open')) {
+      if (t && t.closest && t.closest('.backdrop.open, .sheet-backdrop.open, #sheetBackdrop.open, #mealPlanBackdrop.open, #mealPickBackdrop.open, #mealCheckBackdrop.open, #shopBackdrop.open, #consumeLogBackdrop.open, #trashBackdrop.open, #recipeBackdrop.open, #iconModalBackdrop.open, #updBackdrop.open, #dataBackdrop.open')) {
         skip = true;
         return;
       }
@@ -3675,7 +3753,7 @@
     }, { passive: true });
     document.addEventListener('touchend', (e) => {
       if (skip || !e.changedTouches || !e.changedTouches[0]) return;
-      if (document.querySelector('.backdrop.open, .sheet-backdrop.open, #sheetBackdrop.open, #mealPlanBackdrop.open, #mealPickBackdrop.open, #mealCheckBackdrop.open, #shopBackdrop.open, #consumeLogBackdrop.open, #recipeBackdrop.open, #iconModalBackdrop.open, #updBackdrop.open, #dataBackdrop.open')) return;
+      if (document.querySelector('.backdrop.open, .sheet-backdrop.open, #sheetBackdrop.open, #mealPlanBackdrop.open, #mealPickBackdrop.open, #mealCheckBackdrop.open, #shopBackdrop.open, #consumeLogBackdrop.open, #trashBackdrop.open, #recipeBackdrop.open, #iconModalBackdrop.open, #updBackdrop.open, #dataBackdrop.open')) return;
       const dx = e.changedTouches[0].clientX - sx;
       const dy = e.changedTouches[0].clientY - sy;
       if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
@@ -5386,7 +5464,7 @@
           const snap = { ...live };
           r.snapshot = snap;
           if (savedEntry) savedEntry.snapshot = snap;
-          deleteItem(live);
+          deleteItem(live, 'consumed');
         } else {
           live.qty = left;
           saveItem(live);
@@ -5994,6 +6072,140 @@
   if ($('consumeLogClose')) $('consumeLogClose').onclick = () => closeConsumeLogSheet();
   if ($('consumeLogBackdrop')) $('consumeLogBackdrop').onclick = e => { if (e.target === $('consumeLogBackdrop')) closeConsumeLogSheet(); };
 
+  // ── 재료 휴지통 시트 ──
+  let trashEmptyArmed = false;
+  let trashEmptyTimer = null;
+  function resetTrashEmptyBtn() {
+    trashEmptyArmed = false;
+    clearTimeout(trashEmptyTimer);
+    const b = $('trashEmptyAllBtn');
+    if (!b) return;
+    b.textContent = '비우기';
+    b.style.background = '#FEF2F2';
+    b.style.color = '#DC2626';
+  }
+  function renderTrashSheet() {
+    const body = $('trashBody');
+    if (!body) return;
+    body.innerHTML = '';
+    const items = loadTrashItems();
+    const emptyBtn = $('trashEmptyAllBtn');
+    if (emptyBtn) {
+      emptyBtn.style.display = items.length > 0 ? 'inline-flex' : 'none';
+      resetTrashEmptyBtn();
+    }
+    if (items.length === 0) {
+      const empty = document.createElement('div');
+      empty.style.cssText = 'padding:52px 20px;text-align:center;color:#94A3B8;font-size:13.5px;line-height:1.6;';
+      empty.innerHTML = '휴지통이 비어 있어요.<br>삭제하거나 다 쓴 재료가 여기에 모여요.';
+      body.appendChild(empty);
+      return;
+    }
+    items.forEach(it => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:1px solid rgba(15,23,42,0.08);background:#F8FAFC;';
+
+      const img = document.createElement('img');
+      img.src = pickItemPic(it);
+      img.alt = '';
+      img.style.cssText = 'width:36px;height:36px;object-fit:contain;flex-shrink:0;';
+
+      const info = document.createElement('div');
+      info.style.cssText = 'flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;';
+      const nm = document.createElement('div');
+      nm.style.cssText = 'font-size:14px;font-weight:700;color:#0F172A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+      nm.textContent = it.name;
+
+      const locObj = LOCATIONS.find(l => l.id === it.location);
+      const locLbl = locObj ? locObj.label : '냉장실';
+      const delDt = it.deletedAt ? new Date(Number(it.deletedAt)) : null;
+      const whenLbl = delDt ? `${delDt.getMonth() + 1}/${delDt.getDate()}` : '';
+      const reasonLbl = it.reason === 'consumed' ? '소진' : '삭제';
+      const sub = document.createElement('div');
+      sub.style.cssText = 'font-size:11.5px;color:#64748B;';
+      sub.textContent = [locLbl, whenLbl ? `${whenLbl} ${reasonLbl}` : reasonLbl].filter(Boolean).join(' · ');
+      info.append(nm, sub);
+
+      const restoreBtn = document.createElement('button');
+      restoreBtn.type = 'button';
+      restoreBtn.style.cssText = 'font-size:12px;font-weight:700;color:#0369A1;background:#E0F2FE;border:1px solid #7DD3FC;border-radius:999px;padding:6px 11px;cursor:pointer;flex-shrink:0;white-space:nowrap;';
+      restoreBtn.textContent = '복구';
+      restoreBtn.onclick = () => {
+        const restoreQty = (Number(it.qty) || 0) > 0 ? Number(it.qty) : 1;
+        localStorage.removeItem(HIDE_PREFIX + it.id);
+        saveItem({
+          id: it.id,
+          location: it.location,
+          shelf: it.shelf,
+          icon: it.icon,
+          name: it.name,
+          qty: restoreQty,
+          unit: it.unit || '개',
+          expiry: it.expiry || '',
+          dateType: it.dateType || 'expiry',
+          alertUrgent: !!it.alertUrgent,
+          opened: !!it.opened,
+          memo: it.memo || ''
+        });
+        localStorage.removeItem(TRASH_PREFIX + it.id);
+        updateTrashBtnLabel();
+        render();
+        renderTrashSheet();
+        showToast(`${it.name} 복구했어요`);
+      };
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.style.cssText = 'font-size:11.5px;font-weight:600;color:#94A3B8;background:#FFFFFF;border:1px solid rgba(15,23,42,0.1);border-radius:999px;padding:6px 9px;cursor:pointer;flex-shrink:0;white-space:nowrap;';
+      delBtn.textContent = '지우기';
+      delBtn.onclick = () => {
+        localStorage.removeItem(TRASH_PREFIX + it.id);
+        updateTrashBtnLabel();
+        renderTrashSheet();
+      };
+
+      row.append(img, info, restoreBtn, delBtn);
+      body.appendChild(row);
+    });
+  }
+  function openTrashSheet() {
+    renderTrashSheet();
+    const bd = $('trashBackdrop');
+    bd.classList.add('open');
+    bd.setAttribute('aria-hidden', 'false');
+    pushModalHistory();
+  }
+  function closeTrashSheet(fromPopState) {
+    resetTrashEmptyBtn();
+    const bd = $('trashBackdrop');
+    if (bd) {
+      bd.classList.remove('open');
+      bd.setAttribute('aria-hidden', 'true');
+    }
+    if (!fromPopState) popModalHistory();
+  }
+  if ($('openTrashBtn')) $('openTrashBtn').onclick = () => openTrashSheet();
+  if ($('trashClose')) $('trashClose').onclick = () => closeTrashSheet();
+  if ($('trashBackdrop')) $('trashBackdrop').onclick = e => { if (e.target === $('trashBackdrop')) closeTrashSheet(); };
+  if ($('trashEmptyAllBtn')) $('trashEmptyAllBtn').onclick = () => {
+    const b = $('trashEmptyAllBtn');
+    if (!trashEmptyArmed) {
+      trashEmptyArmed = true;
+      b.textContent = '한 번 더 누르면 비움';
+      b.style.background = '#DC2626';
+      b.style.color = '#FFFFFF';
+      clearTimeout(trashEmptyTimer);
+      trashEmptyTimer = setTimeout(resetTrashEmptyBtn, 3200);
+      return;
+    }
+    loadTrashItems().forEach(it => localStorage.removeItem(TRASH_PREFIX + it.id));
+    resetTrashEmptyBtn();
+    updateTrashBtnLabel();
+    renderTrashSheet();
+    showToast('휴지통을 비웠어요');
+  };
+  updateTrashBtnLabel();
+
   if ($('backupCopyBtn')) $('backupCopyBtn').onclick = () => {
     const data = {};
     let itemCount = 0;
@@ -6107,7 +6319,7 @@
     if (locId === 'pantry' && n === 1) return 2;
     return n;
   }
-  const APP_VERSION_NUM = 190;
+  const APP_VERSION_NUM = 191;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     if ('serviceWorker' in navigator) {
