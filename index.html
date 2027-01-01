@@ -2018,6 +2018,10 @@
     { id: 'fruit', label: '과일/베리', src: 'icons/fruit.png' },
     { id: 'tonkatsu', label: '돈가스', src: 'icons/tonkatsu.png' },
     { id: 'fish', label: '생선/고등어', src: 'icons/fish.png' },
+    { id: 'chili-pepper', label: '고추', src: 'icons/chili-pepper.png' },
+    { id: 'dumpling', label: '만두', src: 'icons/dumpling.png' },
+    { id: 'jujube-tea', label: '대추차/전통차', src: 'icons/jujube-tea.png' },
+    { id: 'curry', label: '카레', src: 'icons/curry.png' },
   ];
 
   const CONTAINER_ICONS = [
@@ -2081,28 +2085,33 @@
     // Specific broth/sauce/paste/soup rules BEFORE broad keywords (e.g., 사골갈비탕 -> pot-soup, 버섯크림소스 -> sauce-jar, 멸치디포리 -> anchovy-broth)
     if (/코인육수|육수코인|육수알|알육수/.test(n)) return 'icons/broth-coin.png';
     if (/멸치|디포리|다시팩|육수|다시다/.test(n)) return 'icons/anchovy-broth.png';
-    if (/10분쿡|국|찌개|탕|전골|미역국|된장국|수프|콩국/.test(n)) return 'icons/pot-soup.png';
+    if (/떡국떡|떡볶이떡|가래떡|인절미|백설기|송편|찰떡|떡/.test(n)) return 'icons/tteok.png';
+    if (/카레가루/.test(n)) return 'icons/flour-bag.png';
+    if (/카레|커리/.test(n)) return 'icons/curry.png';
+    if (/10분쿡|국밥|국|찌개|탕|전골|미역국|된장국|수프|콩국/.test(n)) return 'icons/pot-soup.png';
     if (/김치|깍두기|겉절이|열무김치|배추김치/.test(n)) return 'icons/kimchi.png';
     if (/조미김|김자반|구운김|도시락김|김밥김|김가루|생김|곱창김|^김$|김\s/.test(n)) return 'icons/seaweed.png';
     if (/와인|샴페인|맥주|소주|사케|막걸리|위스키|하이볼/.test(n)) return 'icons/wine-bottle.png';
     if (/팝콘|곤약팝콘/.test(n)) return 'icons/popcorn.png';
     if (/아이스크림|젤라또|셔벗|하겐다즈|베라|배라|빙수|팥빙수|메로나|월드콘/.test(n)) return 'icons/ice-cream.png';
     if (/얼음|각얼음|아이스트레이/.test(n)) return 'icons/ice-cube.png';
+    if (/고추장|된장|본된장|쌈장|청국장|춘장/.test(n)) return 'icons/jang-tub.png';
+    if (/청양고추|청양홍고추|홍고추|풋고추|오이고추|꽈리고추|고추/.test(n)) return 'icons/chili-pepper.png';
+    if (/대추차|유자차|생강차|쌍화차|보리차|옥수수차|전통차|허브차|녹차|홍차/.test(n)) return 'icons/jujube-tea.png';
+    if (/만두|물만두|군만두|교자|딤섬|손만두|왕만두/.test(n)) return 'icons/dumpling.png';
     if (/케첩|케챱|토마토|나폴리|로제|칠리|스리라차|핫소스|불닭|매운|빨간|떡볶이소스|초장|양념치킨/.test(n)) return 'icons/red-sauce.png';
-    if (/가래떡|인절미|백설기|송편|찰떡|떡국떡|떡볶이떡|떡/.test(n)) return 'icons/tteok.png';
     if (/새우|대하|칵테일새우|오징어|낙지|문어|주꾸미|해물|홍합|조개/.test(n)) return 'icons/shrimp.png';
     if (/오뎅|어묵|부산어묵/.test(n)) return 'icons/fish-cake.png';
-    if (/돈가스|돈까스|돈카츠|카츠|가츠|치즈카츠|생선까스|생선가스|등심카츠|안심카츠|미니돈/.test(n)) return 'icons/tonkatsu.png';
+    if (/돈가스|돈까스|돈카츠|카츠|가츠|치즈카츠|치킨까스|치킨가스|생선까스|생선가스|등심카츠|안심카츠|미니돈|꿔바로우|탕수육/.test(n)) return 'icons/tonkatsu.png';
     if (/고등어|삼치|갈치|연어|조기|굴비|명태|동태|코다리|생선|꽁치|임연수|광어|우럭|참치회|횟감|장어/.test(n)) return 'icons/fish.png';
     if (/버터|이즈니|앵커버터|마가린/.test(n)) return 'icons/butter.png';
     if (/소스|머스타드|홀그레인|디핑|드레싱|마요네즈/.test(n)) return 'icons/sauce-jar.png';
     if (/잼|청|꿀|시럽|마멀레이드/.test(n)) return 'icons/jam-jar.png';
-    if (/고추장|된장|본된장|쌈장|청국장|춘장/.test(n)) return 'icons/jang-tub.png';
     if (/치킨\s*무|치킨무|단무지|무말랭이|피클|장아찌/.test(n)) return 'icons/pickled-radish.png';
     if (/달걀|계란|에그|유정란|반숙란|구운계란|구운달걀|메추리알/.test(n)) return 'icons/egg.png';
     // User-requested custom food icons
-    if (/닭가슴살|닭가슴|치킨브레스트/.test(n)) return 'icons/chicken-breast.png';
-    if (/고기|삼겹|소고기|돼지|닭|한우|불고기|스테이크|제육|갈비|베이컨|햄|소시지/.test(n)) return 'icons/meat.png';
+    if (/닭가슴살|닭가슴|닭안심살|닭안심|치킨브레스트/.test(n)) return 'icons/chicken-breast.png';
+    if (/고기|삼겹|소고기|돼지|닭|한우|불고기|스테이크|제육|갈비|베이컨|햄|소시지|훈제오리|오리/.test(n)) return 'icons/meat.png';
     if (/참치|통조림|캔|스팸|리챔|골뱅이|옥수수캔/.test(n)) return 'icons/canned.png';
     if (/컵라면|사발면|큰사발|육개장사발면|컵누들/.test(n)) return 'icons/cup-ramen.png';
     if (/라면|진라면|신라면|불닭|짜파게티|봉지라면/.test(n)) return 'icons/ramen-pack.png';
@@ -2122,7 +2131,7 @@
     if (/고구마|감자/.test(n)) return 'icons/sweet-potato.png';
     if (/치즈|모짜렐라|체다|고다|까망베르|브리|리코타|파르메산|크림치즈|블루치즈/.test(n)) return 'icons/cheese.png';
     if (/탄산|소다|콜라|사이다|에이드|진저에일|토닉/.test(n)) return 'icons/soda-can.png';
-    if (/우유|두유|에몽|단백|프로틴|요거트|밀크/.test(n)) return 'icons/milk-carton.png';
+    if (/우유|두유|콩물|에몽|단백|프로틴|요거트|밀크/.test(n)) return 'icons/milk-carton.png';
     if (/마늘|다진마늘|양파|생강/.test(n)) return 'icons/garlic.png';
     if (/대파|쪽파|부추|실파/.test(n)) return 'icons/green-onion.png';
     if (/표고|버섯|새송이|팽이|느타리|양송이/.test(n)) return 'icons/mushroom.png';
@@ -5830,7 +5839,7 @@
     if (locId === 'pantry' && n === 1) return 2;
     return n;
   }
-  const APP_VERSION_NUM = 183;
+  const APP_VERSION_NUM = 184;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     if ('serviceWorker' in navigator) {
