@@ -6002,8 +6002,15 @@
       return p >= 10 ? String(Math.round(p)) : String(Number(p.toFixed(1)));
     };
 
+    const activeMon = getWeekMonday(mpWeekOffset);
+    const activeWeekDays = new Set();
+    for (let i = 0; i < 7; i++) {
+      const wd = new Date(activeMon.getFullYear(), activeMon.getMonth(), activeMon.getDate() + i);
+      activeWeekDays.add(dateKey(wd));
+    }
     const allFridgeIds = new Set();
     days.forEach(dk => {
+      if (!activeWeekDays.has(dk)) return;
       dayMap.get(dk).forEach(m => {
         m.items.forEach(it => {
           if (!it.kept && isFridgeLoc(it.loc) && it.id) allFridgeIds.add(it.id);
@@ -6023,7 +6030,7 @@
       sumTop.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;';
       const sumLbl = document.createElement('span');
       sumLbl.style.cssText = 'font-weight:700;color:#0369A1;';
-      sumLbl.textContent = '냉장고 누적 소진';
+      sumLbl.textContent = '주간 냉장고 소진';
       const sumVal = document.createElement('span');
       sumVal.style.cssText = 'font-weight:800;color:#0C4A6E;';
       sumVal.textContent = `${totalPctTxt}% (${allFridgeIds.size}/${totalDen}종)`;
@@ -6379,7 +6386,7 @@
     if (locId === 'pantry' && n === 1) return 2;
     return n;
   }
-  const APP_VERSION_NUM = 192;
+  const APP_VERSION_NUM = 193;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     if ('serviceWorker' in navigator) {
