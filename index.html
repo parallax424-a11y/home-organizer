@@ -2527,10 +2527,9 @@
     } else {
       div.classList.add('has-items');
       const isSplitFreeze = (locId === 'fridge-freeze' && (shelfId === 1 || shelfId === 2));
-      const isCoolMergedMid = (locId === 'fridge-cool' && shelfId === 2);
       const isCoolDoor = (locId === 'fridge-cool' && shelfId === 6);
       const isFreezeDoor = (locId === 'fridge-freeze' && shelfId === 5);
-      const maxVisible = isCoolMergedMid ? 8 : ((tab === 'living' || tab === 'pantry' || isCoolDoor) ? 6 : (tab === 'vanity' ? 5 : (isSplitFreeze ? 2 : (isFreezeDoor ? 2 : 4))));
+      const maxVisible = (tab === 'living' || tab === 'pantry' || isCoolDoor) ? 6 : (tab === 'vanity' ? 5 : (isSplitFreeze ? 2 : (isFreezeDoor ? 2 : 4)));
       const shown = items.slice(0, maxVisible);
       const hiddenCount = items.length - shown.length;
       shown.forEach(item => div.appendChild(makeSticker(item, tab, small)));
@@ -2618,16 +2617,53 @@
 
       const coolSlots = [
         { shelf: 1, wrap: false, match: s => s === 1, style: 'left:17.5%;width:50.0%;top:18.6%;height:6.0%;' },
-        { shelf: 2, wrap: true, match: s => s === 2 || s === 3, style: 'left:17.5%;width:50.0%;top:25.1%;height:12.5%;gap:2px 4px;padding:2px 2px;align-content:center;' },
+        { shelf: 2, wrap: false, match: s => s === 2 || s === 3, splitRows: true, row1Style: 'left:17.5%;width:50.0%;top:25.3%;height:6.0%;', row2Style: 'left:17.5%;width:50.0%;top:31.8%;height:6.0%;' },
         { shelf: 4, wrap: false, match: s => s === 4, style: 'left:17.5%;width:50.0%;top:41.2%;height:6.0%;' },
         { shelf: 5, wrap: false, match: s => s === 5, style: 'left:17.5%;width:50.0%;top:49.8%;height:6.2%;' },
         { shelf: 6, wrap: true, match: s => s >= 6, style: 'left:69.5%;width:19.0%;top:18.0%;height:38.5%;gap:4px 2px;padding:4px 2px;align-content:flex-start;justify-content:center;' },
       ];
       coolSlots.forEach(sl => {
+        const here = coolItems.filter(i => sl.match(Number(i.shelf) || 1));
+        if (sl.splitRows) {
+          const r1Div = document.createElement('div');
+          r1Div.className = 'shelf-slot' + (here.length > 0 ? ' has-items' : ' empty-tap');
+          r1Div.style.cssText = sl.row1Style;
+          if (here.length === 0) {
+            r1Div.onclick = () => openSheet(null, 'fridge-cool', sl.shelf);
+            const plus1 = document.createElement('button');
+            plus1.type = 'button';
+            plus1.className = 'slot-plus-hint';
+            plus1.setAttribute('aria-label', '이 칸에 품목 추가');
+            plus1.textContent = '+';
+            plus1.onclick = e => { e.stopPropagation(); openSheet(null, 'fridge-cool', sl.shelf); };
+            r1Div.appendChild(plus1);
+          } else {
+            here.slice(0, 4).forEach(item => r1Div.appendChild(makeSticker(item, 'fridge', true)));
+          }
+          stage.appendChild(r1Div);
+
+          const r2Items = here.slice(4);
+          const r2Div = document.createElement('div');
+          r2Div.className = 'shelf-slot' + (r2Items.length > 0 ? ' has-items' : ' empty-tap');
+          r2Div.style.cssText = sl.row2Style;
+          if (r2Items.length === 0) {
+            r2Div.onclick = () => openSheet(null, 'fridge-cool', sl.shelf);
+            const plus2 = document.createElement('button');
+            plus2.type = 'button';
+            plus2.className = 'slot-plus-hint compact';
+            plus2.setAttribute('aria-label', '이 칸에 품목 더 추가');
+            plus2.textContent = '+';
+            plus2.onclick = e => { e.stopPropagation(); openSheet(null, 'fridge-cool', sl.shelf); };
+            r2Div.appendChild(plus2);
+          } else {
+            populateShelfSlot(r2Div, r2Items, 'fridge', 'fridge-cool', sl.shelf, true);
+          }
+          stage.appendChild(r2Div);
+          return;
+        }
         const div = document.createElement('div');
         div.className = 'shelf-slot' + (sl.wrap ? ' wrap-grid' : '');
         div.style.cssText = sl.style;
-        const here = coolItems.filter(i => sl.match(Number(i.shelf) || 1));
         populateShelfSlot(div, here, 'fridge', 'fridge-cool', sl.shelf, true);
         stage.appendChild(div);
       });
@@ -5794,7 +5830,7 @@
     if (locId === 'pantry' && n === 1) return 2;
     return n;
   }
-  const APP_VERSION_NUM = 181;
+  const APP_VERSION_NUM = 182;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     if ('serviceWorker' in navigator) {
