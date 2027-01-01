@@ -5126,10 +5126,18 @@
       nm.style.cssText = 'font-size:13.5px;font-weight:700;color:#0F172A;text-align:center;line-height:1.25;word-break:keep-all;';
       nm.textContent = (live && live.name) ? live.name : r.name;
 
-      if (r.partial) {
-        const badge = document.createElement('span');
-        badge.style.cssText = 'margin-top:4px;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:#E0F2FE;color:#0369A1;border:1px solid #7DD3FC;';
+      if (r.partial && !r.overrideDeduct) {
+        const badge = document.createElement('button');
+        badge.type = 'button';
+        badge.style.cssText = 'margin-top:4px;font-size:11px;font-weight:700;padding:5px 12px;border-radius:999px;background:#E0F2FE;color:#0369A1;border:1px solid #7DD3FC;cursor:pointer;';
         badge.textContent = '재고 유지';
+        badge.onclick = () => {
+          r.overrideDeduct = true;
+          if ((Number(r.usedQty) || 0) <= 0) {
+            r.usedQty = maxAvail > 0 ? Math.min(maxAvail, Math.max(1, Number(r.qty) || 1)) : 0;
+          }
+          renderMealCheckBody();
+        };
         card.append(img, nm, badge);
         body.appendChild(card);
         return;
@@ -5176,6 +5184,17 @@
       stock.textContent = maxAvail > 0 ? `재고 ${formatQty(maxAvail)}${r.unit || ''}` : '재고 없음';
 
       card.append(img, nm, stepper, stock);
+      if (r.partial) {
+        const backBtn = document.createElement('button');
+        backBtn.type = 'button';
+        backBtn.style.cssText = 'margin-top:2px;font-size:10.5px;font-weight:600;padding:3px 9px;border-radius:999px;background:#F1F5F9;color:#475569;border:1px solid rgba(15,23,42,0.12);cursor:pointer;';
+        backBtn.textContent = '재고 유지로';
+        backBtn.onclick = () => {
+          r.overrideDeduct = false;
+          renderMealCheckBody();
+        };
+        card.appendChild(backBtn);
+      }
       body.appendChild(card);
     });
   }
@@ -5198,7 +5217,7 @@
       const hasPrev = prevChecked && prevUsed && Object.prototype.hasOwnProperty.call(prevUsed, r.itemId);
       const prevQty = hasPrev ? (Number(prevUsed[r.itemId]) || 0) : 0;
       const defaultUsed = hasAnyPrevUsed ? prevQty : (Number(r.qty) || 0);
-      return { ...r, usedQty: defaultUsed, prevDeducted: prevQty };
+      return { ...r, usedQty: defaultUsed, prevDeducted: prevQty, overrideDeduct: !!(r.partial && prevQty > 0) };
     });
 
     $('mealCheckTitle').textContent = menuName
@@ -5259,10 +5278,10 @@
     const savedMap = new Map(savedList.map(x => [x.itemId, x]));
 
     items.forEach(r => {
-      if (r.partial) return;
       const prev = Number(r.prevDeducted) || 0;
-      const target = deduct ? (Number(r.usedQty) || 0) : 0;
-      if (deduct) usedMap[r.itemId] = target;
+      const effectiveDeduct = deduct && (!r.partial || r.overrideDeduct);
+      const target = effectiveDeduct ? (Number(r.usedQty) || 0) : 0;
+      if (effectiveDeduct) usedMap[r.itemId] = target;
       const delta = Number((target - prev).toFixed(2));
       if (delta === 0) return;
 
@@ -5841,7 +5860,7 @@
     if (locId === 'pantry' && n === 1) return 2;
     return n;
   }
-  const APP_VERSION_NUM = 187;
+  const APP_VERSION_NUM = 188;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     if ('serviceWorker' in navigator) {
