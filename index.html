@@ -4386,6 +4386,80 @@
     } catch (_) {}
   }
 
+  function closeMealSlotPopover() {
+    const old = document.getElementById('mpSlotPopover');
+    if (old) old.remove();
+    if (window._mpSlotPopOutside) {
+      document.removeEventListener('pointerdown', window._mpSlotPopOutside, true);
+      window._mpSlotPopOutside = null;
+    }
+  }
+  function moveMealSlot(weekKey, dk, fromKey, toKey) {
+    if (!fromKey || !toKey || fromKey === toKey) return;
+    const cur = loadWeekPlan(weekKey);
+    const entry = (cur[dk] && typeof cur[dk] === 'object') ? cur[dk] : {};
+    const hadTarget = Boolean(
+      (entry[toKey] && String(entry[toKey]).trim()) ||
+      (Array.isArray(entry[toKey + 'Items']) && entry[toKey + 'Items'].length > 0)
+    );
+    ['', 'Items', 'Checked', 'Used'].forEach(sfx => {
+      const a = entry[fromKey + sfx];
+      const b = entry[toKey + sfx];
+      if (b !== undefined) entry[fromKey + sfx] = b;
+      else delete entry[fromKey + sfx];
+      if (a !== undefined) entry[toKey + sfx] = a;
+      else delete entry[toKey + sfx];
+    });
+    cur[dk] = entry;
+    saveWeekPlan(weekKey, cur);
+    if (mpExpanded.get(dk) === fromKey) mpExpanded.set(dk, toKey);
+    else if (mpExpanded.get(dk) === toKey) mpExpanded.set(dk, fromKey);
+    renderMealPlan();
+    const toLbl = MEAL_LABELS[toKey] || toKey;
+    showToast(hadTarget ? `${toLbl}과 맞바꿨어요` : `${toLbl}으로 옮겼어요`);
+  }
+  function openMealSlotPopover(anchorEl, weekKey, dk, fromKey) {
+    const already = document.getElementById('mpSlotPopover');
+    if (already && already._anchor === anchorEl) { closeMealSlotPopover(); return; }
+    closeMealSlotPopover();
+    const pop = document.createElement('div');
+    pop.id = 'mpSlotPopover';
+    pop._anchor = anchorEl;
+    pop.style.cssText = 'position:fixed;z-index:160;display:flex;align-items:center;gap:4px;padding:5px;border-radius:12px;background:#FFFFFF;border:1px solid rgba(15,23,42,0.12);box-shadow:0 8px 24px rgba(15,23,42,0.16);';
+    MEAL_KEYS.forEach(mk => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      const active = mk === fromKey;
+      b.style.cssText = active
+        ? 'font-size:12px;font-weight:800;padding:5px 9px;border-radius:8px;border:1px solid #7DD3FC;background:#E0F2FE;color:#0369A1;cursor:pointer;white-space:nowrap;'
+        : 'font-size:12px;font-weight:700;padding:5px 9px;border-radius:8px;border:1px solid rgba(15,23,42,0.08);background:#F8FAFC;color:#334155;cursor:pointer;white-space:nowrap;';
+      b.textContent = MEAL_LABELS[mk] || mk;
+      b.onclick = (e) => {
+        e.stopPropagation();
+        closeMealSlotPopover();
+        if (mk !== fromKey) moveMealSlot(weekKey, dk, fromKey, mk);
+      };
+      pop.appendChild(b);
+    });
+    document.body.appendChild(pop);
+    const rect = anchorEl.getBoundingClientRect();
+    const pw = pop.offsetWidth;
+    const ph = pop.offsetHeight;
+    let left = rect.left;
+    if (left + pw > window.innerWidth - 12) left = window.innerWidth - pw - 12;
+    if (left < 12) left = 12;
+    let top = rect.bottom + 6;
+    if (top + ph > window.innerHeight - 16) top = rect.top - ph - 6;
+    pop.style.left = `${left}px`;
+    pop.style.top = `${Math.max(12, top)}px`;
+    window._mpSlotPopOutside = (e) => {
+      if (!pop.contains(e.target) && e.target !== anchorEl) closeMealSlotPopover();
+    };
+    setTimeout(() => {
+      if (window._mpSlotPopOutside) document.addEventListener('pointerdown', window._mpSlotPopOutside, true);
+    }, 0);
+  }
+
   function renderMealPlan() {
     if (!window._mpOutsideTapBound) {
       window._mpOutsideTapBound = true;
@@ -4533,9 +4607,13 @@
 
             const edTop = document.createElement('div');
             edTop.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:6px;';
-            const edCap = document.createElement('span');
-            edCap.style.cssText = 'font-size:11.5px;font-weight:700;color:#1D4ED8;';
+            const edCap = document.createElement('button');
+            edCap.type = 'button';
+            edCap.style.cssText = 'font-size:11.5px;font-weight:700;color:#1D4ED8;background:none;border:none;padding:2px 4px 2px 0;cursor:pointer;line-height:1.2;';
             edCap.textContent = meta.label;
+            let mpSkipBlurClose = false;
+            edCap.onpointerdown = () => { mpSkipBlurClose = true; };
+            edCap.onclick = (e) => { e.stopPropagation(); mpSkipBlurClose = true; openMealSlotPopover(edCap, weekKey, dk, meta.key); };
 
             const actions = document.createElement('div');
             actions.style.cssText = 'display:flex;align-items:center;gap:5px;flex-shrink:0;';
@@ -4544,7 +4622,6 @@
             pickBtn.type = 'button';
             pickBtn.style.cssText = 'font-size:11px;font-weight:700;color:#1D4ED8;background:#EFF6FF;border:1px solid rgba(29,78,216,0.22);border-radius:999px;padding:2.5px 8px;cursor:pointer;line-height:1.35;white-space:nowrap;';
             pickBtn.textContent = '재료 추가';
-            let mpSkipBlurClose = false;
             pickBtn.onpointerdown = () => { mpSkipBlurClose = true; };
             pickBtn.onclick = () => { mpSkipBlurClose = true; openMealPickSheet(weekKey, dk, dt, meta.key, meta.label); };
             actions.appendChild(pickBtn);
@@ -4670,9 +4747,14 @@
             renderMealPlan();
           };
 
-          const sLabel = document.createElement('span');
-          sLabel.style.cssText = 'width:28px;font-size:13px;font-weight:700;color:#1E293B;line-height:1.35;letter-spacing:-0.01em;flex-shrink:0;';
+          const sLabel = document.createElement('button');
+          sLabel.type = 'button';
+          sLabel.style.cssText = 'width:32px;font-size:13px;font-weight:700;color:#1E293B;line-height:1.35;letter-spacing:-0.01em;flex-shrink:0;background:none;border:none;padding:0;text-align:left;cursor:pointer;';
           sLabel.textContent = m.label;
+          sLabel.onclick = e => {
+            e.stopPropagation();
+            openMealSlotPopover(sLabel, weekKey, dk, m.key);
+          };
 
           const sMain = document.createElement('div');
           sMain.style.cssText = 'flex:1;min-width:0;display:flex;align-items:center;gap:5px;flex-wrap:wrap;';
@@ -5153,6 +5235,15 @@
       nm.style.cssText = 'font-size:13.5px;font-weight:700;color:#0F172A;text-align:center;line-height:1.25;word-break:keep-all;';
       nm.textContent = (live && live.name) ? live.name : r.name;
 
+      let partialBadge = null;
+      if (r.partial) {
+        partialBadge = document.createElement('span');
+        partialBadge.style.cssText = r.usedQty <= 0
+          ? 'font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:#E0F2FE;color:#0369A1;border:1px solid #7DD3FC;line-height:1.3;'
+          : 'font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:#F1F5F9;color:#64748B;border:1px solid rgba(15,23,42,0.1);line-height:1.3;';
+        partialBadge.textContent = r.usedQty <= 0 ? '재고 유지' : '재고 차감';
+      }
+
       const stepper = document.createElement('div');
       stepper.style.cssText = 'display:flex;align-items:center;gap:6px;margin-top:2px;';
 
@@ -5191,13 +5282,10 @@
 
       const stock = document.createElement('div');
       stock.style.cssText = 'font-size:10.5px;color:#64748B;';
-      if (r.partial && r.usedQty <= 0) {
-        stock.textContent = maxAvail > 0 ? `재고 ${formatQty(maxAvail)}${r.unit || ''} · 유지` : '재고 유지';
-      } else {
-        stock.textContent = maxAvail > 0 ? `재고 ${formatQty(maxAvail)}${r.unit || ''}` : '재고 없음';
-      }
+      stock.textContent = maxAvail > 0 ? `재고 ${formatQty(maxAvail)}${r.unit || ''}` : '재고 없음';
 
-      card.append(img, nm, stepper, stock);
+      if (partialBadge) card.append(img, nm, partialBadge, stepper, stock);
+      else card.append(img, nm, stepper, stock);
       body.appendChild(card);
     });
   }
@@ -6019,7 +6107,7 @@
     if (locId === 'pantry' && n === 1) return 2;
     return n;
   }
-  const APP_VERSION_NUM = 189;
+  const APP_VERSION_NUM = 190;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     if ('serviceWorker' in navigator) {
