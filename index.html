@@ -2638,11 +2638,11 @@
             plus1.onclick = e => { e.stopPropagation(); openSheet(null, 'fridge-cool', sl.shelf); };
             r1Div.appendChild(plus1);
           } else {
-            here.slice(0, 4).forEach(item => r1Div.appendChild(makeSticker(item, 'fridge', true)));
+            here.slice(0, 5).forEach(item => r1Div.appendChild(makeSticker(item, 'fridge', true)));
           }
           stage.appendChild(r1Div);
 
-          const r2Items = here.slice(4);
+          const r2Items = here.slice(5);
           const r2Div = document.createElement('div');
           r2Div.className = 'shelf-slot' + (r2Items.length > 0 ? ' has-items' : ' empty-tap');
           r2Div.style.cssText = sl.row2Style;
@@ -5830,7 +5830,7 @@
     if (locId === 'pantry' && n === 1) return 2;
     return n;
   }
-  const APP_VERSION_NUM = 182;
+  const APP_VERSION_NUM = 183;
   (function initAutoUpdateChecker() {
     if (!location || !/^https?:$/.test(location.protocol) || !/github\.io$/i.test(location.hostname)) return;
     if ('serviceWorker' in navigator) {
